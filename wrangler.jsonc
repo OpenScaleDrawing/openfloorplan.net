@@ -1,0 +1,12 @@
+// Stub configuration: lets Workers Builds build and deploy before the site
+// exists. No routes yet, so production is not reachable on any address;
+// the custom domain is added with the schema address (milestone 1).
+{
+  "name": "openfloorplan-net",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  "workers_dev": false,
+  "preview_urls": false
+}

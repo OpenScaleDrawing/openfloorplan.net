@@ -1,0 +1,11 @@
+{
+  "name": "openfloorplan-net",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun scripts/check.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
