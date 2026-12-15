@@ -1,22 +1,37 @@
-// Stub build: writes a placeholder page and reports which build this is.
-// Deploy and preview commands run only if dist/.check-passed exists, so it
-// is removed first and written last.
+// The build: every step must pass, in order. Cloudflare runs this as the
+// build command. dist/.check-passed is removed first and written last; the
+// deploy and preview commands can be gated on it, so a failed check uploads
+// nothing even if Cloudflare ran the deploy step anyway.
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { outDir } from '../src/data/paths.mjs';
 
-const marker = 'dist/.check-passed';
+const marker = join(outDir, '.check-passed');
 rmSync(marker, { force: true });
 
-console.log(`WORKERS_CI=${process.env.WORKERS_CI ?? '(unset)'}`);
-console.log(`WORKERS_CI_BRANCH=${process.env.WORKERS_CI_BRANCH ?? '(unset)'}`);
+console.log(`check: WORKERS_CI=${process.env.WORKERS_CI ?? '(unset)'} WORKERS_CI_BRANCH=${process.env.WORKERS_CI_BRANCH ?? '(unset)'}`);
 
-mkdirSync('dist', { recursive: true });
-writeFileSync(
-  'dist/index.html',
-  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Open Floor Plan</title><p>Open Floor Plan</p></html>\n',
-);
+const bun = process.execPath;
+const steps = [
+  ['unit tests and fixture', [bun, 'test']],
+  ['fetch versions', [bun, 'scripts/fetch-versions.mjs']],
+  ['type check', [bun, 'x', 'astro', 'check']],
+  ['build', [bun, 'x', 'astro', 'build']],
+  ['edge files', [bun, 'scripts/write-edge-files.mjs']],
+  ['verify output', [bun, 'scripts/verify-dist.mjs']],
+];
 
-// Keep the build's own files out of the uploaded site.
-writeFileSync('dist/.assetsignore', '.check-passed\n.assetsignore\n');
+for (const [name, [cmd, ...args]] of steps) {
+  console.log(`\ncheck: ${name}`);
+  try {
+    execFileSync(cmd, args, { stdio: 'inherit' });
+  } catch {
+    console.error(`\ncheck: FAIL at "${name}"`);
+    process.exit(1);
+  }
+}
 
+mkdirSync(outDir, { recursive: true });
 writeFileSync(marker, '');
-console.log('check: pass (stub)');
+console.log('\ncheck: pass');

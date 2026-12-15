@@ -1,0 +1,48 @@
+---
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import { site } from '../site.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  /** false for a page with no address of its own (the 404 page). */
+  canonical?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description, canonical = true, noindex = false } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, site.origin).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="site-nav" aria-label="Site">
+        <a class="wordmark" href="/">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M3 3 H29 V29 H3 Z M3 17 H14 M18 17 H29 M16 3 V11"></path>
+          </svg>
+          <span>Open Floor Plan</span>
+        </a>
+      </nav>
+      <main>
+        <slot />
+      </main>
+      <footer class="site-footer">
+        Open Floor Plan is an open standard held by Lexi Creative Ltd.
+      </footer>
+    </div>
+  </body>
+</html>
