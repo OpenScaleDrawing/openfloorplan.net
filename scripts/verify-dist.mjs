@@ -129,7 +129,14 @@ function resolves(href, pagePath) {
 for (const p of html) {
   const page = text(p);
   const is404 = p === '404.html';
-  expected += 4;
+  expected += 5;
+  check(
+    page.includes('<link rel="icon" href="/favicon.svg"') &&
+      /<meta property="og:title" content="[^"]+"/.test(page) &&
+      /<meta property="og:description" content="[^"]+"/.test(page) &&
+      (is404 || page.includes('<meta property="og:url" content="' + site.origin + '/')),
+    `${p}: favicon and social meta tags`,
+  );
   check(/<title>[^<]+<\/title>/.test(page) && /<meta name="description" content="[^"]+"/.test(page), `${p}: title and description`);
   const canon = page.match(/<link rel="canonical" href="([^"]+)"/);
   if (is404) check(!canon && /<meta name="robots" content="noindex"/.test(page), `${p}: no canonical, noindex`);
@@ -182,7 +189,8 @@ for (const v of versions) {
 }
 
 // ---- llms.txt and the sitemap.
-expected += 3;
+expected += 4;
+check(exists('favicon.svg'), 'favicon.svg exists');
 check(
   [`${site.origin}/spec/${latest}/`, schemaUrl(latest), `${site.origin}/examples/${latest}/`].every((u) => llms.includes(u)),
   'llms.txt names the latest spec, schema and examples',

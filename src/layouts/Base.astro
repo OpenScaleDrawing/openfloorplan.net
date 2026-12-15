@@ -37,6 +37,14 @@ const goatcounter = isProduction() && site.goatcounterCode ? site.goatcounterCod
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fbfaf7" />
+    <meta property="og:site_name" content="Open Floor Plan" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
     {goatcounter && (
       <script is:inline data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
     )}
