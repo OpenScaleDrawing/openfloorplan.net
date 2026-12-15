@@ -1,0 +1,53 @@
+/* Direction E from the styling canvas: drawing paper, faint grid, navy ink. */
+:root {
+  --paper: #fbfaf7;
+  --grid: #efece4;
+  --ink: #1c2b3a;
+  --ink-2: #3a4a5a;
+  --ink-3: #5a6878;
+  --accent: #2b5da8;
+  --rule: #c9c3b3;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); color: var(--ink); }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  line-height: 1.55;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Long reading text sits on plain paper, not on the grid. */
+.reading { background: var(--paper); }
+
+a { color: var(--accent); }
+a:hover { color: var(--ink); }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+.site-nav {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 24px 0; border-bottom: 2px solid var(--ink);
+}
+.wordmark {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px;
+}
+
+.eyebrow { font-family: var(--mono); font-size: 14px; color: var(--accent); text-transform: uppercase; }
+
+main h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; margin: 0; }
+
+.site-footer {
+  margin-top: 96px; padding: 32px 0 48px; border-top: 1px solid var(--rule);
+  font-size: 14px; color: var(--ink-3);
+}
