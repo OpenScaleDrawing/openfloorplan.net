@@ -1,0 +1,67 @@
+---
+// The index page for one version of a published folder: its README, if it
+// has one, then every file with a link to its raw address.
+import Base from '../layouts/Base.astro';
+import Attribution from './Attribution.astro';
+import Superseded from './Superseded.astro';
+import { folder, isLatest, latest } from '../data/published.mjs';
+import { renderMarkdown, siblingLinks } from '../lib/markdown.mjs';
+import { site } from '../site.mjs';
+
+interface Props {
+  kind: 'examples' | 'conformance';
+  version: string;
+}
+const { kind, version } = Astro.props;
+const base = `/${kind}/${version}/`;
+const { files, readme } = folder(kind, version);
+const rendered = readme
+  ? await renderMarkdown(readme, {
+      where: `${kind}/${version}/README.md`,
+      rewrite: siblingLinks(base, files.map((f) => f.name)),
+    })
+  : null;
+const current = isLatest(version);
+const label = kind === 'examples' ? 'Examples' : 'Conformance cases';
+const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`);
+// The conformance README names the validator script, which lives in the
+// format repo rather than on this site; point at it at this version's tag.
+const VALIDATOR = 'scripts/validate.mjs';
+const validatorUrl = readme?.includes(VALIDATOR) ? `${site.specRepoUrl}/blob/v${version}/${VALIDATOR}` : null;
+// Conformance cases are broken on purpose, so they are never indexed.
+const noindex = kind === 'conformance' || !current;
+---
+
+<Base
+  title={`${label}, version ${version} | Open Floor Plan`}
+  description={`${label} for version ${version} of the Open Floor Plan file format.`}
+  noindex={noindex}
+  reading
+>
+  <article class="doc">
+    {!current && <Superseded latest={latest()} href={`/${kind}/${latest()}/`} />}
+    {rendered ? <Fragment set:html={rendered.html} /> : <h1>{label}, version {version}</h1>}
+    {kind === 'examples' && (
+      <p>There are no pictures of these examples yet. Drawings of each one are coming soon.</p>
+    )}
+    {validatorUrl && (
+      <p>
+        <code>{VALIDATOR}</code> is in the Open Floor Plan repository on GitHub:
+        <a href={validatorUrl}>{VALIDATOR} at version {version}</a>.
+      </p>
+    )}
+    <Attribution />
+    <h2>Files</h2>
+    <p>For version <a href={`/spec/${version}/`}>{version}</a> of the spec.</p>
+    <table class="files">
+      <tbody>
+        {files.map((f) => (
+          <tr>
+            <td><a href={`${base}${f.name}`}>{f.name}</a></td>
+            <td>{kb(f.size)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </article>
+</Base>

@@ -1,0 +1,19 @@
+---
+interface Props {
+  href: string;
+  title: string;
+  blurb: string;
+}
+const { href, title, blurb } = Astro.props;
+---
+
+<a class="audience-card" href={href}>
+  <strong>{title}</strong>
+  <span>{blurb}</span>
+</a>
+
+<style>
+  .audience-card { display: grid; gap: 4px; border: 2px solid var(--ink); padding: 16px 20px; background: var(--paper); color: var(--ink); text-decoration: none; }
+  .audience-card:hover { border-color: var(--accent); }
+  .audience-card span { color: var(--ink-2); }
+</style>

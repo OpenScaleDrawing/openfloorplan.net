@@ -1,10 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { latest } from '../data/published.mjs';
 ---
 
 <Base title="Page not found | Open Floor Plan" description="Page not found." canonical={false} noindex>
   <section style="padding: 96px 0 0;">
     <h1>Page not found</h1>
-    <p style="font-size: 19px;">There is nothing at this address. <a href="/">Go to the home page</a>.</p>
+    <p style="font-size: 19px;">
+      There is nothing at this address. Go to the <a href="/">home page</a>, or read
+      <a href={`/spec/${latest()}/`}>the specification</a>.
+    </p>
   </section>
 </Base>

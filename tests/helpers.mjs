@@ -55,10 +55,25 @@ export function write(dir, path, content) {
 export function versionFiles(version) {
   const id = `https://openfloorplan.net/schema/${version}/openfloorplan.schema.json`;
   return {
-    'spec/openfloorplan.md': `# OpenFloorPlan ${version}\n\n- Schema: [x](../schema/openfloorplan-${version}.schema.json)\n`,
+    'spec/openfloorplan.md': [
+      `# OpenFloorPlan ${version}`,
+      '',
+      `- Schema: [x](../schema/openfloorplan-${version}.schema.json)`,
+      '- Examples: [x](../examples/)',
+      '- Reader test cases: [x](../conformance/)',
+      '',
+      '## Contents',
+      '',
+      '1. [Operation and leaves](#153-operation-and-leaves)',
+      '',
+      '## 15.3 Operation and leaves',
+      '',
+      'Text.',
+      '',
+    ].join('\n'),
     [`schema/openfloorplan-${version}.schema.json`]: JSON.stringify({ $id: id, type: 'object' }, null, 2) + '\n',
     'examples/01-room.json': JSON.stringify({ version }) + '\n',
-    'conformance/README.md': `# Cases for ${version}\n`,
+    'conformance/README.md': `# Cases for ${version}\n\nSee [the case](case.json).\n`,
     'conformance/case.json': JSON.stringify({ case: version }) + '\n',
   };
 }

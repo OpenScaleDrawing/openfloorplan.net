@@ -2,7 +2,8 @@
 // the files Cloudflare reads at the edge.
 import { cpSync, existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { outDir, rawDir } from '../src/data/paths.mjs';
+import { outDir, rawDir, versionsFile } from '../src/data/paths.mjs';
+import { readVersions } from './lib/versions.mjs';
 
 function fail(msg) {
   console.error(`write-edge-files: FAIL: ${msg}`);
@@ -44,7 +45,19 @@ const headers = `/schema/*
 `;
 writeFileSync(join(outDir, '_headers'), headers);
 
+// "Latest" moves with each release, so these redirects are temporary (302).
+// There is deliberately no /schema/latest: a schema is always cited by version.
+let latest;
+try {
+  latest = readVersions(versionsFile).at(-1).version;
+} catch (e) {
+  fail(e.message);
+}
+const redirectSources = ['/spec', '/spec/', '/spec/latest', '/spec/latest/'];
+const redirects = redirectSources.map((s) => `${s} /spec/${latest}/ 302`).join('\n') + '\n';
+writeFileSync(join(outDir, '_redirects'), redirects);
+
 // Keep the build's own files out of the uploaded site.
 writeFileSync(join(outDir, '.assetsignore'), '.check-passed\n.assetsignore\n');
 
-console.log(`write-edge-files: ${copied} raw files copied; _headers and .assetsignore written`);
+console.log(`write-edge-files: ${copied} raw files copied; _headers, _redirects (latest ${latest}) and .assetsignore written`);

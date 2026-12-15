@@ -1,0 +1,10 @@
+---
+import FileIndex from '../../../components/FileIndex.astro';
+import { versions } from '../../../data/published.mjs';
+
+export function getStaticPaths() {
+  return versions().map((v) => ({ params: { version: v.version } }));
+}
+---
+
+<FileIndex kind="conformance" version={Astro.params.version} />

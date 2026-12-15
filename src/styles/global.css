@@ -27,7 +27,7 @@ body {
 }
 
 /* Long reading text sits on plain paper, not on the grid. */
-.reading { background: var(--paper); }
+body.reading { background-image: none; }
 
 a { color: var(--accent); }
 a:hover { color: var(--ink); }
@@ -51,3 +51,40 @@ main h1 { font-size: clamp(40px, 7vw, 72px); line-height: 1.05; margin: 0; }
   margin-top: 96px; padding: 32px 0 48px; border-top: 1px solid var(--rule);
   font-size: 14px; color: var(--ink-3);
 }
+
+.site-footer p { margin: 0 0 8px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+/* Nav: a row of links; below 720px, a menu button that shows them. */
+.site-menu { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.site-menu a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.site-menu a[aria-current='page'], .site-menu a:hover { color: var(--accent); }
+.menu-button {
+  display: none; font: inherit; font-family: var(--mono); font-size: 14px;
+  background: none; border: 2px solid var(--ink); color: var(--ink); padding: 6px 12px; cursor: pointer;
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 20px; }
+  .menu-button { display: block; }
+  .site-menu { display: none; width: 100%; flex-direction: column; gap: 12px; padding-top: 8px; }
+  .menu-button[aria-expanded='true'] + .site-menu { display: flex; }
+}
+
+/* Long-form documents rendered from the format repo. */
+.doc { max-width: 75ch; padding: 48px 0 0; font-size: 17px; }
+.doc h1 { font-size: clamp(32px, 5vw, 48px); }
+.doc h2 { margin-top: 2.2em; padding-top: 0.6em; border-top: 1px solid var(--rule); }
+.doc h3 { margin-top: 1.8em; }
+.doc h2, .doc h3, .doc h4 { scroll-margin-top: 16px; }
+.doc code { font-family: var(--mono); font-size: 0.9em; }
+.doc pre { background: #f3f1ea; padding: 12px 16px; overflow-x: auto; }
+/* A wide table scrolls inside its own box. */
+.doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; }
+.doc th, .doc td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left; vertical-align: top; }
+.doc th { background: #f3f1ea; }
+.attribution { font-size: 14px; color: var(--ink-3); }
+.notice { border: 2px solid var(--ink); padding: 12px 16px; background: var(--paper); }
+
+.files { border-collapse: collapse; font-size: 15px; margin-top: 16px; }
+.files td { padding: 6px 24px 6px 0; border-bottom: 1px solid var(--rule); }
+.files td:last-child { font-family: var(--mono); color: var(--ink-3); text-align: right; }

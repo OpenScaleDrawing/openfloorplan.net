@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Attribution from '../../../components/Attribution.astro';
+import Superseded from '../../../components/Superseded.astro';
+import { isLatest, latest, specMarkdown, versions } from '../../../data/published.mjs';
+import { renderMarkdown, specLinks } from '../../../lib/markdown.mjs';
+
+export function getStaticPaths() {
+  return versions().map((v) => ({ params: { version: v.version } }));
+}
+
+const { version } = Astro.params;
+const { html, title } = await renderMarkdown(specMarkdown(version), {
+  where: `spec ${version}`,
+  rewrite: specLinks(version),
+});
+const current = isLatest(version);
+// The attribution sits under the spec's own title.
+const cut = html.indexOf('</h1>') + '</h1>'.length;
+const [head, body] = cut > 4 ? [html.slice(0, cut), html.slice(cut)] : ['', html];
+---
+
+<Base
+  title={`${title ?? `OpenFloorPlan ${version}`} | Open Floor Plan`}
+  description={`The Open Floor Plan file format, version ${version}: the specification.`}
+  noindex={!current}
+  reading
+>
+  <article class="doc">
+    {!current && <Superseded latest={latest()} href={`/spec/${latest()}/`} />}
+    <Fragment set:html={head} />
+    <Attribution />
+    <Fragment set:html={body} />
+  </article>
+</Base>
