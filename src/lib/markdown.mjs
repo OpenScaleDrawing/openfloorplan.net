@@ -1,6 +1,6 @@
 // Markdown from the format repo, rendered for the site.
 //
-// Relative links in the source point at files in the format repo. Each one
+// Relative links (and images) in the source point at files in the format repo. Each one
 // must be rewritten to the address the site serves it at; a relative link
 // nothing rewrites fails the build, so a new link in a later version cannot
 // silently 404. In-page links (#x) must each match a heading id on the page,
@@ -26,11 +26,12 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 export function rehypeOfpLinks({ rewrite, unresolved }) {
   return (tree) => {
     visit(tree, 'element', (node) => {
-      if (node.tagName !== 'a') return;
-      const href = node.properties?.href;
+      const attr = node.tagName === 'a' ? 'href' : node.tagName === 'img' ? 'src' : null;
+      if (!attr) return;
+      const href = node.properties?.[attr];
       if (typeof href !== 'string' || href.startsWith('#') || SCHEME.test(href) || href.startsWith('//')) return;
       const to = rewrite(href);
-      if (to) node.properties.href = to;
+      if (to) node.properties[attr] = to;
       else unresolved.push(href);
     });
   };
@@ -45,6 +46,7 @@ export function rehypeOfpLinks({ rewrite, unresolved }) {
  */
 export async function renderMarkdown(md, { where, rewrite }) {
   const unresolved = [];
+  const rawHtml = [];
   const ids = new Set();
   const anchors = [];
   let title = null;
@@ -52,6 +54,8 @@ export async function renderMarkdown(md, { where, rewrite }) {
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
+    // Raw HTML would be dropped silently by remark-rehype; fail instead.
+    .use(() => (tree) => visit(tree, 'html', (node) => { rawHtml.push(node.value.trim().slice(0, 40)); }))
     .use(remarkRehype)
     .use(rehypeSlug)
     .use(rehypeOfpLinks, { rewrite, unresolved })
@@ -69,6 +73,7 @@ export async function renderMarkdown(md, { where, rewrite }) {
 
   const problems = [
     ...unresolved.map((h) => `relative link "${h}" has no site address`),
+    ...rawHtml.map((h) => `raw HTML "${h}" is not rendered`),
     ...anchors.filter((a) => a && !ids.has(a)).map((a) => `in-page link "#${a}" matches no id`),
   ];
   if (problems.length) throw new Error(`${where}:\n  ${problems.join('\n  ')}`);

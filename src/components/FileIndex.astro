@@ -41,6 +41,9 @@ const noindex = kind === 'conformance' || !current;
   <article class="doc">
     {!current && <Superseded latest={latest()} href={`/${kind}/${latest()}/`} />}
     {rendered ? <Fragment set:html={rendered.html} /> : <h1>{label}, version {version}</h1>}
+    {kind === 'examples' && (
+      <p>There are no pictures of these examples yet. Drawings of each one are coming soon.</p>
+    )}
     {validatorUrl && (
       <p>
         <code>{VALIDATOR}</code> is in the Open Floor Plan repository on GitHub:

@@ -195,7 +195,10 @@ check(
   [`${site.origin}/spec/${latest}/`, schemaUrl(latest), `${site.origin}/examples/${latest}/`].every((u) => llms.includes(u)),
   'llms.txt names the latest spec, schema and examples',
 );
-check(locs.length > 0, `sitemap lists ${locs.length} pages`);
+const wantLocs = ['/', '/privacy/', `/spec/${latest}/`, `/examples/${latest}/`,
+  ...pageList.filter((p) => p.published).map((p) => `/${p.slug}/`)];
+const missingLocs = wantLocs.filter((l) => !locs.includes(l));
+check(!missingLocs.length, `sitemap lists ${wantLocs.join(' ')}${missingLocs.length ? ` (missing: ${missingLocs.join(', ')})` : ''}`);
 const badLocs = locs.filter(
   (l) => l.startsWith('/conformance/') || unpublished.includes(l) || (/^\/(spec|examples)\/[^/]+\/$/.test(l) && !l.includes(`/${latest}/`)) || l === '/404/',
 );

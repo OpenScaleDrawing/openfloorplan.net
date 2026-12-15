@@ -38,3 +38,11 @@ test('README links to published sibling files become raw addresses; others fail'
   expect(html.match(/href="\/conformance\/0\.0\.1\/case\.json"/g)?.length).toBe(2);
   await expect(renderMarkdown('[a](missing.json)', { where: 't', rewrite })).rejects.toThrow('missing.json');
 });
+
+test('a relative image fails, naming it', async () => {
+  await expect(spec('![plan](diagram.png)')).rejects.toThrow('diagram.png');
+});
+
+test('raw HTML fails rather than being dropped', async () => {
+  await expect(spec('Line<br>break')).rejects.toThrow('raw HTML');
+});
