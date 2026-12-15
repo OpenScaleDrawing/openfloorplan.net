@@ -9,8 +9,9 @@ to Cloudflare as a Worker with static assets only.
   showing the next release with everything merged so far.
 - `deploy` is production. Diarmid releases by bringing `deploy` up to
   `main`. Only a build of `deploy` goes live.
-- Agents push feature branches only; never `main` or `deploy` (the
-  workspace branch policy blocks both). Diarmid opens and merges PRs.
+- Agents push feature branches and may open PRs into `main`; never push
+  or merge `main` or `deploy` (the workspace branch policy blocks it).
+  Diarmid merges and promotes.
 - Every other pushed branch gets its own Preview at
   `<branch>-openfloorplan-net.diarmid-mackenzie.workers.dev`.
 
@@ -59,6 +60,22 @@ through it, and read generated files with `fs`, not `import.meta.glob`.
 (from a worktree: `../../../OpenFloorPlan`); otherwise it clones the public
 repo. A local tag check is not authoritative: the local checkout can lag a
 tag moved on GitHub.
+
+## Pages and the publishing switch
+
+- The spec (`/spec/<v>/`) and the examples and conformance indexes are
+  rendered from the staged Markdown by `src/lib/markdown.mjs`. Every relative
+  link must be rewritten to a site address and every `#anchor` must match a
+  heading, or the build fails naming it. Earlier versions get a "Superseded"
+  notice and `noindex`.
+- Audience pages are listed in `src/data/pages.mjs`. A page with
+  `published: false` is built only in previews (`astro dev`, or a Cloudflare
+  build of a branch other than `deploy`); in production it is not built,
+  linked, or listed. Flipping it to `true` is the last commit of the page's
+  copy PR, after Diarmid approves the words.
+- Build mode comes from `src/data/mode.mjs` only. There is no override.
+- GoatCounter is added only in production builds, once `site.goatcounterCode`
+  is set.
 
 ## Standing rules
 

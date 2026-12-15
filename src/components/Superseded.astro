@@ -1,0 +1,10 @@
+---
+interface Props {
+  latest: string;
+  /** The same page for the latest version. */
+  href: string;
+}
+const { latest, href } = Astro.props;
+---
+
+<p class="notice">Superseded by <a href={href}>version {latest}</a>.</p>

@@ -4,6 +4,9 @@ import '@fontsource/ibm-plex-sans/700.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '../styles/global.css';
 import { site } from '../site.mjs';
+import { isProduction } from '../data/mode.mjs';
+import { builtPages } from '../data/pages.mjs';
+import { latest } from '../data/published.mjs';
 
 interface Props {
   title: string;
@@ -11,10 +14,18 @@ interface Props {
   /** false for a page with no address of its own (the 404 page). */
   canonical?: boolean;
   noindex?: boolean;
+  /** Long reading text: plain paper, no grid. */
+  reading?: boolean;
 }
 
-const { title, description, canonical = true, noindex = false } = Astro.props;
+const { title, description, canonical = true, noindex = false, reading = false } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, site.origin).href;
+const nav = [
+  { href: `/spec/${latest()}/`, label: 'Spec' },
+  ...builtPages().map((p) => ({ href: `/${p.slug}/`, label: p.nav })),
+];
+const here = Astro.url.pathname;
+const goatcounter = isProduction() && site.goatcounterCode ? site.goatcounterCode : null;
 ---
 
 <!doctype html>
@@ -26,23 +37,44 @@ const canonicalUrl = new URL(Astro.url.pathname, site.origin).href;
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex" />}
+    {goatcounter && (
+      <script is:inline data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+    )}
   </head>
-  <body>
+  <body class:list={[{ reading }]}>
     <div class="wrap">
-      <nav class="site-nav" aria-label="Site">
+      <header class="site-nav">
         <a class="wordmark" href="/">
           <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5">
             <path d="M3 3 H29 V29 H3 Z M3 17 H14 M18 17 H29 M16 3 V11"></path>
           </svg>
           <span>Open Floor Plan</span>
         </a>
-      </nav>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>
+        <nav id="site-menu" class="site-menu" aria-label="Site">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={here.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </header>
       <main>
         <slot />
       </main>
       <footer class="site-footer">
-        Open Floor Plan is an open standard held by Lexi Creative Ltd.
+        <p>Open Floor Plan is an open standard held by Lexi Creative Ltd.</p>
+        <p class="footer-links">
+          <a href="/privacy/">Privacy</a>
+          <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          {site.discussionsOn && <a href={`${site.specRepoUrl}/discussions`}>Discussions</a>}
+        </p>
       </footer>
     </div>
+    <script is:inline>
+      document.querySelector('.menu-button')?.addEventListener('click', (e) => {
+        const b = e.currentTarget;
+        const open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open));
+      });
+    </script>
   </body>
 </html>

@@ -10,7 +10,7 @@ export const site = {
   repoPublic: true,
   /** True once GitHub Discussions are switched on for OpenFloorPlan. */
   discussionsOn: false,
-  /** GoatCounter site code; null until it exists. Not used before milestone 2. */
+  /** GoatCounter site code; null until it exists. Counted in production builds only. */
   goatcounterCode: null,
   contactEmail: 'hello@openfloorplan.net',
 };

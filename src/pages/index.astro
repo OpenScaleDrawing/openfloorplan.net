@@ -1,19 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
+import { latest } from '../data/published.mjs';
 import { site } from '../site.mjs';
+
+const v = latest();
 ---
 
 <Base
   title="Open Floor Plan"
-  description="An open, vendor-neutral file format for floor plans. Draft 0.0.1, work in progress."
+  description={`An open, vendor-neutral file format for floor plans. Draft ${v}, work in progress.`}
 >
   <section style="padding: 96px 0 0; max-width: 820px;">
-    <p class="eyebrow">Draft 0.0.1 / work in progress</p>
+    <p class="eyebrow">Draft {v} / work in progress</p>
     <h1>Open Floor Plan</h1>
     <p style="font-size: 21px; color: var(--ink-2);">
-      An open, vendor-neutral file format for floor plans. The first draft is on
-      <a href={site.specRepoUrl}>GitHub</a>, with its
-      <a href="/schema/0.0.1/openfloorplan.schema.json">schema</a>.
+      An open, vendor-neutral file format for floor plans. Read
+      <a href={`/spec/${v}/`}>the current draft</a>, with its
+      <a href={`/schema/${v}/openfloorplan.schema.json`}>schema</a> and
+      <a href={`/examples/${v}/`}>examples</a>{site.repoPublic && <>, or follow it on <a href={site.specRepoUrl}>GitHub</a></>}.
     </p>
   </section>
 </Base>

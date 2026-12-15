@@ -1,0 +1,22 @@
+---
+// A tool that does not exist yet: its name and what it will do. No controls
+// and no date. Links to the tool's own page once it has one.
+interface Props {
+  name: string;
+  does: string;
+  href?: string;
+}
+const { name, does, href } = Astro.props;
+---
+
+<div class="coming-soon">
+  <p class="eyebrow">Coming</p>
+  <h3>{href ? <a href={href}>{name}</a> : name}</h3>
+  <p>{does}</p>
+</div>
+
+<style>
+  .coming-soon { border: 2px dashed var(--ink-3); padding: 16px 20px; background: var(--paper); }
+  .coming-soon h3 { margin: 4px 0 8px; }
+  .coming-soon p { margin: 0; }
+</style>

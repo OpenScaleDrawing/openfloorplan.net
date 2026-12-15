@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.mjs';
+---
+
+<Base title="Privacy | Open Floor Plan" description="What this site records about visits, and what happens to email sent to it.">
+  <article class="doc">
+    <h1>Privacy</h1>
+
+    <h2>Visits</h2>
+    <p>
+      This site counts visits with <a href="https://www.goatcounter.com/">GoatCounter</a>, so we can see
+      which pages are read. For each visit it records the page, the site you came from, your browser and
+      operating system, your language, your screen width and your approximate location.
+    </p>
+    <p>
+      It sets no cookies and stores nothing in your browser. It does not store your IP address, and it
+      does not follow you to other sites. GoatCounter keeps its data on servers in the EU. Its own policy
+      is at <a href="https://www.goatcounter.com/help/privacy">goatcounter.com/help/privacy</a>.
+    </p>
+
+    <h2>Email</h2>
+    <p>
+      Mail sent to <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> is read by Lexi
+      Creative Ltd, which holds the Open Floor Plan standard. We use it only to reply, and we do not share
+      it.
+    </p>
+  </article>
+</Base>
