@@ -15,8 +15,8 @@ const has = (slug: string) => built.some((p) => p.slug === slug);
 // One line per audience card. Partners stays off the home page until it has entries.
 const BLURB: Record<string, string> = {
   software: 'You make floor plan software and want to know what reading and writing OFP involves.',
-  converters: 'Convert a plan from one app to another. Every converter is a preview.',
-  designers: 'You draw floor plans and want them to move between apps.',
+  converters: 'Convert a plan from one editor to another. Every converter is a preview.',
+  designers: 'You draw floor plans and want them to move between editors.',
   docs: 'You are writing code that reads or writes OFP files.',
   ai: 'You build tools that turn photos, sketches or descriptions into floor plans.',
 };
@@ -25,7 +25,7 @@ const cards = built.filter((p) => p.slug in BLURB);
 
 <Base
   title="Open Floor Plan: an open file format for floor plans"
-  description={`Open Floor Plan is an open file format that lets a floor plan move between apps without being redrawn. Draft ${v}, open for feedback.`}
+  description={`Open Floor Plan is an open file format that lets a floor plan move between floor plan editors without being redrawn. Draft ${v}, open for feedback.`}
 >
   <section class="home-intro">
     <p class="eyebrow">Draft {v}, open for feedback</p>
@@ -33,25 +33,26 @@ const cards = built.filter((p) => p.slug in BLURB);
     <p class="pitch">Draw it once. Open it anywhere.</p>
     <p class="lede">
       An open file format for floor plans, so a plan can move from one floor
-      plan app to another without being redrawn.
+      plan editor to another without being redrawn.
     </p>
   </section>
 
   <section class="home-prose">
-    <h2>Why a shared format</h2>
+    <h2>Why an open, shared format</h2>
     <p>
-      Most floor plan apps save plans in a format of their own. A plan drawn in
-      one app usually stays there: to use it in another, you draw it again.
+      Most floor plan editors save plans in a format of their own. A plan drawn
+      in one usually stays there: to use it in another, you draw it again.
     </p>
     <p>
-      Open Floor Plan (OFP) describes what a plan means, not how one app draws it:
-      which line is a wall, which gap is a door, what each room is called,
-      where the stairs and furniture are. Any app, free or paid, is free to
-      read and write it. What is unique to one app goes in that app's own
-      extension, which the format tells other apps to skip.
+      Open Floor Plan (OFP) describes what a plan means, without constraining
+      exactly how each editor draws it: which line is a wall, which gap is a
+      door, what each room is called, where the stairs and furniture are. Any
+      editor, free or paid, is free to read and write it. What is unique to one
+      editor goes in that editor's own extension, which the format tells others
+      to skip.
     </p>
     <p>
-      So a plan can move from app to app, and other software can draw it,
+      So a plan can move from editor to editor, and other software can draw it,
       measure it or check it. The format is also designed as a common target
       for AI tools that turn a photo or sketch of a plan into a drawing.
     </p>
@@ -68,7 +69,7 @@ const cards = built.filter((p) => p.slug in BLURB);
 
   {cards.length > 0 && (
     <section>
-      <h2>Which are you?</h2>
+      <h2>Want to learn more?</h2>
       <div class="home-cards">
         {cards.map((p) => <AudienceCard href={`/${p.slug}/`} title={p.title} blurb={BLURB[p.slug]} />)}
       </div>
