@@ -21,7 +21,6 @@ const BLURB: Record<string, string> = {
   ai: 'You build tools that turn photos, sketches or descriptions into floor plans.',
 };
 const cards = built.filter((p) => p.slug in BLURB);
-const convertersHref = has('converters') ? '/converters/' : 'https://github.com/OpenScaleDrawing/ofp-converters';
 ---
 
 <Base
@@ -41,15 +40,15 @@ const convertersHref = has('converters') ? '/converters/' : 'https://github.com/
   <section class="home-prose">
     <h2>Why a shared format</h2>
     <p>
-      Every floor plan app saves plans in its own format. A plan drawn in one
-      app stays in that app: to use it anywhere else, you draw it again.
+      Most floor plan apps save plans in a format of their own. A plan drawn in
+      one app usually stays there: to use it in another, you draw it again.
     </p>
     <p>
       Open Floor Plan (OFP) describes what a plan means, not how one app draws it:
       which line is a wall, which gap is a door, what each room is called,
-      where the stairs and furniture are. Any app, free or paid, can read and
-      write it. What is unique to one app goes in that app's own extension,
-      which other apps ignore.
+      where the stairs and furniture are. Any app, free or paid, is free to
+      read and write it. What is unique to one app goes in that app's own
+      extension, which the format tells other apps to skip.
     </p>
     <p>
       So a plan can move from app to app, and other software can draw it,
@@ -82,8 +81,12 @@ const convertersHref = has('converters') ? '/converters/' : 'https://github.com/
       <li><a href={`/spec/${v}/`}>The specification</a>, draft {v}.</li>
       <li><a href={`/schema/${v}/openfloorplan.schema.json`}>The schema</a>, for checking files.</li>
       <li><a href={`/examples/${v}/`}>Example files</a>.</li>
-      <li><a href={`/conformance/${v}/`}>Conformance tests</a> for software that reads OFP.</li>
-      <li><a href={convertersHref}>Converters</a> and a renderer that draws a plan as SVG, all as previews.</li>
+      <li><a href={`/conformance/${v}/`}>Conformance test cases</a> for software that reads OFP.</li>
+      {has('converters') ? (
+        <li><a href="/converters/">Converters</a> and a renderer that draws a plan as SVG, all as previews.</li>
+      ) : (
+        <li>Preview code on GitHub: <a href="https://github.com/OpenScaleDrawing/ofp-labs">converters</a> and <a href="https://github.com/OpenScaleDrawing/ofp-converters">a renderer that draws a plan as SVG</a>.</li>
+      )}
     </ul>
     {site.repoPublic && (
       <p>

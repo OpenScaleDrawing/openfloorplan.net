@@ -6,20 +6,20 @@
 
 /**
  * @typedef {{ name: string, direction: 'in' | 'out' | 'both',
- *   method: 'converter' | 'ai' | 'either',
+ *   method: 'converter' | 'renderer' | 'ai' | 'either',
  *   status: 'built' | 'preview' | 'being-built' | 'possible' }} Format
  * @type {Format[]}
  */
 export const formats = [
-  { name: 'SimpleDraw', direction: 'both', method: 'converter', status: 'preview' },
   { name: 'OpenCalque', direction: 'both', method: 'converter', status: 'preview' },
+  { name: 'SimpleDraw', direction: 'both', method: 'converter', status: 'preview' },
   { name: 'Sweet Home 3D', direction: 'both', method: 'converter', status: 'preview' },
   { name: 'Floorplanner (FML)', direction: 'both', method: 'converter', status: 'possible' },
   { name: 'DXF', direction: 'both', method: 'converter', status: 'possible' },
   { name: 'Photo or image of a floor plan', direction: 'in', method: 'ai', status: 'possible' },
   { name: 'PDF or PNG', direction: 'in', method: 'ai', status: 'possible' },
   { name: 'Room scans', direction: 'in', method: 'either', status: 'possible' },
-  { name: 'SVG plan drawing', direction: 'out', method: 'converter', status: 'preview' },
+  { name: 'SVG plan drawing', direction: 'out', method: 'renderer', status: 'preview' },
   { name: 'PDF', direction: 'out', method: 'converter', status: 'possible' },
   { name: '3D models', direction: 'out', method: 'converter', status: 'possible' },
   { name: 'VR experiences', direction: 'out', method: 'converter', status: 'possible' },

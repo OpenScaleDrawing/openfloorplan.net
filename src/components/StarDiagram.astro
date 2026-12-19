@@ -5,7 +5,7 @@
 import { formats } from '../data/formats.mjs';
 
 const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', possible: 'Possible' };
-const METHOD = { converter: 'converter', ai: 'AI', either: 'AI or converter' };
+const METHOD = { converter: 'converter', renderer: 'renderer', ai: 'AI', either: 'AI or converter' };
 const ins = formats.filter((f) => f.direction === 'in' || f.direction === 'both');
 const outs = formats.filter((f) => f.direction === 'out' || f.direction === 'both');
 const used = new Set<string>(formats.map((f) => f.status));
