@@ -1,16 +1,24 @@
 ---
-// Formats into Open Floor Plan, and out again, as three columns. Below 720px
-// the columns stack and the arrows point down.
+// Formats into Open Floor Plan, and out again, as three columns. A format
+// that goes both ways appears in both columns. Below 720px the columns stack
+// and the arrows point down.
 import { formats } from '../data/formats.mjs';
 
-const STATUS = { built: 'Works today', 'being-built': 'Being built', possible: 'Possible' };
-const METHOD = { converter: 'converter', ai: 'AI' };
-const ins = formats.filter((f) => f.direction === 'in');
-const outs = formats.filter((f) => f.direction === 'out');
+const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', possible: 'Possible' };
+const METHOD = { converter: 'converter', ai: 'AI', either: 'AI or converter' };
+const ins = formats.filter((f) => f.direction === 'in' || f.direction === 'both');
+const outs = formats.filter((f) => f.direction === 'out' || f.direction === 'both');
+const used = new Set<string>(formats.map((f) => f.status));
+const KEY = [
+  { status: 'built', text: 'Works today.' },
+  { status: 'preview', text: 'Built, but rough, and will change as the format does.' },
+  { status: 'being-built', text: 'Being built.' },
+  { status: 'possible', text: 'The format can carry it; nothing is built yet.' },
+].filter((k) => used.has(k.status));
 ---
 
 <div class="star">
-  <ul class="star-col">
+  <ul class="star-col" aria-label="Into Open Floor Plan">
     {ins.map((f) => (
       <li class={`star-item ${f.status}`}>
         <span>{f.name}</span>
@@ -21,7 +29,7 @@ const outs = formats.filter((f) => f.direction === 'out');
   <div class="star-arrow" aria-hidden="true">→</div>
   <div class="star-hub">Open Floor Plan</div>
   <div class="star-arrow" aria-hidden="true">→</div>
-  <ul class="star-col">
+  <ul class="star-col" aria-label="Out of Open Floor Plan">
     {outs.map((f) => (
       <li class={`star-item ${f.status}`}>
         <span>{f.name}</span>
@@ -30,15 +38,28 @@ const outs = formats.filter((f) => f.direction === 'out');
     ))}
   </ul>
 </div>
+<dl class="star-key">
+  {KEY.map((k) => (
+    <div>
+      <dt class={`star-item ${k.status}`}>{STATUS[k.status]}</dt>
+      <dd>{k.text}</dd>
+    </div>
+  ))}
+</dl>
 
 <style>
-  .star { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 16px; margin: 32px 0; }
+  .star { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 16px; margin: 32px 0 16px; }
   .star-col { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   .star-item { border: 2px solid var(--ink); background: var(--paper); padding: 8px 12px; display: grid; }
-  .star-item.possible { border-style: dashed; }
+  .star-item.preview { border-color: var(--accent); }
+  .star-item.possible { border-style: dashed; border-color: var(--ink-3); }
   .star-item small { font-family: var(--mono); color: var(--ink-3); }
   .star-hub { border: 3px solid var(--ink); background: var(--paper); padding: 16px 20px; font-weight: 700; }
   .star-arrow { font-size: 28px; color: var(--ink-3); }
+  .star-key { display: grid; gap: 8px; margin: 0 0 32px; }
+  .star-key div { display: flex; gap: 12px; align-items: center; }
+  .star-key dt { padding: 2px 10px; min-width: 110px; }
+  .star-key dd { margin: 0; color: var(--ink-2); }
   @media (max-width: 720px) {
     .star { grid-template-columns: 1fr; justify-items: stretch; }
     .star-arrow { transform: rotate(90deg); justify-self: center; }
