@@ -13,8 +13,8 @@ export const pages = [
   { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
   { slug: 'docs', nav: 'Docs', title: 'For implementers', description: 'Placeholder.', published: false },
-  { slug: 'ai', nav: 'AI tools', title: 'For AI tools', description: 'Placeholder.', published: false },
   { slug: 'partners', nav: 'Partners', title: 'Partners', description: 'Placeholder.', published: false },
+  { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Placeholder.', published: false },
 ];
 
 /** Routes that already exist as folders or files; a page slug must not take one. */

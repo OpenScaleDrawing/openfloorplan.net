@@ -1,6 +1,6 @@
 // A short guide for language models: what Open Floor Plan is, and where the
-// latest spec, schema and examples are. The AI tools page joins it once it is
-// published.
+// latest spec, schema and examples are. The implementers' page (Docs) joins
+// it once it is published. (The AI tools page was dropped, 2026-12-19.)
 import type { APIRoute } from 'astro';
 import { builtPages } from '../data/pages.mjs';
 import { latest } from '../data/published.mjs';
@@ -8,7 +8,7 @@ import { schemaUrl, site } from '../site.mjs';
 
 export const GET: APIRoute = () => {
   const v = latest();
-  const ai = builtPages().find((p) => p.slug === 'ai');
+  const docs = builtPages().find((p) => p.slug === 'docs');
   const lines = [
     '# Open Floor Plan',
     '',
@@ -18,7 +18,7 @@ export const GET: APIRoute = () => {
     `- [Specification, version ${v}](${site.origin}/spec/${v}/)`,
     `- [JSON Schema, version ${v}](${schemaUrl(v)})`,
     `- [Examples, version ${v}](${site.origin}/examples/${v}/)`,
-    ...(ai ? [`- [For AI tools](${site.origin}/ai/)`] : []),
+    ...(docs ? [`- [For implementers](${site.origin}/docs/)`] : []),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

@@ -12,13 +12,12 @@ const v = latest();
 const built = builtPages();
 const has = (slug: string) => built.some((p) => p.slug === slug);
 
-// One line per audience card. Partners stays off the home page until it has entries.
+// One line per audience card. Converters is a tool, not an audience: the
+// Designers page links it. Partners stays off the home page until it has entries.
 const BLURB: Record<string, string> = {
-  software: 'You make floor plan software and want to know what reading and writing OFP involves.',
-  converters: 'Convert a plan from one editor to another. Every converter is a preview.',
-  designers: 'You draw floor plans and want them to move between editors.',
-  docs: 'You are writing code that reads or writes OFP files.',
-  ai: 'You build tools that turn photos, sketches or descriptions into floor plans.',
+  software: 'You make floor plan software and are deciding whether, and why, to support OFP.',
+  designers: 'You draw floor plans and want to do more with them than one editor allows.',
+  docs: 'You want to write code that reads or writes OFP files.',
 };
 const cards = built.filter((p) => p.slug in BLURB);
 ---
@@ -47,9 +46,7 @@ const cards = built.filter((p) => p.slug in BLURB);
       Open Floor Plan (OFP) describes what a plan means, without constraining
       exactly how each editor draws it: which line is a wall, which gap is a
       door, what each room is called, where the stairs and furniture are. Any
-      editor, free or paid, is free to read and write it. What is unique to one
-      editor goes in that editor's own extension, which the format tells others
-      to skip.
+      editor, free or paid, is free to read and write it.
     </p>
     <p>
       So a plan can move from editor to editor, and other software can draw it,
@@ -63,7 +60,7 @@ const cards = built.filter((p) => p.slug in BLURB);
   </section>
 
   <section>
-    <h2>Where plans can come from and go to</h2>
+    <h2>What you can do with Open Floor Plan</h2>
     <StarDiagram />
   </section>
 

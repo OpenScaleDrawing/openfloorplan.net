@@ -23,8 +23,10 @@ export const editors = [
   { name: 'OpenCalque', status: 'preview' },
   { name: 'SimpleDraw', status: 'preview' },
   { name: 'Sweet Home 3D', status: 'preview' },
-  { name: 'Floorplanner (FML)', status: 'future' },
 ];
+
+/** Shown after the list of editors. */
+export const moreEditors = 'More editors in progress…';
 
 /** @type {Format[]} */
 export const formats = [

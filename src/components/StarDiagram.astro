@@ -5,7 +5,7 @@
 // not grow with that list; on the way out the same box notes that each
 // editor's own exports follow. Below 720px the columns stack and the arrows
 // point down.
-import { editors, formats } from '../data/formats.mjs';
+import { editors, formats, moreEditors } from '../data/formats.mjs';
 
 const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', future: 'Future' };
 const METHOD: Record<string, string> = { converter: 'converter', renderer: 'renderer', ai: 'AI', either: 'AI or converter' };
@@ -20,10 +20,12 @@ const KEY = [
 ].filter((k) => used.has(k.status));
 
 // "3 in preview, 1 future": counts in the order of the key.
-const editorSummary = KEY.map((k) => [editors.filter((e) => e.status === k.status).length, STATUS[k.status].toLowerCase()] as const)
-  .filter(([n]) => n > 0)
-  .map(([n, s]) => (s === 'preview' ? `${n} in preview` : `${n} ${s}`))
-  .join(', ');
+const editorSummary = [
+  ...KEY.map((k) => [editors.filter((e) => e.status === k.status).length, STATUS[k.status].toLowerCase()] as const)
+    .filter(([n]) => n > 0)
+    .map(([n, s]) => (s === 'preview' ? `${n} in preview` : `${n} ${s}`)),
+  'more to come',
+].join(', ');
 ---
 
 <div class="star">
@@ -49,6 +51,7 @@ const editorSummary = KEY.map((k) => [editors.filter((e) => e.status === k.statu
                   {editors.map((e) => (
                     <li>{e.name} <small>{STATUS[e.status]}</small></li>
                   ))}
+                  <li class="star-more">{moreEditors}</li>
                 </ul>
               </details>
               {col.out && <small class="star-onward">and on to whatever each editor exports</small>}
@@ -87,6 +90,7 @@ const editorSummary = KEY.map((k) => [editors.filter((e) => e.status === k.statu
   .star-group details[open] summary span::after { content: ' ▾'; }
   .star-editors { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
   .star-editors small { margin-left: 6px; }
+  .star-more { color: var(--ink-3); font-style: italic; }
   .star-onward { margin-top: 4px; font-style: italic; }
   .star-hub { border: 3px solid var(--ink); background: var(--paper); padding: 16px 20px; font-weight: 700; }
   .star-arrow { font-size: 28px; color: var(--ink-3); }
