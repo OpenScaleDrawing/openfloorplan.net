@@ -2,16 +2,22 @@
 // Formats into Open Floor Plan, and out again, as three columns. A format
 // that goes both ways appears in both columns. Floor plan editors are one
 // box that opens (click or tap) to the list of editors, so the diagram does
-// not grow with that list; on the way out the same box notes that each
-// editor's own exports follow. Below 720px the columns stack and the arrows
-// point down.
+// not grow with that list. An output reached through editors says "via floor
+// plan editors" and opens to the editors that export it, with * for a paid
+// tier. Below 720px the columns stack and the arrows point down.
 import { editors, formats, moreEditors } from '../data/formats.mjs';
 
 const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', future: 'Future' };
-const METHOD: Record<string, string> = { converter: 'converter', renderer: 'renderer', ai: 'AI', either: 'AI or converter' };
+const METHOD: Record<string, string> = {
+  converter: 'converter', renderer: 'renderer', ai: 'AI', either: 'AI or converter', editors: 'via floor plan editors',
+};
+const RANK = ['built', 'preview', 'being-built', 'future'];
+const best = (routes: { status: string }[]) => routes.map((r) => r.status).sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0];
+
 const ins = formats.filter((f) => f.direction === 'in' || f.direction === 'both');
 const outs = formats.filter((f) => f.direction === 'out' || f.direction === 'both');
-const used = new Set<string>([...formats.map((f) => f.status), ...editors.map((e) => e.status)]);
+const used = new Set<string>([...formats.flatMap((f) => f.routes.map((r) => r.status)), ...editors.map((e) => e.status)]);
+const anyPaid = formats.some((f) => f.routes.some((r) => r.method === 'editors' && r.editors.some((e) => e.paid)));
 const KEY = [
   { status: 'built', text: 'Works today.' },
   { status: 'preview', text: 'Built, but rough, and will change as the format does.' },
@@ -19,17 +25,21 @@ const KEY = [
   { status: 'future', text: 'The format can carry it; nothing is built yet.' },
 ].filter((k) => used.has(k.status));
 
-// "3 in preview, 1 future": counts in the order of the key.
+// "3 in preview, more to come": counts in the order of the key.
 const editorSummary = [
   ...KEY.map((k) => [editors.filter((e) => e.status === k.status).length, STATUS[k.status].toLowerCase()] as const)
     .filter(([n]) => n > 0)
     .map(([n, s]) => (s === 'preview' ? `${n} in preview` : `${n} ${s}`)),
   'more to come',
 ].join(', ');
+const cols = [
+  { label: 'Into Open Floor Plan', list: ins },
+  { label: 'Out of Open Floor Plan', list: outs },
+];
 ---
 
 <div class="star">
-  {[{ label: 'Into Open Floor Plan', list: ins, out: false }, { label: 'Out of Open Floor Plan', list: outs, out: true }].map((col, i) => (
+  {cols.map((col, i) => (
     <>
       {i === 1 && (
         <>
@@ -41,10 +51,10 @@ const editorSummary = [
       <ul class="star-col" aria-label={col.label}>
         {col.list.map((f) =>
           f.group === 'editors' ? (
-            <li class={`star-item star-group ${f.status}`}>
+            <li class={`star-item star-group ${best(f.routes)}`}>
               <details>
                 <summary>
-                  <span>{f.name}</span>
+                  <span class="star-name">{f.name}</span>
                   <small>{editorSummary}</small>
                 </summary>
                 <ul class="star-editors">
@@ -54,12 +64,24 @@ const editorSummary = [
                   <li class="star-more">{moreEditors}</li>
                 </ul>
               </details>
-              {col.out && <small class="star-onward">and on to whatever each editor exports</small>}
             </li>
           ) : (
-            <li class={`star-item ${f.status}`}>
-              <span>{f.name}</span>
-              <small>{STATUS[f.status]}, {METHOD[f.method]}</small>
+            <li class={`star-item ${best(f.routes)}`}>
+              <span class="star-name">{f.name}</span>
+              {f.routes.map((r) =>
+                r.method === 'editors' ? (
+                  <details class="star-via">
+                    <summary><small>{STATUS[r.status]}, <span class="star-via-label">{METHOD.editors}</span></small></summary>
+                    <ul class="star-editors">
+                      {r.editors.map((e) => (
+                        <li>{e.name}{e.paid && <abbr title="needs a paid tier">*</abbr>}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <small>{STATUS[r.status]}, {METHOD[r.method]}</small>
+                ),
+              )}
             </li>
           ),
         )}
@@ -74,6 +96,10 @@ const editorSummary = [
       <dd>{k.text}</dd>
     </div>
   ))}
+  <div>
+    <dt class="star-key-text">Via floor plan editors</dt>
+    <dd>Convert the plan into an editor, then use that editor's own export. Click it to see which editors.{anyPaid && ' * needs a paid tier of that editor.'}</dd>
+  </div>
 </dl>
 
 <style>
@@ -84,22 +110,26 @@ const editorSummary = [
   .star-item.future { border-style: dashed; border-color: var(--ink-3); }
   .star-item small { font-family: var(--mono); color: var(--ink-3); }
   .star-group { border-width: 3px; }
-  .star-group summary { display: grid; cursor: pointer; list-style: none; }
-  .star-group summary::-webkit-details-marker { display: none; }
-  .star-group summary span::after { content: ' ▸'; color: var(--accent); }
-  .star-group details[open] summary span::after { content: ' ▾'; }
-  .star-editors { list-style: none; margin: 8px 0 0; padding: 8px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
+  .star-item summary { display: grid; cursor: pointer; list-style: none; }
+  .star-item summary::-webkit-details-marker { display: none; }
+  .star-item summary::marker { content: ''; }
+  .star-group summary .star-name::after, .star-via-label::after { content: ' ▸'; color: var(--accent); }
+  .star-group details[open] summary .star-name::after, .star-via[open] .star-via-label::after { content: ' ▾'; }
+  .star-via-label { color: var(--accent); }
+  .star-editors { list-style: none; margin: 6px 0 4px; padding: 6px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
   .star-editors small { margin-left: 6px; }
+  .star-editors abbr { text-decoration: none; color: var(--accent); }
   .star-more { color: var(--ink-3); font-style: italic; }
-  .star-onward { margin-top: 4px; font-style: italic; }
   .star-hub { border: 3px solid var(--ink); background: var(--paper); padding: 16px 20px; font-weight: 700; }
   .star-arrow { font-size: 28px; color: var(--ink-3); }
   .star-key { display: grid; gap: 8px; margin: 0 0 32px; }
   .star-key div { display: flex; gap: 12px; align-items: center; }
   .star-key dt { padding: 2px 10px; min-width: 110px; }
+  .star-key .star-key-text { font-family: var(--mono); font-size: 14px; color: var(--accent); border: 0; }
   .star-key dd { margin: 0; color: var(--ink-2); }
   @media (max-width: 720px) {
     .star { grid-template-columns: 1fr; justify-items: stretch; }
     .star-arrow { transform: rotate(90deg); justify-self: center; }
+    .star-key div { align-items: flex-start; }
   }
 </style>
