@@ -57,13 +57,13 @@ export const items = [
     label: 'Start from an image of a floor plan',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
+    text: 'AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
   },
   {
     label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
-    text: 'A DXF drawing holds lines, but not what they mean. Frontier AI models can work out the walls, doors and rooms from it, as they do from images. We do not have guidance or examples for this yet.',
+    text: 'A DXF drawing holds lines, but not what they mean. AI models can work out the walls, doors and rooms from it, as they do from images. We don’t have guidance or examples for this yet.',
   },
   {
     label: 'Start from a room scan',
@@ -75,13 +75,13 @@ export const items = [
     label: 'Scan with a mixed reality headset',
     direction: 'in',
     status: 'future',
-    text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. Our vision is to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
+    text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. We hope to be able to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
   },
   {
     label: 'Start from photos of a room',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models may be able to work out a room’s plan from a few ordinary photos of it. We have not tested this yet.',
+    text: 'AI models can create a rough floor plan from a few ordinary photos of a room. The result usually needs some adjustments to get the dimensions and details right, but a rough draft in Open Floor Plan format makes a great starting point.',
   },
   {
     label: 'Make an image of the plan',
@@ -89,7 +89,7 @@ export const items = [
     status: 'preview',
     text: 'Several of the editors we convert to can save a plan as an image, including:',
     editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
-    after: 'Our own renderer can also draw any OFP file as an SVG image.',
+    after: 'Our own free renderer also lets you view any OFP file in your browser, or save it as an SVG.',
   },
   {
     label: 'Print or share it as a PDF',
@@ -131,7 +131,7 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
-    after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
+    after: 'Some AI models can also generate a 3D model from an OFP file. We don’t have guidance or examples for this yet.',
   },
   {
     label: 'Create photorealistic renders',
@@ -150,6 +150,6 @@ export const items = [
     label: 'View it in mixed reality',
     direction: 'out',
     status: 'future',
-    text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet.',
+    text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet, but we are excited about the potential.',
   },
 ];
