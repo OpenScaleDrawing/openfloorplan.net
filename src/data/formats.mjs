@@ -1,6 +1,11 @@
 // The home page's star diagram: where you can start (left) and what you can
 // do next (right), as actions. From the home page copy brief (TASK-010) and
-// Diarmid's review of 2026-12-19/20. Each box shows only its label; its
+// Diarmid's review of 2026-12-19/20.
+//
+// Order (Diarmid, 2026-12-20). Left: what works today first, then the most
+// common starting points. Right: 2D, then 3D, then immersive, and within
+// each the outputs most editors give first; the edits box just above the
+// middle, so its return arrow is short. The diagram puts future items last. Each box shows only its label; its
 // status shows in its outline and its details open in a pop-up.
 //
 // Statuses: 'built' (works today), 'preview' (built, rough, will change with
@@ -55,10 +60,10 @@ export const items = [
     text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
   },
   {
-    label: 'Start from photos of a room',
+    label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models may be able to work out a room’s plan from a few ordinary photos of it. We have not tested this yet.',
+    text: 'A DXF drawing holds lines, but not what they mean. Frontier AI models can work out the walls, doors and rooms from it, as they do from images. We do not have guidance or examples for this yet.',
   },
   {
     label: 'Start from a room scan',
@@ -73,27 +78,10 @@ export const items = [
     text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. Our vision is to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
   },
   {
-    label: 'Start from a DXF (CAD) drawing',
+    label: 'Start from photos of a room',
     direction: 'in',
     status: 'future',
-    text: 'A DXF drawing holds lines, but not what they mean. Frontier AI models can work out the walls, doors and rooms from it, as they do from images. We do not have guidance or examples for this yet.',
-  },
-  {
-    label: 'Make edits and corrections in a floor plan editor',
-    direction: 'out',
-    // An arrow returns from this box to Open Floor Plan: edit, then save back.
-    loop: true,
-    status: 'preview',
-    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
-    editors: all(),
-    after: 'We are working to add more. You can use any of these editors to make edits or fixes to your plan, then convert the updated plan back to OFP for your next step.',
-  },
-  {
-    label: 'Print or share it as a PDF',
-    direction: 'out',
-    status: 'preview',
-    text: 'Several of the editors we convert to can save a plan as a PDF, including:',
-    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+    text: 'Frontier AI models may be able to work out a room’s plan from a few ordinary photos of it. We have not tested this yet.',
   },
   {
     label: 'Make an image of the plan',
@@ -104,17 +92,27 @@ export const items = [
     after: 'Our own renderer can also draw any OFP file as an SVG image.',
   },
   {
+    label: 'Print or share it as a PDF',
+    direction: 'out',
+    status: 'preview',
+    text: 'Several of the editors we convert to can save a plan as a PDF, including:',
+    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+  },
+  {
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
     text: 'Going via OpenCalque, with our converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
   },
   {
-    label: 'Create a 3D model',
+    label: 'Make edits and corrections in a floor plan editor',
     direction: 'out',
+    // An arrow returns from this box to Open Floor Plan: edit, then save back.
+    loop: true,
     status: 'preview',
-    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
-    after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
+    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
+    editors: all(),
+    after: 'We are working to add more. You can use any of these editors to make edits or fixes to your plan, then convert the updated plan back to OFP for your next step.',
   },
   {
     label: 'View it in 3D',
@@ -131,6 +129,20 @@ export const items = [
     editors: [{ name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
+    label: 'Create a 3D model',
+    direction: 'out',
+    status: 'preview',
+    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
+    after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
+  },
+  {
+    label: 'Create photorealistic renders',
+    direction: 'out',
+    status: 'preview',
+    text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
+    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
+  },
+  {
     label: 'Walk through it in VR',
     direction: 'out',
     status: 'preview',
@@ -141,12 +153,5 @@ export const items = [
     direction: 'out',
     status: 'future',
     text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet.',
-  },
-  {
-    label: 'Create photorealistic renders',
-    direction: 'out',
-    status: 'preview',
-    text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
-    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
   },
 ];
