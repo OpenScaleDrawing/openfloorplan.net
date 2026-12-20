@@ -68,7 +68,7 @@ const PLACEHOLDER = '[[';
  * - html: (path) => the built HTML of a page, '' if absent
  * - headers: the _headers text
  * - site: { goatcounterScript? }
- * - copy: { common, converter, viewer } source text of src/app/copy/
+ * - copy: { common, converter, viewer, static } source text of src/app/copy/
  * - appFiles: the files under dist/app, or null if there is none
  * - manifestOutputs: the app manifest's output paths, or null
  * - privacy: the built /privacy/ HTML
@@ -131,6 +131,7 @@ export function checkToolPages({ mode, pages, html, headers, site, copy, appFile
     if (conv) check(!copy.converter.includes(PLACEHOLDER), 'src/app/copy/converter.ts: no placeholder left');
     if (view) check(!copy.viewer.includes(PLACEHOLDER), 'src/app/copy/viewer.ts: no placeholder left');
     if (conv || view) check(!copy.common.includes(PLACEHOLDER), 'src/app/copy/common.ts: no placeholder left');
+    if (conv || view) check(!copy.static.includes(PLACEHOLDER), 'src/app/copy/static.ts: no placeholder left');
   }
   return results;
 }
@@ -146,7 +147,7 @@ export function expectedToolChecks({ mode, pages }) {
     n += published.length + 1;
     const conv = published.some((p) => p.tool === 'converter');
     const view = published.some((p) => p.tool === 'viewer');
-    n += (conv ? 1 : 0) + (view ? 1 : 0) + (conv || view ? 1 : 0);
+    n += (conv ? 1 : 0) + (view ? 1 : 0) + (conv || view ? 2 : 0);
   }
   return n;
 }

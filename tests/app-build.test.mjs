@@ -10,14 +10,17 @@ describe('scans', () => {
     'fetch("/x")', 'new XMLHttpRequest()', 'navigator.sendBeacon("/x")', 'new WebSocket("wss://x")', 'new EventSource("/x")',
     'importScripts("/x")', 'const i = new Image()', 'localStorage.setItem("a", 1)', 'sessionStorage.x = 1', 'indexedDB.open("x")',
     'caches.open("x")', 'document.cookie = "a"', 'navigator.serviceWorker.register("/x")', 'navigator.storage.persist()',
+    'import(`/app/x.js?${u}`)', 'import(url)', 'img.src = `/app/x.png?${data}`', 'const u = "/viewer/?" + data',
   ];
   test.each(planted)('a planted %s fails the scan', (src) => {
-    expect(scanInputs([{ path: 'scratch.ts', text: `export const f = () => { ${src} }\n` }])).toHaveLength(1);
+    expect(scanInputs([{ path: 'scratch.ts', text: `export const f = () => { ${src} }\n` }]).length).toBeGreaterThan(0);
   });
 
   test('a token in a comment, or in a JSON file, does not count; clean code passes', () => {
     expect(scanInputs([{ path: 'a.ts', text: '// fetch("x") and localStorage\n/* new WebSocket() */\nexport const a = 1\n' }])).toEqual([]);
     expect(scanInputs([{ path: 'a.mjs', text: 'export const counter = (c) => c?.count?.({ path: "x" })\n' }])).toEqual([]);
+    // A static dynamic import, as code splitting writes it, is not a request built from data.
+    expect(scanInputs([{ path: 'a.ts', text: "export const load = () => import('./formats/simpledraw.ts')\n" }])).toEqual([]);
   });
 });
 

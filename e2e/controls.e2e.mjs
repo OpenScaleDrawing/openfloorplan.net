@@ -8,10 +8,27 @@ test.describe.configure({ mode: 'serial' });
 
 const ofp01 = () => testInput('spec', 'examples', '01-single-room.json');
 const sdKitchen = () => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', '15-kitchen.json');
+// Exact: same origin, no query string, the two pages and the favicon by exact
+// path, the app's and Astro's files by prefix. Only the canary has a query.
 const allowed = (url) => {
   const u = new URL(url);
-  if (u.origin !== 'http://127.0.0.1:8788') return false;
+  if (u.origin !== 'http://127.0.0.1:8788' || u.search !== '' || u.hash !== '') return false;
   return ['/converters/', '/viewer/', '/favicon.svg'].includes(u.pathname) || u.pathname.startsWith('/app/') || u.pathname.startsWith('/_astro/');
+};
+const isCanary = (r) => new URL(r.url).pathname === '/canary' && new URL(r.url).search === `?${SENTINEL}`;
+
+/** Files whose content, not just their name, carries the sentinel. */
+const sdWithSentinel = () => {
+  const doc = JSON.parse(sdKitchen().toString());
+  doc.name = SENTINEL;
+  doc.description = SENTINEL;
+  return JSON.stringify(doc);
+};
+const ofpWithSentinel = () => {
+  const doc = JSON.parse(ofp01().toString());
+  doc.metadata.name = SENTINEL;
+  doc.metadata.description = SENTINEL;
+  return JSON.stringify(doc);
 };
 
 test('E-0e: with the real headers the page reaches empty, the floor probe raises no violation, and the CSP is applied', async ({ page }) => {
@@ -49,23 +66,32 @@ test('E-0a and E-0b: worker requests reach the log, the canary and a format chun
   await expect.poll(() => log.some((r) => /\/app\/chunks\/simpledraw-[\w-]+\.js$/.test(r.url))).toBe(true);
 });
 
-test('E-12: every request is on the allowlist; the sentinel goes nowhere but the canary', async ({ page }) => {
+test('E-12: every request is on the allowlist; the sentinel, in file names and content, goes nowhere but the canary', async ({ page }) => {
   expect(log, 'E-0a must run first').toBeTruthy();
-  const bad = log.filter((r) => !r.url.includes(`/canary?${SENTINEL}`) && (r.method !== 'GET' || r.body || !allowed(r.url)));
+  const bad = log.filter((r) => !isCanary(r) && (r.method !== 'GET' || r.body || !allowed(r.url)));
   expect(bad).toEqual([]);
   expect(log.filter((r) => r.url.includes(SENTINEL))).toHaveLength(1);
-  // Address and title never change.
+  // Both pages, with the sentinel in each file's content and name: no request
+  // carries it, the address and the title never change.
   const own = requestLog(page);
   await open(page, '/converters/');
   const title = await page.title();
-  await chooseFile(page, `${SENTINEL}.json`, sdKitchen());
+  await chooseFile(page, `${SENTINEL}.json`, sdWithSentinel());
   await convert(page, 'opencalque');
   await drawingSettled(page);
   expect(page.url()).toBe('http://127.0.0.1:8788/converters/');
   expect(await page.title()).toBe(title);
-  expect(own.filter((r) => r.url.includes(SENTINEL))).toEqual([]);
   // The stubbed counter saw one whole event, from the fixed list.
   expect(await page.evaluate(() => window.__events)).toEqual([{ path: 'convert-simpledraw-opencalque-converted', title: 'convert-simpledraw-opencalque-converted', event: true }]);
+  await open(page, '/viewer/');
+  const viewerTitle = await page.title();
+  await chooseFile(page, `${SENTINEL}.ofp.json`, ofpWithSentinel());
+  await viewSettled(page);
+  await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(1);
+  expect(page.url()).toBe('http://127.0.0.1:8788/viewer/');
+  expect(await page.title()).toBe(viewerTitle);
+  expect(own.filter((r) => r.url.includes(SENTINEL) || (r.body ?? '').includes(SENTINEL))).toEqual([]);
+  expect(own.filter((r) => r.method !== 'GET' || r.body || !allowed(r.url))).toEqual([]);
 });
 
 test('E-0d and E-5: the storage probe finds a planted sentinel, and a conversion stores nothing', async ({ page }) => {

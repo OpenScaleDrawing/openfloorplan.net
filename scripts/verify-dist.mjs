@@ -252,7 +252,7 @@ for (const r of checkToolPages({
   html: (p) => text(p),
   headers,
   site,
-  copy: { common: copyText('common'), converter: copyText('converter'), viewer: copyText('viewer') },
+  copy: { common: copyText('common'), converter: copyText('converter'), viewer: copyText('viewer'), static: copyText('static') },
   appFiles: existsSync(appDir) ? listApp(appDir) : null,
   manifestOutputs: manifest ? manifest.outputs.map((o) => o.path) : null,
   privacy: text('privacy/index.html'),

@@ -11,6 +11,6 @@ export * as sh from './formats/sweethome3d.ts'
 export { emptyReport } from 'ofp:renderer/report.ts'
 
 export * as checksCore from 'ofp:checks'
-export { default as schema } from 'ofp:schema'
+export { default as schema } from 'ofp:schema' with { type: 'json' }
 export { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../limits.ts'
 export { common } from '../copy/common.ts'

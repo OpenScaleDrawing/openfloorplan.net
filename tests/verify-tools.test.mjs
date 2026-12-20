@@ -7,7 +7,7 @@ const INLINE = '<script>menu()</script>';
 const page = (slug, extra = '') => `<html><body>${INLINE}<script type="module" src="/app/${slug}-page.js"></script>${extra}</body></html>`;
 const converters = { slug: 'converters', tool: 'converter', published: true };
 const viewer = { slug: 'viewer', tool: 'viewer', published: true };
-const clean = { common: 'x', converter: 'x', viewer: 'x' };
+const clean = { common: 'x', converter: 'x', viewer: 'x', static: 'x' };
 const counter = { goatcounterScript: { path: '/vendor/goatcounter/count.v5.js', sha256: 'a' } };
 const privacyOf = (parts) => `<p>${parts.map((p) => `<span data-privacy-part="${p}">files stay</span>`).join('')}</p>`;
 
@@ -62,13 +62,13 @@ describe('checkToolPages, production', () => {
 
   test('a placeholder fails in a published tool page and in each copy module, and nowhere while nothing is published', () => {
     expect(run(inputs({ htmls: { 'converters/index.html': page('converter', '<p>[[x]]</p>') } })).join()).toContain('converters: no placeholder');
-    for (const k of ['common', 'converter', 'viewer']) {
+    for (const k of ['common', 'converter', 'viewer', 'static']) {
       expect(run(inputs({ copy: { ...clean, [k]: "'[[x]]'" } })).join()).toContain(`copy/${k}.ts`);
     }
     expect(run(inputs({ privacy: '<span data-privacy-part="converters">[[x]]</span><span data-privacy-part="viewer">y</span><span data-privacy-part="common">z</span>' })).join()).toContain('privacy parts');
     const unpublished = [{ ...converters, published: false }];
     // Not built in production at all: no page, no app, no placeholder rule.
-    expect(run(inputs({ pages: [], copy: { common: '[[', converter: '[[', viewer: '[[' } }))).toEqual([]);
+    expect(run(inputs({ pages: [], copy: { common: '[[', converter: '[[', viewer: '[[', static: '[[' } }))).toEqual([]);
     expect(unpublished[0].published).toBe(false);
   });
 
@@ -81,6 +81,16 @@ describe('checkToolPages, production', () => {
     expect(run(inputs({ appFiles: ['app/worker.js', 'app/extra.js'] })).join()).toContain('dist/app');
     expect(run(inputs({ pages: [], appFiles: ['app/worker.js'], privacy: '' })).join()).toContain('no dist/app');
   });
+});
+
+// The plan's two policies, copied as literals: a change to either is a
+// visible edit in two places, and a loosened policy fails here.
+const PLAN_DOCUMENT_CSP = "default-src 'none'; script-src 'self' 'unsafe-eval' 'sha256-x'; worker-src 'self'; child-src 'self'; connect-src 'self' https://openfloorplan.goatcounter.com; img-src 'self' data: https://openfloorplan.goatcounter.com; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+const PLAN_WORKER_CSP = "default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'self'; img-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+
+test('the policies are exactly the plan\'s', () => {
+  expect(documentCsp(['sha256-x'])).toBe(PLAN_DOCUMENT_CSP);
+  expect(WORKER_CSP).toBe(PLAN_WORKER_CSP);
 });
 
 test('the edge rules', () => {

@@ -3,7 +3,7 @@
 //   bun scripts/e2e.mjs [playwright test arguments]
 //
 // The preview build is the one a Cloudflare Preview makes (WORKERS_CI=1 on a
-// branch other than the production branch), staged with unmerged pins allowed.
+// branch other than the production branch), where an unmerged pin is a warning.
 // Local stores (OFP_REPO_DIR, OFP_CONVERTERS_REPO_DIR, OFP_LABS_REPO_DIR) are
 // passed through.
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 const bun = process.execPath;
 const env = { ...process.env, WORKERS_CI: '1', WORKERS_CI_BRANCH: 'e2e-preview' };
 const steps = [
-  ['fetch converters', [bun, 'scripts/fetch-converters.mjs', '--allow-unmerged-pins']],
+  ['fetch converters', [bun, 'scripts/fetch-converters.mjs']],
   ['build app', [bun, 'scripts/build-app.mjs']],
   ['fetch versions', [bun, 'scripts/fetch-versions.mjs']],
   ['build', [bun, 'x', 'astro', 'build']],

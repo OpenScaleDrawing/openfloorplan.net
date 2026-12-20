@@ -4,7 +4,7 @@
 // reported as one that could not run, never as a problem of the file.
 
 import { createChecks, referenceIssues, ringIssues, warnings as warningsOf } from 'ofp:checks'
-import schema from 'ofp:schema'
+import schema from 'ofp:schema' with { type: 'json' }
 import { formatSchemaError } from '../checks-format.ts'
 import { common } from '../copy/common.ts'
 

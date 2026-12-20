@@ -62,11 +62,13 @@ async function run() {
   // A metafile key can carry its import attributes (`… with { type: 'json' }`).
   const files = (meta) => Object.keys(meta.inputs).map((p) => resolve(siteRoot, p.replace(/ with \{.*\}$/, '')));
   const inputs = [...new Set([...files(app.metafile), ...files(test.metafile)])];
-  const appInputs = [...new Set(files(app.metafile))];
 
-  // Exactly one copy of OFP's checks, its schema and ajv's core.
-  for (const [what, re] of [['checks-core.mjs', /checks-core\.mjs$/], ['the 0.0.1 schema', /openfloorplan-0\.0\.1\.schema\.json$/], ['ajv/dist/core.js', /node_modules[\\/]ajv[\\/]dist[\\/]core\.js$/]]) {
-    const n = appInputs.filter((p) => re.test(p)).length;
+  // Exactly one copy of OFP's checks, its schema and ajv's core. Counted over
+  // the metafile's own keys, before import attributes are stripped: esbuild
+  // bundles one file imported with and without attributes as two modules.
+  const appKeys = Object.keys(app.metafile.inputs);
+  for (const [what, re] of [['checks-core.mjs', /checks-core\.mjs( with \{.*\})?$/], ['the 0.0.1 schema', /openfloorplan-0\.0\.1\.schema\.json( with \{.*\})?$/], ['ajv/dist/core.js', /node_modules[\\/]ajv[\\/]dist[\\/]core\.js( with \{.*\})?$/]]) {
+    const n = appKeys.filter((p) => re.test(p)).length;
     if (n !== 1) fail(`the app bundles ${n} copies of ${what}; it must bundle exactly one`);
   }
 
