@@ -70,7 +70,7 @@ export const items = [
     text: 'A DXF drawing holds lines, but not what they mean. We expect frontier AI models to be able to work out the walls, doors and rooms from it, as they do from images. We have not tested this yet.',
   },
   {
-    label: 'Keep working in another floor plan editor',
+    label: 'Make edits in a floor plan editor',
     direction: 'out',
     status: 'preview',
     text: 'So far we have preview converters that turn an OFP file into a plan for these editors:',
