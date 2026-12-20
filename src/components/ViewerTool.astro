@@ -1,10 +1,11 @@
 ---
 // The OFP viewer and validator's tool. Its only script is the app's page
-// script, from /app/. The words in [[…]] are placeholders; intro, caveats and
+// script, from /app/. Its words are in src/app/copy/static.ts; intro, caveats and
 // privacy are slots the page's copy fills.
 import { builtPages } from '../data/pages.mjs';
 import { toolManifest, toolPins } from '../data/tools.mjs';
 import ToolParts from './ToolParts.astro';
+import { staticCopy as c } from '../app/copy/static.ts';
 
 const pins = toolPins();
 const manifest = toolManifest();
@@ -13,35 +14,35 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
 ---
 
 <section class="tool" data-tool="viewer" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
-  <slot name="intro"><p>[[check an Open Floor Plan file and see its drawing]]</p></slot>
-  <ToolParts><Fragment slot="privacy"><slot name="privacy">[[your file stays in your browser: nothing is uploaded]]</slot></Fragment></ToolParts>
+  <slot name="intro"><p>{c.viewer.intro}</p></slot>
+  <ToolParts><Fragment slot="privacy"><slot name="privacy">{c.viewer.privacy}</slot></Fragment></ToolParts>
 
-  <button type="button" data-ref="cancel" hidden>[[Cancel]]</button>
+  <button type="button" data-ref="cancel" hidden>{c.viewer.cancel}</button>
   <p data-ref="reason" hidden></p>
   {convertersBuilt
-    ? <p data-ref="converter-link" hidden><a href="/converters/">[[convert it on the converter page]]</a></p>
+    ? <p data-ref="converter-link" hidden><a href="/converters/">{c.viewer.converterLink}</a></p>
     : <p data-ref="converter-link" hidden></p>}
 
   <div data-ref="shown" hidden>
-    <p class="tool-verdict"><strong data-ref="verdict"></strong> <span data-tool-part="checks-version">[[OFP 0.0.1 checks]] <code>{pins.spec.short}</code></span></p>
+    <p class="tool-verdict"><strong data-ref="verdict"></strong> <span data-tool-part="checks-version">{c.viewer.checksLine} <code>{pins.spec.short}</code></span></p>
     <ul data-ref="problems"></ul>
     <ul data-ref="info"></ul>
     <ul data-ref="warnings"></ul>
   </div>
 
   <div class="tool-drawing-area">
-    <div class="tool-zoom">
-      <button type="button" data-zoom="fit">[[Fit]]</button>
-      <button type="button" data-zoom="in">[[Zoom in]]</button>
-      <button type="button" data-zoom="out">[[Zoom out]]</button>
+    <div class="tool-zoom" data-ref="zoom" hidden>
+      <button type="button" data-zoom="fit">{c.viewer.fit}</button>
+      <button type="button" data-zoom="in">{c.viewer.zoomIn}</button>
+      <button type="button" data-zoom="out">{c.viewer.zoomOut}</button>
     </div>
-    <div class="drawing-box" data-ref="drawing" role="region" aria-label="[[drawing of the plan]]" tabindex="0"></div>
+    <div class="drawing-box" data-ref="drawing" role="region" aria-label={c.viewer.drawingLabel}></div>
     <p data-ref="drawing-note"></p>
-    <a data-ref="report-link" hidden rel="noopener" target="_blank">[[report this]]</a>
-    <p data-tool-part="renderer-version">[[drawn by the OFP renderer]] <span data-tool-part="preview-mark">[[preview]]</span> <code>{pins.renderer.short}</code></p>
+    <a data-ref="report-link" hidden rel="noopener" target="_blank">{c.reportThis}</a>
+    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <code>{pins.renderer.short}</code></p>
     <div data-ref="renderer-list"></div>
-    <button type="button" data-ref="download-svg" hidden>[[Download SVG]]</button>
-    <span data-ref="download-status" role="status"></span>
+    <button type="button" data-ref="download-svg" hidden>{c.viewer.downloadSvg}</button>
+    <span data-ref="download-status"></span>
   </div>
   <slot name="caveats" />
 </section>
@@ -49,6 +50,6 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
 
 <style is:global>
   .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
-  .tool .drawing-box svg { display: block; width: 100%; height: auto; }
+  .tool .drawing-box svg { display: block; width: 100%; height: auto; margin-inline: auto; }
   .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
 </style>

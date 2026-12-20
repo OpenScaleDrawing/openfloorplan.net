@@ -17,6 +17,9 @@ export const show = (el: Element, on: boolean): void => { (el as HTMLElement).hi
 
 export const setText = (el: Element, text: string): void => { el.textContent = text }
 
+/** A live region's text, written only when it changes, so nothing is announced twice. */
+export const setLive = (el: Element, text: string): void => { if (el.textContent !== text) el.textContent = text }
+
 export function clear (el: Element): void {
   while (el.firstChild) el.removeChild(el.firstChild)
 }
@@ -68,7 +71,15 @@ export function insertSvg (box: Element, svg: string, label: string): SVGSVGElem
   node.setAttribute('aria-label', label)
   clear(box)
   box.appendChild(node)
+  // The drawing box is a tab stop only while it holds a drawing to scroll.
+  ;(box as HTMLElement).tabIndex = 0
   return node
+}
+
+/** Empties the drawing box, and takes it out of the tab order. */
+export function clearDrawing (box: Element): void {
+  clear(box)
+  box.removeAttribute('tabindex')
 }
 
 /** The file's worker, at the address the page was built with. */

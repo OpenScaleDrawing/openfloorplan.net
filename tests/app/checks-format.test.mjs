@@ -27,7 +27,9 @@ describe('plain terms', () => {
   });
 
   test('the whole file, a type error, and anything else', () => {
-    expect(where(doc, '')).toBe('[[the file]]');
+    expect(where(doc, '')).toBe('the file');
+    // No placeholder inside a placeholder.
+    expect(formatSchemaError(doc, { instancePath: '', keyword: 'required', params: { missingProperty: 'openfloorplan' } })).toBe('[[the file: openfloorplan is missing]]');
     expect(formatSchemaError(doc, { instancePath: '/metadata/name', keyword: 'type', params: { type: 'number' } })).toBe('[[metadata.name must be number]]');
     expect(formatSchemaError(doc, { instancePath: '/walls/0/start', keyword: 'minItems', params: {}, message: 'must NOT have fewer than 2 items' }))
       .toBe('[[walls/g-w1.start: must NOT have fewer than 2 items]]');

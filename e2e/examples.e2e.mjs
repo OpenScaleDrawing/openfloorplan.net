@@ -16,6 +16,49 @@ test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both s
   for (const s of order) ys.push(await page.locator(s).evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   await expect(page.locator('[data-ref="download"]')).toHaveAttribute('download', 'kitchen.sh3d');
+  // Step 2 says why it may be incomplete, and links what the converter loses.
+  await expect(page.locator('[data-step="2"] [data-ref="step-incomplete"]')).toBeVisible();
+  await expect(page.locator('[data-step="2"] a[data-losses]')).toBeVisible();
+  // Every converter heading sits under a kind heading.
+  for (const step of ['1', '2']) {
+    const order = await page.locator(`[data-step="${step}"] h4, [data-step="${step}"] h5`).evaluateAll((els) => els.map((e) => e.tagName));
+    expect(order[0]).toBe('H4');
+    expect(order.filter((t) => t === 'H4').length).toBeGreaterThan(0);
+  }
+});
+
+test('a new file never leaves an old target chosen: the picker follows the state', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
+  await convert(page, 'sweethome3d');
+  await chooseFile(page, 'plan.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'read');
+  // No target shows, so choosing Sweet Home 3D again is a change the page sees.
+  await expect(page.locator('[data-ref="to"]')).toHaveValue('');
+  await expect(page.locator('[data-ref="convert"]')).toBeDisabled();
+  expect(await page.locator('[data-ref="to"]').evaluate((s) => s.selectedOptions[0]?.disabled ?? false)).toBe(true);
+  // And a SimpleDraw file after a SimpleDraw target shows no disabled choice as chosen.
+  await page.selectOption('[data-ref="to"]', 'simpledraw');
+  await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'read');
+  await expect(page.locator('[data-ref="to"]')).toHaveValue('');
+});
+
+test('Download SVG has its own Cancel, which keeps what is shown', async ({ page }) => {
+  await open(page, '/viewer/');
+  await chooseFile(page, '01.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
+  // Hold the download job: the worker never answers it.
+  await page.evaluate(() => {
+    const real = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (m, t) { if (m && m.type === 'svg-download') return; return real.call(this, m, t); };
+  });
+  await page.click('[data-ref="download-svg"]');
+  await expect(page.locator('[data-ref="cancel"]')).toBeVisible();
+  await page.click('[data-ref="cancel"]');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
+  await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(1);
+  await expect(page.locator('[data-ref="live"]')).toHaveText('[[could not prepare the SVG; try again]]');
 });
 
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {

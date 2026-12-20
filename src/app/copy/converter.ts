@@ -14,5 +14,7 @@ export const converter = {
   total: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n} things lost or changed]]` : `[[${n} things lost or changed]]`),
   stepCount: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n}]]` : `[[${n}]]`),
   kind: { lost: '[[left out]]', changed: '[[changed]]', appOnly: '[[kept for its own app only]]', info: '[[notes]]' },
+  notComplete: '[[this converter does not yet list everything it loses]]',
+  failedAt: (step: number, of: number, from: string, to: string) => `[[step ${step} of ${of} failed: ${from} to ${to}]]`,
   reread: '[[could not read the file again; choose it again]]',
 } as const

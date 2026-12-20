@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site.mjs';
 import { builtPages } from '../../data/pages.mjs';
+import { staticCopy } from '../../app/copy/static.ts';
 
 // The tool pages' paragraph is in parts, each shown only when its page is built.
 const built = (slug: string) => builtPages().some((p) => p.slug === slug);
@@ -28,9 +29,9 @@ const viewer = built('viewer');
     {(converters || viewer) && (
       <>
         <p>
-          {converters && <span data-privacy-part="converters">[[files you convert stay in your browser]]</span>}
-          {viewer && <span data-privacy-part="viewer">[[files you view stay in your browser]]</span>}
-          <span data-privacy-part="common">[[we do not receive them]]</span>
+          {converters && <span data-privacy-part="converters">{staticCopy.privacyPage.converters}</span>}
+          {viewer && <span data-privacy-part="viewer">{staticCopy.privacyPage.viewer}</span>}
+          <span data-privacy-part="common">{staticCopy.privacyPage.common}</span>
         </p>
       </>
     )}

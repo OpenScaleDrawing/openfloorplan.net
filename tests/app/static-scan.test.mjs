@@ -69,7 +69,7 @@ describe('src/app scans', () => {
     const bad = files.filter((f) => !rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).map(rel);
     expect(bad).toEqual([]);
     // Positive control: the copy modules do hold placeholders, and the scan sees them.
-    expect(files.filter((f) => rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).length).toBe(3);
+    expect(files.filter((f) => rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).length).toBe(4);
   });
 });
 

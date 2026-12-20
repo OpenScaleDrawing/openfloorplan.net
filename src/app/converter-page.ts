@@ -14,7 +14,8 @@ import { outcomeOf } from './outcomes.ts'
 import type { FormatKey } from './report/shape.ts'
 import { browserLimit, probeSupport } from './support.ts'
 import { converterLive, converterStep, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
-import { $, clear, fileWorker, fillList, insertSvg, make, readPins, setLink, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
+import { $, clear, clearDrawing, fileWorker, fillList, insertSvg, make, readPins, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
+import { entryLine, stepOutline } from './ui/steps.ts'
 import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
 
 const root = document.querySelector<HTMLElement>('[data-tool="converter"]')
@@ -36,6 +37,7 @@ function start (root: HTMLElement): void {
     cancel: $<HTMLButtonElement>(root, 'cancel'),
     error: $(root, 'error'),
     reason: $(root, 'reason'),
+    failedStep: $(root, 'failed-step'),
     problems: $(root, 'problems'),
     converterReport: $(root, 'converter-report'),
     link: $<HTMLAnchorElement>(root, 'report-link'),
@@ -57,9 +59,14 @@ function start (root: HTMLElement): void {
   let failure: { step?: number, of: number } | undefined
 
   const dispatch = (a: ConverterAction): void => {
+    const before = state.name
     const t = converterStep(state, a)
     state = t.state
     paint()
+    // Keep keyboard focus somewhere meaningful as Convert and Cancel come and go.
+    const now: ConverterState['name'] = state.name
+    if (before !== 'converting' && now === 'converting') el.cancel.focus()
+    else if (before === 'converting' && now !== 'converting') el.live.focus()
     if (t.event && (state.name === 'done' || state.name === 'refused' || state.name === 'failed' || state.name === 'too-slow')) {
       gate.once(run, converterEvent(state.from, state.to, t.event))
     }
@@ -69,7 +76,7 @@ function start (root: HTMLElement): void {
     if (blobUrl) URL.revokeObjectURL(blobUrl)
     blobUrl = undefined
     clear(el.steps)
-    clear(el.drawing)
+    clearDrawing(el.drawing)
     clear(el.rendererList)
     clear(el.problems)
     setText(el.converterReport, '')
@@ -80,17 +87,26 @@ function start (root: HTMLElement): void {
     // The state, for the page's own styles and for its browser tests.
     root.dataset.state = s.name
     root.dataset.drawing = s.name === 'done' ? s.drawing.state : ''
-    setText(el.live, converterLive(s, formatName))
+    setLive(el.live, converterLive(s, formatName))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
     const pickable = s.name === 'read' || s.name === 'done' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
     el.to.disabled = !pickable
     if (pickable) for (const o of el.to.options) o.disabled = o.value === '' || o.value === s.from
+    // The state is the only source of the picker's value, so a new file never
+    // leaves an old target showing (re-choosing it would fire no change).
+    el.to.value = 'to' in s && s.to !== undefined ? s.to : ''
     el.convert.disabled = !(pickable && 'to' in s && s.to !== undefined)
     show(el.cancel, s.name === 'converting' || (s.name === 'done' && s.drawing.state === 'drawing'))
     const err = s.name === 'refused-read' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
     show(el.error, err)
     if (s.name === 'refused-read') { setText(el.reason, s.reason); setLink(el.link, s.link, 'converter', short) }
+    let failedAt = ''
+    if ((s.name === 'refused' || s.name === 'failed') && s.step !== undefined && failure) {
+      const at = s.step
+      failedAt = copy.failedAt(at, failure.of, formatName(at === 1 ? s.from : 'ofp'), formatName(at === 1 && failure.of === 2 ? 'ofp' : s.to))
+    }
+    setText(el.failedStep, failedAt)
     if (s.name === 'refused' || s.name === 'failed') {
       setText(el.reason, s.reason)
       setLink(el.link, s.link, 'converter', short, { from: s.from, to: s.to, ...(failure?.step ? { step: { n: failure.step, of: failure.of } } : {}) })
@@ -102,7 +118,7 @@ function start (root: HTMLElement): void {
       setText(el.drawingNote, d.state === 'drawing' ? common.drawing : d.state === 'too-large' ? common.tooLargeToShow : d.state === 'too-complex' ? common.tooComplexToDraw : d.state === 'bug' ? common.rendererBug : '')
       if (d.state === 'bug') setLink(el.drawingLink, d.link, 'converter', short, { from: s.from, to: s.to })
       else setLink(el.drawingLink, null, 'converter', short)
-      if (d.state === 'too-complex' || d.state === 'too-large' || d.state === 'bug') clear(el.drawing)
+      if (d.state === 'too-complex' || d.state === 'too-large' || d.state === 'bug') clearDrawing(el.drawing)
     }
   }
 
@@ -152,12 +168,14 @@ function start (root: HTMLElement): void {
     run = {}
     failure = undefined
     dispatch({ type: 'convert', steps })
-    void w.run('convert', { to, name: file.name, pins }).then((o) => onConverted(w, o, steps))
+    void w.run('convert', { to, name: file.name, pins }, [], (n) => dispatch({ type: 'step', n }))
+      .then((o) => onConverted(w, o, steps))
   })
 
   function onConverted (w: FileWorker, o: JobOutcome, steps: number): void {
     if (worker !== w || state.name !== 'converting') return
-    const converter = (state.from === 'ofp' ? state.to : state.from) as 'simpledraw' | 'opencalque' | 'sweethome3d'
+    // The converter of the step that was running.
+    const converter = (state.from === 'ofp' || state.step === 2 ? state.to : state.from) as 'simpledraw' | 'opencalque' | 'sweethome3d'
     if (o.status === 'cancelled') return
     if (o.status === 'timeout') { dispatch({ type: 'timeout', link: outcomeOf({ source: 'timeout', converter }).link }); return }
     if (o.status === 'crashed' || o.status === 'unreadable') {
@@ -202,12 +220,17 @@ function start (root: HTMLElement): void {
       const sec = make('section', undefined, { 'data-step': String(i + 1) })
       sec.appendChild(make('h3', copy.stepTitle(i + 1, steps.length, formatName(s.from), formatName(s.to))))
       sec.appendChild(make('p', copy.stepCount(s.count, s.incomplete), { 'data-ref': 'step-count' }))
+      // Why the step may be incomplete: the converter does not list everything, or a best-effort read.
+      if (s.incompleteReason === 'converter-incomplete') sec.appendChild(make('p', copy.notComplete, { 'data-ref': 'step-incomplete' }))
       for (const w of s.warnings) sec.appendChild(make('p', w, { 'data-ref': 'step-warning' }))
-      for (const g of s.groups) {
-        sec.appendChild(make('h4', g.group ?? copy.kind[g.kind]))
-        const ul = make('ul')
-        fillList(ul, g.entries, (e) => (e.elementId ? `${e.elementId}: ${e.text}` : e.text))
-        sec.appendChild(ul)
+      for (const k of stepOutline(s.groups)) {
+        sec.appendChild(make('h4', copy.kind[k.kind], { 'data-kind': k.kind }))
+        for (const g of k.groups) {
+          if (g.group !== undefined) sec.appendChild(make('h5', g.group))
+          const ul = make('ul')
+          fillList(ul, g.entries, entryLine)
+          sec.appendChild(ul)
+        }
       }
       const losses = root.querySelector<HTMLAnchorElement>(`[data-losses="${s.from}-${s.to}"]`)
       if (losses && s.incomplete) { const a = losses.cloneNode(true) as HTMLAnchorElement; a.hidden = false; sec.appendChild(a) }

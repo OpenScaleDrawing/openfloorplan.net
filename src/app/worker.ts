@@ -44,7 +44,10 @@ async function run (job: Job): Promise<void> {
       return reply(job, 'done', { detection: detectionSummary(detected()) })
     case 'convert': {
       convertedOfp = undefined
-      const r = await convertFile({ bytes: bytes!, name: String(job.name), detection: detected(), to: job.to as FormatKey, pins: job.pins as Pins })
+      const r = await convertFile({
+        bytes: bytes!, name: String(job.name), detection: detected(), to: job.to as FormatKey, pins: job.pins as Pins,
+        onStep: (step) => scope.postMessage({ jobId: job.jobId, status: 'progress', step }),
+      })
       if (r.status !== 'done') return reply(job, r.status, { result: r })
       convertedOfp = r.ofpText
       const { ofpText, ...posted } = r

@@ -12,7 +12,7 @@ import { admitFile } from './limits.ts'
 import { svgName } from './names.ts'
 import { limitText } from './refusals.ts'
 import { probeSupport } from './support.ts'
-import { $, clear, fileWorker, fillList, insertSvg, readPins, saveBlob, setLink, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
+import { $, clear, clearDrawing, fileWorker, fillList, insertSvg, readPins, saveBlob, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
 import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
 import { downloadMessage, renderResultOf, viewerDetection, viewerLive, viewerLink, viewerStep, type RenderResult, type ViewerAction, type ViewerState } from './ui/viewer.ts'
 import { nextScale, scrollFor, type ZoomAction } from './ui/zoom.ts'
@@ -44,6 +44,7 @@ function start (root: HTMLElement): void {
     rendererList: $(root, 'renderer-list'),
     download: $<HTMLButtonElement>(root, 'download-svg'),
     downloadStatus: $(root, 'download-status'),
+    zoom: $(root, 'zoom'),
   }
 
   let state: ViewerState = { name: 'empty' }
@@ -52,9 +53,11 @@ function start (root: HTMLElement): void {
   let scale = 1
 
   const dispatch = (a: ViewerAction): void => {
+    const before = state.name
     const t = viewerStep(state, a)
     state = t.state
     paint()
+    if (before === 'checking' && state.name !== 'checking') el.live.focus()
     if (t.event && file) gate.once(file, viewerEvent(t.event))
   }
 
@@ -62,10 +65,12 @@ function start (root: HTMLElement): void {
     const s = state
     // The state, for the page's own styles and for its browser tests.
     root.dataset.state = s.name
-    setText(el.live, viewerLive(s, VERSION))
+    setLive(el.live, viewerLive(s, VERSION))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
-    show(el.cancel, s.name === 'checking')
+    const preparing = 'download' in s && s.download === 'preparing'
+    show(el.cancel, s.name === 'checking' || preparing)
+    show(el.zoom, s.name === 'shown-valid' || s.name === 'shown-invalid')
     show(el.reason, s.name === 'refused' || s.name === 'too-slow' || s.name === 'other-format')
     if (s.name === 'refused') setText(el.reason, s.reason)
     if (s.name === 'too-slow') setText(el.reason, copy.tooSlow)
@@ -79,18 +84,18 @@ function start (root: HTMLElement): void {
       : s.name === 'verdict-only' ? common.tooComplexToDraw
         : s.name === 'too-large-to-show' ? common.tooLargeToShow
           : s.name === 'render-failed' ? common.rendererBug : '')
-    if (!drawn) clear(el.drawing)
+    if (!drawn) clearDrawing(el.drawing)
     setLink(el.link, s.name === 'render-failed' ? viewerLink(s) : null, 'viewer', short)
     const dl = 'download' in s ? s.download : undefined
     show(el.download, dl !== undefined)
-    if (dl !== undefined) {
-      el.download.disabled = dl === 'preparing'
-      setText(el.downloadStatus, downloadMessage(dl))
-    } else setText(el.downloadStatus, '')
+    if (dl !== undefined) el.download.disabled = dl === 'preparing'
+    // The download's own message is announced by the page's one live region.
+    setText(el.downloadStatus, dl !== undefined ? downloadMessage(dl) : '')
   }
 
   const clearAll = (): void => {
-    for (const e of [el.problems, el.info, el.warnings, el.drawing, el.rendererList]) clear(e)
+    for (const e of [el.problems, el.info, el.warnings, el.rendererList]) clear(e)
+    clearDrawing(el.drawing)
     scale = 1
   }
 
@@ -151,14 +156,17 @@ function start (root: HTMLElement): void {
   }
 
   el.cancel.addEventListener('click', () => {
+    const preparing = 'download' in state && state.download === 'preparing'
     worker?.cancel()
-    dispatch({ type: 'cancel' })
+    dispatch(preparing ? { type: 'download-failed', why: 'cancelled' } : { type: 'cancel' })
+    el.live.focus()
   })
 
   el.download.addEventListener('click', () => {
     if (!worker || !file) return
     const name = svgName(file.name)
     dispatch({ type: 'download-start' })
+    el.cancel.focus()
     void worker.run('svg-download').then((o) => {
       if (o.status === 'done' && o.reply.blob instanceof Blob) {
         saveBlob(o.reply.blob, name)

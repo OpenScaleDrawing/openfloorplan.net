@@ -54,6 +54,7 @@ export const common = {
     oneOf: (where: string, found: string, allowed: string[]) => `[[${where} is ${found}; it must be one of ${allowed.join(', ')}]]`,
     wrongType: (where: string, type: string) => `[[${where} must be ${type}]]`,
     other: (where: string, message: string) => `[[${where}: ${message}]]`,
-    theFile: '[[the file]]',
+    // Used inside the other placeholders, so not one of its own.
+    theFile: 'the file',
   },
 } as const

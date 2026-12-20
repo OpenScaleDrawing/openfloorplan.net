@@ -66,7 +66,7 @@ export class FileWorker {
    * Runs a job. A job already running is cancelled first, and its worker
    * terminated, so that no job's timer counts another job's time.
    */
-  async run (type: string, payload: Record<string, unknown> = {}, transfer: Transferable[] = []): Promise<JobOutcome> {
+  async run (type: string, payload: Record<string, unknown> = {}, transfer: Transferable[] = [], onProgress?: (step: number) => void): Promise<JobOutcome> {
     if (this.pending) this.cancel()
     const id = this.nextId++
     let worker = this.worker
@@ -92,6 +92,7 @@ export class FileWorker {
       const onMessage = (e: { data?: unknown }): void => {
         const d = e.data as Partial<JobReply> | undefined
         if (this.worker !== w || !d || d.jobId !== id) return
+        if ((d as { status?: string }).status === 'progress') { if (!done) onProgress?.(Number((d as { step?: unknown }).step)); return }
         if (d.status !== 'done' && d.status !== 'refused' && d.status !== 'failed') return
         settle({ status: d.status, reply: d as JobReply })
       }
