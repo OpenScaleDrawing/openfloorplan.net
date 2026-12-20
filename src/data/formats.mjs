@@ -52,7 +52,7 @@ export const items = [
     label: 'Start from an image of a floor plan',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can already turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
+    text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
   },
   {
     label: 'Start from photos of a room',
@@ -64,16 +64,16 @@ export const items = [
     label: 'Start from a room scan',
     direction: 'in',
     status: 'future',
-    text: 'Phones and laser scanners can measure a room. We would like room-scanning apps to save their scans as OFP, or AI to convert them. Nothing is built yet.',
+    text: 'Phones and laser scanners can measure a room. Our vision is that room-scanning apps save their scans as OFP, or that we convert what they output into OFP. Nothing is built yet.',
   },
   {
     label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
-    text: 'A DXF drawing holds lines, but not what they mean. We expect frontier AI models to be able to work out the walls, doors and rooms from it, as they do from images. We have not tested this yet.',
+    text: 'A DXF drawing holds lines, but not what they mean. Frontier AI models can work out the walls, doors and rooms from it, as they do from images. We do not have guidance or examples for this yet.',
   },
   {
-    label: 'Make edits in a floor plan editor',
+    label: 'Make edits and corrections in a floor plan editor',
     direction: 'out',
     // An arrow returns from this box to Open Floor Plan: edit, then save back.
     loop: true,
@@ -101,13 +101,14 @@ export const items = [
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
-    text: 'Our preview converter turns an OFP file into an OpenCalque drawing, and OpenCalque can save it as a DXF drawing that you can open in a CAD package or share with your architect.',
+    text: 'Going via OpenCalque, with our preview converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
   },
   {
     label: 'Create a 3D model',
     direction: 'out',
     status: 'preview',
-    text: 'Our preview converter turns an OFP file into a Sweet Home 3D plan, and Sweet Home 3D can export it as a 3D model (OBJ) for other 3D software.',
+    text: 'Going via Sweet Home 3D, with our preview converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
+    after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
   },
   {
     label: 'View it in 3D',
@@ -130,9 +131,16 @@ export const items = [
     text: 'SimpleDraw, one of the editors we convert to, lets you walk through a plan in VR, with SimpleDraw Plus.',
   },
   {
+    label: 'Use it in mixed reality',
+    direction: 'out',
+    status: 'future',
+    text: 'A mixed reality headset could lay a plan over the real room, or show a room scanned on the headset as a plan. Nothing is built for this yet.',
+  },
+  {
     label: 'Create photorealistic renders',
     direction: 'out',
     status: 'preview',
-    text: 'Our preview converter turns an OFP file into a Sweet Home 3D plan, and Sweet Home 3D can create photorealistic images of it.',
+    text: 'Going via Sweet Home 3D, with our preview converter, you can create photorealistic images of the plan.',
+    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
   },
 ];

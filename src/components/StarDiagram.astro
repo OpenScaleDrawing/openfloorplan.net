@@ -24,12 +24,8 @@ const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has
 
 <div class="star">
   <svg class="star-loop" aria-hidden="true">
-    <defs>
-      <marker id="star-loop-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path>
-      </marker>
-    </defs>
-    <path d="" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#star-loop-head)"></path>
+    <path class="star-loop-line" d=""></path>
+    <path class="star-loop-head" d=""></path>
   </svg>
   {cols.map((col, c) => (
     <>
@@ -119,8 +115,7 @@ const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has
   .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   /* The return arrow from the editors box back into Open Floor Plan; drawn by the script below. */
   .star-loop { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; color: var(--ink-3); }
-  .star-loop > path { fill: none; stroke: var(--ink-3); stroke-width: 2; }
-  .star-loop marker path { fill: var(--ink-3); stroke: none; }
+  .star-loop path { fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 720px) {
     .star-loop { display: none; }
     .star { grid-template-columns: 1fr; justify-items: stretch; }
@@ -129,22 +124,27 @@ const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has
 </style>
 
 <script>
-  // Draw the return arrow: from the left edge of the box marked data-loop,
-  // curving into the top of the hub. Redrawn on resize.
+  // Draw the return arrow, right-angled: from the left of the box marked
+  // data-loop, across to above the hub, then down into it. It matches the
+  // text arrows (the → glyph): 2px line, open head 8px tall, and the same
+  // gap to the boxes as those glyphs have.
+  const GAP = 18;
   function drawLoop() {
     const star = document.querySelector<HTMLElement>('.star');
     const from = star?.querySelector<HTMLElement>('[data-loop]');
     const hub = star?.querySelector<HTMLElement>('.star-hub');
-    const path = star?.querySelector<SVGPathElement>('.star-loop > path');
-    if (!star || !from || !hub || !path) return;
+    const line = star?.querySelector<SVGPathElement>('.star-loop-line');
+    const head = star?.querySelector<SVGPathElement>('.star-loop-head');
+    if (!star || !from || !hub || !line || !head) return;
     const s = star.getBoundingClientRect();
     const f = from.getBoundingClientRect();
     const h = hub.getBoundingClientRect();
-    const x1 = f.left - s.left - 4;
-    const y1 = f.top - s.top + f.height / 2;
-    const x2 = h.left - s.left + h.width / 2;
-    const y2 = h.top - s.top - 4;
-    path.setAttribute('d', `M ${x1} ${y1} C ${x2 + 20} ${y1}, ${x2} ${Math.min(y1, y2 - 40)}, ${x2} ${y2}`);
+    const x1 = Math.round(f.left - s.left - GAP);
+    const y1 = Math.round(f.top - s.top + f.height / 2);
+    const x2 = Math.round(h.left - s.left + h.width / 2);
+    const y2 = Math.round(h.top - s.top - GAP);
+    line.setAttribute('d', `M ${x1} ${y1} H ${x2} V ${y2}`);
+    head.setAttribute('d', `M ${x2 - 4} ${y2 - 5} L ${x2} ${y2} L ${x2 + 4} ${y2 - 5}`);
   }
   drawLoop();
   addEventListener('resize', drawLoop);
