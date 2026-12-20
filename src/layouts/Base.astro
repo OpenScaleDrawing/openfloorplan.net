@@ -46,8 +46,11 @@ const goatcounter = isProduction() && site.goatcounterCode ? site.goatcounterCod
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonicalUrl} />}
     <meta name="twitter:card" content="summary" />
-    {goatcounter && (
+    {goatcounter && !site.goatcounterScript && (
       <script is:inline data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} async src="//gc.zgo.at/count.js"></script>
+    )}
+    {goatcounter && site.goatcounterScript && (
+      <script is:inline data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} async src={site.goatcounterScript.path}></script>
     )}
   </head>
   <body class:list={[{ reading }]}>

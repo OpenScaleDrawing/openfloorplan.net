@@ -5,13 +5,15 @@
 //    and .env files into import.meta.env, so a stray DEV=true would otherwise
 //    make a production build look like dev.
 // 2. In dev only, serves the staged raw files (schema, examples, conformance)
-//    at their published addresses. In builds they are copied into the output
-//    after Astro runs (scripts/write-edge-files.mjs).
+//    at their published addresses, and the built app at /app/. In builds they
+//    are copied into the output after Astro runs (scripts/write-edge-files.mjs).
+//    The app is built by predev; an edit to src/app/ needs a dev restart.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
-import { rawDir } from '../data/paths.mjs';
+import { rawDir, toolsDir } from '../data/paths.mjs';
 
-const TYPES = { '.json': 'application/json', '.md': 'text/markdown; charset=utf-8' };
+// .js: module scripts and module workers are refused under any other type.
+const TYPES = { '.json': 'application/json', '.md': 'text/markdown; charset=utf-8', '.js': 'text/javascript' };
 
 /** @returns {import('astro').AstroIntegration} */
 export default function ofp() {
@@ -37,11 +39,13 @@ function serveRaw() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-        if (!/^\/(schema|examples|conformance)\//.test(path)) return next();
-        const file = normalize(join(rawDir, path));
-        if (!file.startsWith(rawDir + sep) || !existsSync(file) || !statSync(file).isFile()) return next();
+        const app = path.startsWith('/app/');
+        if (!app && !/^\/(schema|examples|conformance)\//.test(path)) return next();
+        const root = app ? join(toolsDir, 'app') : rawDir;
+        const file = normalize(join(root, path));
+        if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) return next();
         res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
-        res.setHeader('Access-Control-Allow-Origin', '*');
+        if (!app) res.setHeader('Access-Control-Allow-Origin', '*');
         createReadStream(file).pipe(res);
       });
     },

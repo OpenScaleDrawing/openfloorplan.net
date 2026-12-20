@@ -12,6 +12,13 @@ export const site = {
   discussionsOn: false,
   /** GoatCounter site code (openfloorplan.goatcounter.com). Counted in production builds only. */
   goatcounterCode: 'openfloorplan',
+  /**
+   * The pinned copy of GoatCounter's count.js, once committed under
+   * public/vendor/goatcounter/: { path, sha256, sourceUrl, upstreamSha256? }.
+   * Until then production pages load GoatCounter's own tag. A tool page cannot
+   * be published without it.
+   */
+  goatcounterScript: /** @type {null | { path: string, sha256: string, sourceUrl: string, upstreamSha256?: string }} */ (null),
   contactEmail: 'hello@openfloorplan.net',
 };
 

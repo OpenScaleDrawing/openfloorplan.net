@@ -54,6 +54,10 @@ test(
   () => {
     const { outDir, out } = build('production', { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'deploy' });
     expect(out).toContain('verify-dist: production build, latest version 0.0.2');
+    expect(out).toContain('verify-dist: tool pages published: none; counter copy: unset');
+    expect(existsSync(join(outDir, 'app'))).toBe(false);
+    // Positive control for the scoped placeholder rule: the spec's code block holds "[[".
+    expect(readFileSync(join(outDir, 'spec/0.0.2/index.html'), 'utf8')).toContain('[[0,0]');
     for (const p of unpublished) expect(existsSync(join(outDir, p.slug, 'index.html'))).toBe(false);
     expect(readFileSync(join(outDir, '_redirects'), 'utf8')).toContain('/spec/ /spec/0.0.2/ 302');
     expect(readFileSync(join(outDir, 'spec/0.0.1/index.html'), 'utf8')).toContain('Superseded by');
@@ -69,6 +73,9 @@ test(
     const { outDir, out } = build('preview', { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'feature' });
     expect(out).toContain('verify-dist: preview build');
     expect(out).toContain('GoatCounter expected nowhere');
+    expect(readFileSync(join(outDir, '_redirects'), 'utf8')).toContain('/validator /viewer/ 301');
+    expect(readFileSync(join(outDir, '_headers'), 'utf8')).toContain('/converters/*\n  Content-Security-Policy: ');
+    expect(existsSync(join(outDir, 'app', 'worker.js'))).toBe(true);
     for (const p of unpublished) expect(existsSync(join(outDir, p.slug, 'index.html'))).toBe(true);
     toolPageParts(outDir);
   },
