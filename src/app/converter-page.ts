@@ -77,6 +77,9 @@ function start (root: HTMLElement): void {
 
   function paint (): void {
     const s = state
+    // The state, for the page's own styles and for its browser tests.
+    root.dataset.state = s.name
+    root.dataset.drawing = s.name === 'done' ? s.drawing.state : ''
     setText(el.live, converterLive(s, formatName))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')

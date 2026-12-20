@@ -7,3 +7,5 @@ generated/
 .tools/
 .annotations/
 .astro/
+test-results/
+playwright-report/

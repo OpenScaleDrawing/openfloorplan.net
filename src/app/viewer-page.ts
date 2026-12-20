@@ -60,6 +60,8 @@ function start (root: HTMLElement): void {
 
   function paint (): void {
     const s = state
+    // The state, for the page's own styles and for its browser tests.
+    root.dataset.state = s.name
     setText(el.live, viewerLive(s, VERSION))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')

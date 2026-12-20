@@ -11,7 +11,8 @@
     "astro": "astro",
     "fetch-converters": "bun scripts/fetch-converters.mjs",
     "converters:record": "bun scripts/converters-record.mjs",
-    "build-app": "bun scripts/build-app.mjs"
+    "build-app": "bun scripts/build-app.mjs",
+    "e2e": "bun scripts/e2e.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
