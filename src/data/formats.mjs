@@ -137,7 +137,7 @@ export const items = [
     text: 'SimpleDraw, one of the editors we convert to, lets you walk through a plan in VR, with SimpleDraw Plus.',
   },
   {
-    label: 'Use it in mixed reality',
+    label: 'View it in mixed reality',
     direction: 'out',
     status: 'future',
     text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet.',

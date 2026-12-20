@@ -14,9 +14,13 @@ const MEANING: Record<string, string> = { // for the key only
   'being-built': 'Being built.',
   future: 'Not built yet.',
 };
+// Within each column, future items go last; otherwise the data's order stands.
+const RANK = ['built', 'preview', 'being-built', 'future'];
+const column = (dir: string) =>
+  items.filter((i) => i.direction === dir).sort((a, b) => RANK.indexOf(a.status) - RANK.indexOf(b.status));
 const cols = [
-  { label: 'Where you can start', list: items.filter((i) => i.direction === 'in') },
-  { label: 'What you can do next', list: items.filter((i) => i.direction === 'out') },
+  { label: 'Where you can start', list: column('in') },
+  { label: 'What you can do next', list: column('out') },
 ];
 const used = new Set<string>(items.map((i) => i.status));
 const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has(s));
