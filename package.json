@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "bun scripts/fetch-versions.mjs",
+    "predev": "bun scripts/fetch-converters.mjs --allow-unmerged-pins && bun scripts/build-app.mjs && bun scripts/fetch-versions.mjs",
     "dev": "astro dev",
     "check": "bun scripts/check.mjs",
     "fetch-versions": "bun scripts/fetch-versions.mjs",
     "versions:record": "bun scripts/versions-record.mjs",
     "astro": "astro",
     "fetch-converters": "bun scripts/fetch-converters.mjs",
-    "converters:record": "bun scripts/converters-record.mjs"
+    "converters:record": "bun scripts/converters-record.mjs",
+    "build-app": "bun scripts/build-app.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

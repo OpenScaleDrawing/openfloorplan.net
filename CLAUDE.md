@@ -18,7 +18,9 @@ to Cloudflare as a Worker with static assets only.
 ## The build: `bun run check`
 
 Cloudflare's build command. It runs, in order, and stops at the first
-failure: `bun test` (unit tests and the two-version fixture),
+failure: `scripts/fetch-converters.mjs` (stage the pinned converter sources),
+`scripts/build-app.mjs` (build the in-browser converter and viewer), `bun test`
+(unit tests, the engine's integration tests and the two-version fixture),
 `scripts/fetch-versions.mjs`, `astro check`, `astro build`,
 `scripts/write-edge-files.mjs`, `scripts/verify-dist.mjs`. It deletes
 `dist/.check-passed` first and writes it last, so the deploy and preview
@@ -26,8 +28,13 @@ commands can be gated on it (`test -f dist/.check-passed && …`).
 
 Every check distinguishes pass, fail and did-not-run, and treats
 did-not-run as failure: `fetch-versions` fails on an empty version list or
-a version with no files; `verify-dist` fails if fewer assertions ran than
-expected. Keep it that way when adding checks.
+a version with no files; `fetch-converters` fails on a pinned path with no
+files; `build-app` fails if its scans read no input from any component; the
+engine's tests fail on a missing or stale app build; `verify-dist` fails if
+fewer assertions ran than expected. Keep it that way when adding checks.
+
+`bun test` needs `--timeout 60000` or more when run on its own here: the
+default 5 s fails for environmental reasons.
 
 Run scripts with `bun`, not `node`.
 
@@ -60,6 +67,20 @@ through it, and read generated files with `fs`, not `import.meta.glob`.
 (from a worktree: `../../../OpenFloorPlan`); otherwise it clones the public
 repo. A local tag check is not authoritative: the local checkout can lag a
 tag moved on GitHub.
+
+## The converter and viewer pages
+
+`converters.json` pins four components (OFP's checks and schema, the SVG
+renderer, the SimpleDraw converter, the OpenCalque and Sweet Home 3D
+converters), each to one commit. `fetch-converters` stages them under
+`toolsDir` (`OFP_TOOLS_DIR`, default `.tools/`) and `build-app` builds
+`src/app/` against them. A pin off its repo's `main` fails a production build
+and a build of `main`; elsewhere it is a warning, and `predev` passes
+`--allow-unmerged-pins`. Move a pin with `bun run converters:record <component>
+<sha>`. Local stores: `OFP_REPO_DIR`, `OFP_CONVERTERS_REPO_DIR`,
+`OFP_LABS_REPO_DIR`. See DESIGN-NOTES "Converter pins".
+
+Visitor-facing words the app sets at run time live in `src/app/copy/` only.
 
 ## Pages and the publishing switch
 

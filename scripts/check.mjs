@@ -13,8 +13,12 @@ rmSync(marker, { force: true });
 console.log(`check: WORKERS_CI=${process.env.WORKERS_CI ?? '(unset)'} WORKERS_CI_BRANCH=${process.env.WORKERS_CI_BRANCH ?? '(unset)'}`);
 
 const bun = process.execPath;
+// The converters are staged and the app built before the tests, which run the
+// app's engine on real inputs and check that it is fresh.
 const steps = [
-  ['unit tests and fixture', [bun, 'test']],
+  ['fetch converters', [bun, 'scripts/fetch-converters.mjs']],
+  ['build app', [bun, 'scripts/build-app.mjs']],
+  ['unit tests and fixture', [bun, 'test', '--timeout', '120000']],
   ['fetch versions', [bun, 'scripts/fetch-versions.mjs']],
   ['type check', [bun, 'x', 'astro', 'check']],
   ['build', [bun, 'x', 'astro', 'build']],
