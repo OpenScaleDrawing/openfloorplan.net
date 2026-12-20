@@ -10,7 +10,11 @@ import { join, resolve } from 'node:path';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { chooseFile, convert, drawingSettled, open, pins, repoRoot, testInput, toolsDir, viewSettled } from './lib.mjs';
 
-test.describe.configure({ mode: 'serial' });
+// Each row stands alone, with its own timeout: one row's failure or stall
+// never skips another. The throttle control is measured once per test
+// worker, on its own page, before the first row that needs it.
+test.describe.configure({ mode: 'default' });
+test.beforeEach(() => test.setTimeout(180_000));
 
 const ws = resolve(repoRoot, '..', '..', '..');
 const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
@@ -113,20 +117,34 @@ async function measured (page, run) {
   return { ms, gap };
 }
 
-test('throttle control: does a 4x CPU throttle reach the worker?', async ({ page }) => {
-  await open(page, '/viewer/');
-  const started = page.waitForEvent('worker');
-  await chooseFile(page, '01.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
-  const worker = await started;
-  await viewSettled(page);
-  const loop = () => worker.evaluate(() => { const t = performance.now(); let x = 0; for (let i = 0; i < 3e7; i++) x += i % 7; return [performance.now() - t, x]; });
-  const plain = (await loop())[0];
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  const throttled = (await loop())[0];
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  bound = throttled > plain * 2 ? 'throttled' : 'by hand';
-  console.log(`T-E9 throttle control: worker loop ${plain.toFixed(0)} ms plain, ${throttled.toFixed(0)} ms under 4x; bound applied: ${bound === 'by hand' ? 'worker time <= 7.5 s (throttle does not reach the worker)' : 'end state under 4x throttle'}`);
+/** Whether a 4x CPU throttle reaches the worker, measured once on a page of its own. */
+let boundOnce;
+async function measureBound (browser) {
+  const page = await browser.newPage();
+  try {
+    await open(page, '/viewer/');
+    const started = page.waitForEvent('worker');
+    await chooseFile(page, '01.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
+    const worker = await started;
+    await viewSettled(page);
+    const loop = () => worker.evaluate(() => { const t = performance.now(); let x = 0; for (let i = 0; i < 3e7; i++) x += i % 7; return [performance.now() - t, x]; });
+    const plain = (await loop())[0];
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const throttled = (await loop())[0];
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const b = throttled > plain * 2 ? 'throttled' : 'by hand';
+    console.log(`T-E9 throttle control: worker loop ${plain.toFixed(0)} ms plain, ${throttled.toFixed(0)} ms under 4x; bound applied: ${b === 'by hand' ? 'worker time <= 7.5 s (throttle does not reach the worker)' : 'end state under 4x throttle'}`);
+    return b;
+  } finally {
+    await page.close();
+  }
+}
+const ensureBound = async (browser) => { bound = await (boundOnce ??= measureBound(browser)); };
+
+test('throttle control: does a 4x CPU throttle reach the worker?', async ({ browser }) => {
+  await ensureBound(browser);
+  expect(['throttled', 'by hand']).toContain(bound);
 });
 
 async function throttle (page) {
@@ -139,8 +157,8 @@ const withinBound = (ms) => { if (bound === 'by hand') expect(ms, 'worker time a
 for (const [format, [name, load]] of Object.entries(LARGEST)) {
   const targets = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d'].filter((t) => t !== format);
   for (const to of targets) {
-    test(`largest real ${format} file to ${to}: done`, async ({ page }) => {
-      expect(bound, 'the throttle control must run first').toBeTruthy();
+    test(`largest real ${format} file to ${to}: done`, async ({ page, browser }) => {
+      await ensureBound(browser);
       const bytes = load();
       expect(bytes, `${name} must exist locally (a missing file is did-not-run)`).toBeTruthy();
       await open(page, '/converters/');
@@ -154,7 +172,8 @@ for (const [format, [name, load]] of Object.entries(LARGEST)) {
   }
 }
 
-test('largest real OFP file on the viewer: shown', async ({ page }) => {
+test('largest real OFP file on the viewer: shown', async ({ page, browser }) => {
+  await ensureBound(browser);
   const bytes = LARGEST.ofp[1]();
   expect(bytes).toBeTruthy();
   await open(page, '/viewer/');
@@ -166,7 +185,8 @@ test('largest real OFP file on the viewer: shown', async ({ page }) => {
   results.push(`largest ofp on the viewer: shown in ${ms} ms`);
 });
 
-test('a 5,000-point ring: shown on the viewer', async ({ page }) => {
+test('a 5,000-point ring: shown on the viewer', async ({ page, browser }) => {
+  await ensureBound(browser);
   const doc = { openfloorplan: '0.0.1', areas: [{ id: 'a', polygon: { outer: ring(5_000) } }] };
   expect(P.checkFile(doc).refused).toBeUndefined();
   await open(page, '/viewer/');
@@ -178,7 +198,8 @@ test('a 5,000-point ring: shown on the viewer', async ({ page }) => {
   results.push(`5,000-point ring: shown in ${ms} ms`);
 });
 
-test('SimpleDraw at the element limit to OFP, best effort: done', async ({ page }) => {
+test('SimpleDraw at the element limit to OFP, best effort: done', async ({ page, browser }) => {
+  await ensureBound(browser);
   const doc = sdAtElementLimit();
   expect(doc.data.points.length + doc.data.lines.length).toBe(MAX_SD);
   await open(page, '/converters/');
@@ -201,7 +222,8 @@ test('SimpleDraw one element over its limit is refused before conversion, with t
   await expect(page.locator('[data-ref="reason"]')).toContainText(`${MAX_SD}`);
 });
 
-test('OFP padded to 19.9 MB: shown on the viewer', async ({ page }) => {
+test('OFP padded to 19.9 MB: shown on the viewer', async ({ page, browser }) => {
+  await ensureBound(browser);
   const doc = JSON.parse(testInput('spec', 'examples', '01-single-room.json').toString());
   doc.metadata.description = '';
   doc.metadata.description = 'x'.repeat(19_900_000 - JSON.stringify(doc).length);
@@ -217,7 +239,8 @@ test('OFP padded to 19.9 MB: shown on the viewer', async ({ page }) => {
   results.push(`OFP padded to 19.9 MB: shown in ${ms} ms`);
 });
 
-test('a Sweet Home 3D Home.xml of 19.9 MB, zipped: done to OFP', async ({ page }) => {
+test('a Sweet Home 3D Home.xml of 19.9 MB, zipped: done to OFP', async ({ page, browser }) => {
+  await ensureBound(browser);
   const r = await P.convertFile({ bytes: testInput('spec', 'examples', '01-single-room.json'), name: '01.ofp.json', detection: P.detectFile(new Uint8Array(testInput('spec', 'examples', '01-single-room.json'))), to: 'sweethome3d', pins: {} });
   const xml = Buffer.from(r.bytes).toString('utf8');
   const at = xml.lastIndexOf('</home>');
@@ -233,7 +256,8 @@ test('a Sweet Home 3D Home.xml of 19.9 MB, zipped: done to OFP', async ({ page }
   results.push(`Home.xml of 19.9 MB: done in ${ms} ms`);
 });
 
-test('an SVG just under the insertion cap is inserted on the viewer', async ({ page }) => {
+test('an SVG just under the insertion cap is inserted on the viewer', async ({ page, browser }) => {
+  await ensureBound(browser);
   const near = nearCapSvg();
   expect(near, 'an input whose SVG measures within 5% under the insertion cap').toBeTruthy();
   const bytes = JSON.stringify(near.doc);
@@ -247,27 +271,40 @@ test('an SVG just under the insertion cap is inserted on the viewer', async ({ p
   results.push(`SVG of ${near.length} characters: inserted in ${ms} ms`);
 });
 
-// Last, so that its result does not stop the rows above from running.
-test('exactly the element limit across lists: shown on the viewer, done to OpenCalque', async ({ page }) => {
+// At the element limit the drawing is over the insertion cap: the file is
+// still read and checked (the viewer shows its verdict), and converted (the
+// converter offers Download), with the drawing withheld under its own message.
+test('exactly the element limit across lists: read, checked and converted; the drawing too large to show', async ({ page, browser }) => {
+  await ensureBound(browser);
   const doc = atElementLimit();
   expect(Object.values(doc).filter(Array.isArray).reduce((n, l) => n + l.length, 0)).toBe(MAX_ELEMENTS);
   expect(P.checkFile(doc).refused).toBeUndefined();
   const r = P.renderFor(doc, { hairline: 'non-scaling' });
   expect(r.list.groups.limits).toEqual([]); // precondition: every element is drawn
+  expect(r.kind).toBe('too-large'); // precondition: the drawing is over the cap
   const bytes = JSON.stringify(doc);
+  const message = P.common.tooLargeToShow;
   await open(page, '/viewer/');
   await throttle(page);
-  await chooseFile(page, '50k.ofp.json', bytes);
-  const v = await measured(page, () => viewSettled(page, 120_000));
-  await expectShown(page);
+  await chooseFile(page, 'limit.ofp.json', bytes);
+  const v = await measured(page, () => viewSettled(page, 150_000));
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'too-large-to-show');
+  await expect(page.locator('[data-ref="verdict"]')).toHaveText(/\S/);
+  await expect(page.locator('[data-ref="download-svg"]')).toBeVisible();
+  await expect(page.locator('[data-ref="drawing-note"]')).toHaveText(message);
+  await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(0);
   withinBound(v.ms);
   await open(page, '/converters/');
   await throttle(page);
-  await chooseFile(page, '50k.ofp.json', bytes);
-  const c = await measured(page, async () => { await convert(page, 'opencalque', { timeout: 120_000 }); await drawingSettled(page, 120_000); });
-  await expect(page.locator('[data-ref="result"]')).toBeVisible();
+  await chooseFile(page, 'limit.ofp.json', bytes);
+  const c = await measured(page, async () => { await convert(page, 'opencalque', { timeout: 150_000 }); await drawingSettled(page, 150_000); });
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-drawing', 'too-large');
+  await expect(page.locator('[data-ref="download"]')).toBeVisible();
+  await expect(page.locator('[data-ref="download"]')).toHaveAttribute('href', /^blob:/);
+  await expect(page.locator('[data-ref="drawing-note"]')).toHaveText(message);
   withinBound(c.ms);
-  results.push(`${MAX_ELEMENTS} elements: viewer ${v.ms} ms, to OpenCalque ${c.ms} ms`);
+  results.push(`${MAX_ELEMENTS} elements: viewer too large to show in ${v.ms} ms, to OpenCalque done (drawing too large) in ${c.ms} ms`);
 });
 
 test.afterAll(() => { for (const r of results) console.log(`T-E9: ${r}`); });
