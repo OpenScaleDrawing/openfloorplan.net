@@ -1,0 +1,114 @@
+// The SimpleDraw converter's loss report, mapped into the shared shape. Lines
+// are mapped by their section and by the key the converter gives each line,
+// never by their wording. A section or line the page does not know is kept
+// and counted as changed, and its step is marked incomplete.
+
+import type { Entry, FormatKey, Incomplete, StepResult } from '../shape.ts'
+
+/** A report line as the converter writes it: its text and the ids it counts. */
+export interface SdLine {
+  text: string
+  ids?: string[]
+}
+
+/** A report section, with the converter's key and file-level flag for each line, index-aligned with `lines`. */
+export interface SdSection {
+  title: string
+  lines: SdLine[]
+  keys?: string[]
+  fileLevel?: boolean[]
+}
+
+export interface SdReport {
+  direction: 'export' | 'import'
+  opening: string[]
+  sections: SdSection[]
+}
+
+// The converter's section titles, by direction.
+export const SD_LOST = 'Lost'
+export const SD_KEPT = 'Kept in the file, but other tools won\'t show'
+export const SD_REPAIRED = 'Repaired'
+export const SD_CHANGED = 'Changed to fit SimpleDraw'
+
+/** Kept lines that describe a change to a converted element, not data kept for SimpleDraw. */
+export const BEST_EFFORT_CHANGED_KEYS: ReadonlySet<string> = new Set([
+  'join to a wall kept whole',
+  'dimension at a join to a wall kept whole',
+])
+
+/** Import lines about other apps' extension data: the page counts that data itself, from the file. */
+export const FOREIGN_EXTENSION_KEYS: ReadonlySet<string> = new Set(['other-extensions', 'file-extensions'])
+
+/** The id the converter gives a line about the file's header. */
+const HEADER_ID = '(header)'
+
+type Mapped = Entry['kind'] | 'drop'
+
+/**
+ * The entries of one line: one per id, with the line's text as their group;
+ * one file-level entry for a line with no ids, a `(header)` id, or the
+ * file-level flag; never more than one file-level entry per line.
+ */
+export function lineEntries (base: Omit<Entry, 'text' | 'elementId' | 'fileLevel' | 'group'>, line: SdLine, fileLevel: boolean): Entry[] {
+  const ids = Array.isArray(line.ids) ? line.ids : []
+  const out: Entry[] = []
+  let file = fileLevel || ids.length === 0
+  for (const id of ids) {
+    if (id === HEADER_ID) { file = true; continue }
+    out.push({ ...base, elementId: id, text: line.text, group: line.text })
+  }
+  if (file) out.push({ ...base, fileLevel: true, text: line.text, ...(ids.length ? { group: line.text } : {}) })
+  return out
+}
+
+function mapSections (report: SdReport, kindOf: (section: string, key: string | undefined) => Mapped | undefined, app?: string):
+{ entries: Entry[], incomplete: boolean } {
+  const entries: Entry[] = []
+  let incomplete = false
+  for (const s of report.sections) {
+    if (s.lines.length === 0) continue
+    const keys = Array.isArray(s.keys) && s.keys.length === s.lines.length ? s.keys : undefined
+    if (!keys) incomplete = true
+    s.lines.forEach((line, i) => {
+      const key = keys?.[i] || undefined
+      if (key === undefined) incomplete = true
+      let kind = kindOf(s.title, key)
+      if (kind === 'drop') return
+      if (kind === undefined) { kind = 'changed'; incomplete = true }
+      const base: Omit<Entry, 'text'> = { kind }
+      if (kind === 'appOnly' && app) base.app = app
+      if (key !== undefined) base.key = key
+      entries.push(...lineEntries(base, line, s.fileLevel?.[i] === true))
+    })
+  }
+  return { entries, incomplete }
+}
+
+const step = (from: FormatKey, to: FormatKey, entries: Entry[], incomplete: boolean): StepResult => {
+  const r: StepResult = { from, to, converter: 'simpledraw', entries, complete: !incomplete, warnings: [] }
+  if (incomplete) r.incomplete = 'converter-incomplete' satisfies Incomplete
+  return r
+}
+
+/** SimpleDraw → OFP. Complete, including under best effort: every element is converted, kept whole and listed, or the conversion fails. */
+export function simpledrawExportStep (report: SdReport): StepResult {
+  const { entries, incomplete } = mapSections(report, (section, key) => {
+    if (section === SD_LOST) return 'lost'
+    if (section === SD_KEPT) return key !== undefined && BEST_EFFORT_CHANGED_KEYS.has(key) ? 'changed' : 'appOnly'
+    return undefined
+  }, 'simpledraw')
+  return step('simpledraw', 'ofp', entries, incomplete)
+}
+
+/** OFP → SimpleDraw. Other apps' extension data is dropped here and counted from the file instead. */
+export function simpledrawImportStep (report: SdReport): StepResult {
+  const opening: Entry[] = (report.opening ?? []).map(text => ({ kind: 'info', fileLevel: true, text }))
+  const { entries, incomplete } = mapSections(report, (section, key) => {
+    if (key !== undefined && FOREIGN_EXTENSION_KEYS.has(key)) return 'drop'
+    if (section === SD_REPAIRED || section === SD_CHANGED) return 'changed'
+    if (section === SD_LOST) return 'lost'
+    return undefined
+  })
+  return step('ofp', 'simpledraw', [...opening, ...entries], incomplete)
+}
