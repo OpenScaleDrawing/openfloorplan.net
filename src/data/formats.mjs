@@ -1,65 +1,133 @@
-// The home page's star diagram, from the home page copy brief (TASK-010)
-// and Diarmid's review comments of 2026-12-19.
+// The home page's star diagram: where you can start (left) and what you can
+// do next (right), as actions. From the home page copy brief (TASK-010) and
+// Diarmid's review of 2026-12-19/20. Each box shows only its label; its
+// status shows in its outline and its details open in a pop-up.
 //
 // Statuses: 'built' (works today), 'preview' (built, rough, will change with
-// the format), 'being-built' and 'future' (the format can carry it; nothing
-// built). Gridsnap, SpacePlanner and openfloorplan.app stay off until their
-// makers agree.
+// the format), 'being-built' and 'future' (nothing built yet). Gridsnap,
+// SpacePlanner and openfloorplan.app stay off until their makers agree.
+// No native renderer is promised for outputs an editor already gives
+// (Diarmid, 2026-12-20).
 //
-// An output can have several routes. The 'editors' route means: convert the
-// plan into a floor plan editor, then use that editor's own export. It is a
-// preview because the converters into the editors are previews. Each editor
-// listed for an output was checked on 2026-12-19:
-// - OpenCalque: SVG, DXF, PDF and PNG export (its source; ofp-workspace
-//   claude/reports/TASK-014/converter-feasibility.md).
-// - SimpleDraw: PNG free; PDF, and 3D view and VR walkthrough, with Plus
-//   (simpledraw.net docs and pricing).
-// - Sweet Home 3D: PDF, OBJ 3D models, photorealistic "Create photo" images,
-//   3D virtual visit; free (sweethome3d.com features page and user guide).
-//   SVG export not confirmed there, so not listed.
+// "Via floor plan editors" means: convert the plan into an editor, then use
+// that editor's own export. Each editor listed was checked on 2026-12-19
+// (ofp-workspace claude/reports/TASK-010/fact-check-home-routes.md):
+// - OpenCalque: SVG, DXF, PDF and PNG export.
+// - SimpleDraw: PNG free; PDF, and 3D view and VR walkthrough, with Plus.
+// - Sweet Home 3D: PDF, OBJ 3D models, "Create photo" renders, 3D virtual
+//   visit; free. SVG export not confirmed, so not listed.
 
 /**
  * @typedef {'built' | 'preview' | 'being-built' | 'future'} Status
- * @typedef {{ name: string, status: Status }} Editor
- * @typedef {{ name: string, paid?: boolean }} EditorExport
- * @typedef {{ method: 'converter' | 'renderer' | 'ai' | 'either', status: Status }
- *   | { method: 'editors', status: Status, editors: EditorExport[] }} Route
- * @typedef {{ name: string, direction: 'in' | 'out' | 'both',
- *   routes: Route[], group?: 'editors' }} Format
+ * @typedef {{ name: string, paid?: boolean, note?: string }} EditorRef
+ * @typedef {{
+ *   label: string,
+ *   direction: 'in' | 'out',
+ *   status: Status,
+ *   text?: string,
+ *   editorsIntro?: string,
+ *   editors?: EditorRef[],
+ *   moreEditors?: boolean,
+ *   also?: string,
+ * }} Item
  */
 
-/**
- * Floor plan editors, shown on the diagram as one group that opens to this
- * list, so the diagram stays the same size as the list grows.
- * @type {Editor[]}
- */
-export const editors = [
-  { name: 'OpenCalque', status: 'preview' },
-  { name: 'SimpleDraw', status: 'preview' },
-  { name: 'Sweet Home 3D', status: 'preview' },
-];
+/** The floor plan editors OFP converts to and from today. */
+export const editors = ['OpenCalque', 'SimpleDraw', 'Sweet Home 3D'];
 
-/** Shown after the list of editors. */
-export const moreEditors = 'More editors in progress…';
+const all = () => editors.map((name) => ({ name }));
+const VIA = 'Via a floor plan editor: convert the plan into one of these, then use its own export.';
 
-const OC = { name: 'OpenCalque' };
-const SD = { name: 'SimpleDraw' };
-const SDpaid = { name: 'SimpleDraw', paid: true };
-const SH3D = { name: 'Sweet Home 3D' };
-
-/** @type {Format[]} */
-export const formats = [
-  { name: 'Floor plan editors', direction: 'both', group: 'editors', routes: [{ method: 'converter', status: 'preview' }] },
-  { name: 'Photo or image of a floor plan', direction: 'in', routes: [{ method: 'ai', status: 'future' }] },
-  { name: 'Photos of a room', direction: 'in', routes: [{ method: 'ai', status: 'future' }] },
-  { name: 'Room scans', direction: 'in', routes: [{ method: 'either', status: 'future' }] },
-  { name: 'DXF drawings', direction: 'in', routes: [{ method: 'ai', status: 'future' }] },
-  { name: 'SVG plan drawing', direction: 'out', routes: [{ method: 'renderer', status: 'preview' }, { method: 'editors', status: 'preview', editors: [OC] }] },
-  { name: 'PDF', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [OC, SDpaid, SH3D] }, { method: 'renderer', status: 'future' }] },
-  { name: 'Images (PNG)', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [OC, SD] }, { method: 'renderer', status: 'future' }] },
-  { name: 'DXF', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [OC] }, { method: 'renderer', status: 'future' }] },
-  { name: '3D models', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [SH3D] }, { method: 'renderer', status: 'future' }] },
-  { name: '3D walkthroughs', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [SDpaid, SH3D] }, { method: 'renderer', status: 'future' }] },
-  { name: 'VR walkthroughs', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [SDpaid] }, { method: 'renderer', status: 'future' }] },
-  { name: 'Photorealistic renders', direction: 'out', routes: [{ method: 'editors', status: 'preview', editors: [SH3D] }, { method: 'ai', status: 'future' }] },
+/** @type {Item[]} */
+export const items = [
+  {
+    label: 'Draw a plan in a floor plan editor',
+    direction: 'in',
+    status: 'preview',
+    editorsIntro: 'Converters from these editors:',
+    editors: all(),
+    moreEditors: true,
+  },
+  {
+    label: 'Start from an image of a floor plan',
+    direction: 'in',
+    status: 'future',
+    text: 'AI would read a photo, scan or PDF of a floor plan and write it as an OFP file.',
+  },
+  {
+    label: 'Start from photos of a room',
+    direction: 'in',
+    status: 'future',
+    text: 'AI would work out a room’s plan from ordinary photos of it.',
+  },
+  {
+    label: 'Start from a room scan',
+    direction: 'in',
+    status: 'future',
+    text: 'A plan from a phone or laser room scan, by AI or a converter.',
+  },
+  {
+    label: 'Start from a DXF (CAD) drawing',
+    direction: 'in',
+    status: 'future',
+    text: 'A DXF drawing has lines, but not what they mean, so AI would work out the walls, doors and rooms.',
+  },
+  {
+    label: 'Keep working in another floor plan editor',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: 'Converters to these editors:',
+    editors: all(),
+    moreEditors: true,
+  },
+  {
+    label: 'Print or share it as a PDF',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: VIA,
+    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+  },
+  {
+    label: 'Make an image of the plan',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: VIA,
+    editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
+    also: 'Or draw it as SVG with the OFP renderer (preview).',
+  },
+  {
+    label: 'Open it in CAD (DXF)',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: VIA,
+    editors: [{ name: 'OpenCalque' }],
+  },
+  {
+    label: 'Create a 3D model',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: VIA,
+    editors: [{ name: 'Sweet Home 3D', note: 'OBJ' }],
+  },
+  {
+    label: 'Walk through it in 3D',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: 'Via a floor plan editor: convert the plan into one of these and walk through it there.',
+    editors: [{ name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+  },
+  {
+    label: 'Walk through it in VR',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: 'Via a floor plan editor: convert the plan into one of these and walk through it there.',
+    editors: [{ name: 'SimpleDraw', paid: true }],
+  },
+  {
+    label: 'Create photorealistic renders',
+    direction: 'out',
+    status: 'preview',
+    editorsIntro: VIA,
+    editors: [{ name: 'Sweet Home 3D' }],
+  },
 ];

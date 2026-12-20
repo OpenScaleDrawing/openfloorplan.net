@@ -1,47 +1,31 @@
 ---
-// Formats into Open Floor Plan, and out again, as three columns. A format
-// that goes both ways appears in both columns. Floor plan editors are one
-// box that opens (click or tap) to the list of editors, so the diagram does
-// not grow with that list. An output reached through editors says "via floor
-// plan editors" and opens to the editors that export it, with * for a paid
-// tier. Below 720px the columns stack and the arrows point down.
-import { editors, formats, moreEditors } from '../data/formats.mjs';
+// Where you can start (left), Open Floor Plan (middle) and what you can do
+// next (right). Each box shows only its label; its outline shows its status
+// (solid blue: preview; dashed: future), with the status also in hidden text
+// for screen readers. Click or tap a box to open its details as an overlay,
+// so nothing reflows. One open at a time; a click elsewhere or Escape closes
+// it. Below 720px the columns stack and the arrows point down.
+import { items } from '../data/formats.mjs';
 
 const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', future: 'Future' };
-const METHOD: Record<string, string> = {
-  converter: 'converter', renderer: 'renderer', ai: 'AI', either: 'AI or converter', editors: 'via floor plan editors',
+const MEANING: Record<string, string> = {
+  built: 'Works today.',
+  preview: 'Built, but rough, and will change as the format does.',
+  'being-built': 'Being built.',
+  future: 'Not built yet.',
 };
-const RANK = ['built', 'preview', 'being-built', 'future'];
-const best = (routes: { status: string }[]) => routes.map((r) => r.status).sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0];
-
-const ins = formats.filter((f) => f.direction === 'in' || f.direction === 'both');
-const outs = formats.filter((f) => f.direction === 'out' || f.direction === 'both');
-const used = new Set<string>([...formats.flatMap((f) => f.routes.map((r) => r.status)), ...editors.map((e) => e.status)]);
-const anyPaid = formats.some((f) => f.routes.some((r) => r.method === 'editors' && r.editors.some((e) => e.paid)));
-const KEY = [
-  { status: 'built', text: 'Works today.' },
-  { status: 'preview', text: 'Built, but rough, and will change as the format does.' },
-  { status: 'being-built', text: 'Being built.' },
-  { status: 'future', text: 'The format can carry it; nothing is built yet.' },
-].filter((k) => used.has(k.status));
-
-// "3 in preview, more to come": counts in the order of the key.
-const editorSummary = [
-  ...KEY.map((k) => [editors.filter((e) => e.status === k.status).length, STATUS[k.status].toLowerCase()] as const)
-    .filter(([n]) => n > 0)
-    .map(([n, s]) => (s === 'preview' ? `${n} in preview` : `${n} ${s}`)),
-  'more to come',
-].join(', ');
 const cols = [
-  { label: 'Into Open Floor Plan', list: ins },
-  { label: 'Out of Open Floor Plan', list: outs },
+  { label: 'Where you can start', list: items.filter((i) => i.direction === 'in') },
+  { label: 'What you can do next', list: items.filter((i) => i.direction === 'out') },
 ];
+const used = new Set<string>(items.map((i) => i.status));
+const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has(s));
 ---
 
 <div class="star">
-  {cols.map((col, i) => (
+  {cols.map((col, c) => (
     <>
-      {i === 1 && (
+      {c === 1 && (
         <>
           <div class="star-arrow" aria-hidden="true">→</div>
           <div class="star-hub">Open Floor Plan</div>
@@ -49,99 +33,96 @@ const cols = [
         </>
       )}
       <ul class="star-col" aria-label={col.label}>
-        {col.list.map((f) =>
-          f.group === 'editors' ? (
-            <li class={`star-item star-group ${best(f.routes)}`}>
-              <details>
-                <summary>
-                  <span class="star-name">{f.name}</span>
-                  <small>{editorSummary}</small>
-                </summary>
-                <ul class="star-editors">
-                  {editors.map((e) => (
-                    <li>{e.name} <small>{STATUS[e.status]}</small></li>
-                  ))}
-                  <li class="star-more">{moreEditors}</li>
-                </ul>
-              </details>
-            </li>
-          ) : (
-            <li class={`star-item ${best(f.routes)}`}>
-              <span class="star-name">{f.name}</span>
-              {f.routes.map((r) =>
-                r.method === 'editors' ? (
-                  <details class="star-via">
-                    <summary><small>{STATUS[r.status]}, <span class="star-via-label">{METHOD.editors}</span></small></summary>
-                    <ul class="star-editors">
-                      {r.editors.map((e) => (
-                        <li>{e.name}{e.paid && <abbr title="needs a paid tier">*</abbr>}</li>
+        {col.list.map((item) => (
+          <li class={`star-item ${item.status}`}>
+            <details>
+              <summary>
+                <span class="star-label">{item.label}</span>
+                <span class="visually-hidden"> ({STATUS[item.status]})</span>
+              </summary>
+              <div class="star-pop">
+                <p class="star-pop-status"><strong>{STATUS[item.status]}.</strong> {MEANING[item.status]}</p>
+                {item.text && <p>{item.text}</p>}
+                {item.editors && (
+                  <>
+                    <p>{item.editorsIntro}</p>
+                    <ul>
+                      {item.editors.map((e) => (
+                        <li>
+                          {e.name}
+                          {e.paid && <abbr title="needs a paid tier">*</abbr>}
+                          {e.note && <small> {e.note}</small>}
+                        </li>
                       ))}
+                      {item.moreEditors && <li class="star-more">More editors in progress…</li>}
                     </ul>
-                  </details>
-                ) : (
-                  <small>{STATUS[r.status]}, {METHOD[r.method]}</small>
-                ),
-              )}
-            </li>
-          ),
-        )}
+                    {item.editors.some((e) => e.paid) && <p class="star-foot">* needs a paid tier of that editor.</p>}
+                  </>
+                )}
+                {item.also && <p>{item.also}</p>}
+              </div>
+            </details>
+          </li>
+        ))}
       </ul>
     </>
   ))}
 </div>
 <dl class="star-key">
-  {KEY.map((k) => (
+  {KEY.map((s) => (
     <div>
-      <dt class={`star-item ${k.status}`}>{STATUS[k.status]}</dt>
-      <dd>{k.text}</dd>
+      <dt class={`star-item ${s}`}>{STATUS[s]}</dt>
+      <dd>{MEANING[s]}</dd>
     </div>
   ))}
   <div>
-    <dt class="star-key-text">Via floor plan editors</dt>
-    <dd>Convert the plan into an editor, then use that editor's own export. Click it to see which editors.{anyPaid && ' * needs a paid tier of that editor.'}</dd>
+    <dt class="star-key-text">▸</dt>
+    <dd>Click a box for details.</dd>
   </div>
 </dl>
 
 <style>
   .star { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 16px; margin: 32px 0 16px; }
   .star-col { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .star-item { border: 2px solid var(--ink); background: var(--paper); padding: 8px 12px; display: grid; position: relative; }
+  .star-item { border: 2px solid var(--ink); background: var(--paper); padding: 8px 12px; position: relative; }
   .star-item.preview { border-color: var(--accent); }
   .star-item.future { border-style: dashed; border-color: var(--ink-3); }
-  .star-item small { font-family: var(--mono); color: var(--ink-3); }
-  .star-group { border-width: 3px; }
-  .star-item summary { display: grid; cursor: pointer; list-style: none; }
+  .star-item summary { cursor: pointer; list-style: none; }
   .star-item summary::-webkit-details-marker { display: none; }
   .star-item summary::marker { content: ''; }
-  .star-group summary .star-name::after, .star-via-label::after { content: ' ▸'; color: var(--accent); }
-  .star-group details[open] summary .star-name::after, .star-via[open] .star-via-label::after { content: ' ▾'; }
-  .star-via-label { color: var(--accent); }
-  /* The lists open as an overlay just below their box, so nothing reflows. */
-  .star-editors {
-    list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 4px;
-    position: absolute; top: calc(100% + 4px); left: -2px; right: -2px; z-index: 10;
-    background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 6px 18px rgb(28 43 58 / 0.18);
-  }
+  .star-label::after { content: ' ▸'; color: var(--accent); }
+  .star-item details[open] .star-label::after { content: ' ▾'; }
   .star-item:has(details[open]) { z-index: 11; }
-  .star-editors small { margin-left: 6px; }
-  .star-editors abbr { text-decoration: none; color: var(--accent); }
-  .star-more { color: var(--ink-3); font-style: italic; }
+  /* Details open as an overlay just below their box, so nothing reflows. */
+  .star-pop {
+    position: absolute; top: calc(100% + 4px); left: -2px; right: -2px; z-index: 10;
+    padding: 10px 12px; background: var(--paper); border: 2px solid var(--accent);
+    box-shadow: 0 6px 18px rgb(28 43 58 / 0.18); font-size: 15px; color: var(--ink-2);
+  }
+  .star-pop p { margin: 0 0 6px; }
+  .star-pop ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; }
+  .star-pop li { color: var(--ink); }
+  .star-pop small { font-family: var(--mono); color: var(--ink-3); }
+  .star-pop abbr { text-decoration: none; color: var(--accent); }
+  .star-pop > :last-child { margin-bottom: 0; }
+  .star-pop li.star-more { color: var(--ink-3); font-style: italic; }
+  .star-foot { font-size: 13px; color: var(--ink-3); }
   .star-hub { border: 3px solid var(--ink); background: var(--paper); padding: 16px 20px; font-weight: 700; }
   .star-arrow { font-size: 28px; color: var(--ink-3); }
   .star-key { display: grid; gap: 8px; margin: 0 0 32px; }
   .star-key div { display: flex; gap: 12px; align-items: center; }
   .star-key dt { padding: 2px 10px; min-width: 110px; }
-  .star-key .star-key-text { font-family: var(--mono); font-size: 14px; color: var(--accent); border: 0; }
+  .star-key .star-key-text { color: var(--accent); border: 0; text-align: center; }
   .star-key dd { margin: 0; color: var(--ink-2); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   @media (max-width: 720px) {
     .star { grid-template-columns: 1fr; justify-items: stretch; }
     .star-arrow { transform: rotate(90deg); justify-self: center; }
-    .star-key div { align-items: flex-start; }
   }
 </style>
 
 <script>
-  // Keep one list open at a time, and close it on a click elsewhere or Escape.
+  // Keep one box open at a time, and close it on a click elsewhere or Escape.
   const all = () => document.querySelectorAll<HTMLDetailsElement>('.star details');
   all().forEach((d) =>
     d.addEventListener('toggle', () => {
