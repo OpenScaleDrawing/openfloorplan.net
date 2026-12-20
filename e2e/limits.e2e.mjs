@@ -154,7 +154,11 @@ async function throttle (page) {
 }
 // Each at-limit row passes with at least 20% margin under its bound.
 const MARGIN = 0.8;
-const withinBound = (ms) => { if (bound === 'by hand') expect(ms, 'worker time at the hand-applied 4x margin, with 20% margin under 7.5 s').toBeLessThanOrEqual(7_500 * MARGIN); };
+const withinBound = (ms) => {
+  if (bound === 'by hand') expect(ms, 'worker time at the hand-applied 4x margin, with 20% margin under 7.5 s').toBeLessThanOrEqual(7_500 * MARGIN);
+  // Under a throttle that reaches the worker, the time limit itself, with the same margin.
+  else expect(ms, 'time under 4x throttle, with 20% margin under the 30 s limit').toBeLessThanOrEqual(P.TIME_LIMIT_MS * MARGIN);
+};
 
 for (const [format, [name, load]] of Object.entries(LARGEST)) {
   const targets = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d'].filter((t) => t !== format);

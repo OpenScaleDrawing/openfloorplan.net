@@ -11,7 +11,7 @@ import { converter as copy } from '../copy/converter.ts'
 import { viewer as viewerCopy } from '../copy/viewer.ts'
 import { detect, type Detection } from '../detect.ts'
 import {
-  MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, elementBreach, polygonPoints, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
+  MAX_ELEMENTS, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, elementBreach, polygonPoints, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
   simpledrawElementCount, sweethome3dElementCount, type LimitBreach,
 } from '../limits.ts'
 import { outputName } from '../names.ts'
@@ -138,7 +138,7 @@ const sdReadBreach = (doc: unknown): LimitBreach | undefined => {
   const elements = elementBreach(ofpElementCount(doc), MAX_SIMPLEDRAW_ELEMENTS)
   if (elements) return elements
   const n = polygonPoints(doc)
-  return n > MAX_RING_POINTS ? { limit: 'ring-points', value: n, max: MAX_RING_POINTS } : undefined
+  return n > MAX_RING_POINTS ? { limit: 'polygon-points', value: n, max: MAX_RING_POINTS } : undefined
 }
 
 interface StepOut { step: StepResult, out: Uint8Array, ofp?: Record<string, unknown> }
@@ -171,12 +171,12 @@ async function toOfpStep (from: FormatKey, bytes: Uint8Array, name: string, text
     let xml: string
     let embedded: number
     try {
-      ({ xml, embedded } = await sh.readSh3d(bytes))
+      ({ xml, embedded } = await sh.readSh3d(bytes, { maxHomeBytes: MAX_HOME_XML_BYTES }))
     } catch (e) {
       throw stepThrow('sweethome3d', 'to-ofp', e, { NotSh3d: sh.NotSh3d, OldSh3d: sh.OldSh3d, Damaged: sh.Damaged, TooLarge: sh.TooLarge })
     }
-    const pre = elementBreach(sweethome3dElementCount(xml))
-    if (pre) throw new StepFailure({ source: 'page', reason: 'limit' }, limitText(pre))
+    const tags = sweethome3dElementCount(xml)
+    if (tags > MAX_ELEMENTS) throw new StepFailure({ source: 'page', reason: 'limit' }, limitText({ limit: 'sh3d-size', value: tags, max: MAX_ELEMENTS }))
     try {
       const r = sh.sh3dToOfp(xml)
       if (!Array.isArray(r.entries)) throw new MalformedResult('entries is not a list')
@@ -300,7 +300,8 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
   const pre = from === 'ofp' ? ofpBreach(doc)
     : from === 'simpledraw' ? elementBreach(simpledrawElementCount(doc), MAX_SIMPLEDRAW_ELEMENTS)
       : from === 'opencalque' ? elementBreach(opencalqueElementCount(doc))
-        : d.format === 'sweethome3d' && d.container === 'xml' ? elementBreach(sweethome3dElementCount(text ?? '')) : undefined
+        : d.format === 'sweethome3d' && d.container === 'xml' && sweethome3dElementCount(text ?? '') > MAX_ELEMENTS
+          ? { limit: 'sh3d-size', value: sweethome3dElementCount(text ?? ''), max: MAX_ELEMENTS } as LimitBreach : undefined
   if (pre) return fail({ source: 'page', reason: 'limit' }, limitText(pre), { steps: nSteps })
 
   const steps: StepResult[] = []
@@ -321,8 +322,11 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
     } else {
       const s1 = await toOfpStep(from, input.bytes, input.name, text, doc, input.pins)
       if (!isObject(s1.ofp)) throw new StepFailure({ source: 'converter-throw', converter: converterOf(from, 'ofp') }, copy.converterBug)
-      const breach = ofpBreach(s1.ofp) ?? (to === 'simpledraw' ? sdReadBreach(s1.ofp) : undefined)
+      const breach = ofpBreach(s1.ofp)
       if (breach) throw new StepFailure({ source: 'page', reason: 'limit' }, limitText(breach))
+      // SimpleDraw's own limit on what it reads is step 2's.
+      const sdRead = to === 'simpledraw' ? sdReadBreach(s1.ofp) : undefined
+      if (sdRead) { stepN = 2; throw new StepFailure({ source: 'page', reason: 'limit' }, limitText(sdRead)) }
       const c = check(s1.ofp)
       if (!c.valid) {
         const f: Failure = { source: 'converter-throw', converter: converterOf(from, 'ofp') }

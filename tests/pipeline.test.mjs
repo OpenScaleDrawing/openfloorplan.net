@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../src/app/limits.ts';
+import { MAX_ELEMENTS, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../src/app/limits.ts';
 import { reportLink } from '../src/app/report-link.ts';
 import { RENDERER_ARRAYS, NOT_DRAWN_ROWS } from '../src/app/report/adapters/renderer.ts';
 import { FOREIGN_EXTENSION_KEYS, SD_WHOLE_ELEMENT_KEYS } from '../src/app/report/adapters/simpledraw.ts';
@@ -283,6 +283,47 @@ describe('limits through the pipeline', () => {
     expect((await convert(bytesOf(doc), 'x.ofp.json', 'opencalque')).status).toBe('done');
   });
 
+  test('an OpenCalque drawing over the element limit is refused before conversion', async () => {
+    const nodes = Object.fromEntries(Array.from({ length: MAX_ELEMENTS + 1 }, (_, i) => [`n${i}`, { id: `n${i}` }]));
+    const r = await convert(bytesOf({ format: 'opencalque', version: 18, layers: {}, nodes }), 'x.opencalque', 'ofp');
+    expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
+    expect(r.reason).toContain(String(MAX_ELEMENTS + 1));
+  });
+
+  test('a zipped Sweet Home 3D plan over the size limit is refused before it is converted, in its own words', async () => {
+    const tags = '<wall/>'.repeat(MAX_ELEMENTS);
+    const r = await convert(storedZip([['Home.xml', `<home>${tags}</home>`]]), 'big.sh3d', 'ofp');
+    expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
+    expect(r.reason).toContain('Sweet Home 3D file is too large');
+    expect(r.reason).toContain(String(MAX_ELEMENTS));
+  });
+
+  test('a Home.xml one byte over the stated limit is refused, naming that limit', async () => {
+    const pad = ' '.repeat(MAX_HOME_XML_BYTES + 1 - '<home></home>'.length);
+    const r = await convert(deflatedZip('Home.xml', new TextEncoder().encode(`<home>${pad}</home>`)), 'x.sh3d', 'ofp');
+    expect(r.status).toBe('refused');
+    expect(r.reason).toContain(String(MAX_HOME_XML_BYTES));
+  });
+
+  test("an intermediate OFP over SimpleDraw's limit is refused as step 2, SimpleDraw's", async () => {
+    const walls = Array.from({ length: MAX_SIMPLEDRAW_ELEMENTS + 1 }, (_, i) => ({ id: `w${i}`, start: [i, 0], end: [i, 1], leftWidth: 0.05, rightWidth: 0.05 }));
+    const sh = await convert(bytesOf({ openfloorplan: '0.0.1', walls }), 'w.ofp.json', 'sweethome3d');
+    expect(sh.status).toBe('done');
+    const r = await convert(sh.bytes, 'w.sh3d', 'simpledraw');
+    expect(r).toMatchObject({ status: 'refused', step: 2, steps: 2, failure: { source: 'page', reason: 'limit' } });
+    expect(r.reason).toContain(String(MAX_SIMPLEDRAW_ELEMENTS));
+  });
+
+  test('into SimpleDraw a polygon counts its holes with its outline; elsewhere each ring counts on its own', async () => {
+    const ring = (n, r) => Array.from({ length: n }, (_, i) => [r * Math.cos((2 * Math.PI * i) / n), r * Math.sin((2 * Math.PI * i) / n)]);
+    const doc = { openfloorplan: '0.0.1', areas: [{ id: 'a', polygon: { outer: ring(3000, 10), holes: [ring(3000, 5)] } }] };
+    const sd = await convert(bytesOf(doc), 'x.ofp.json', 'simpledraw');
+    expect(sd).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
+    expect(sd.reason).toContain('holes included');
+    expect(sd.reason).toContain(String(MAX_RING_POINTS));
+    expect((await convert(bytesOf(doc), 'x.ofp.json', 'opencalque')).status).toBe('done');
+  });
+
   test('a ring over 5,000 points is refused before the checks', () => {
     const ring = Array.from({ length: 5_001 }, (_, i) => [Math.cos(i / 1000), Math.sin(i / 1000)]);
     const r = P.checkFile({ openfloorplan: '0.0.1', areas: [{ id: 'a', polygon: { outer: ring } }] });
@@ -343,21 +384,34 @@ describe('the adapters against the converters\' real output', () => {
   });
 
   test("one step and two steps count the source app's data the same, on every sample (a plain room and sample 30 named)", async () => {
-    const dataOnlySd = (r, step) => r.steps[step].groups
-      .filter((g) => g.group === '[[data only SimpleDraw can use]]')
-      .reduce((n, g) => n + g.entries.first.filter((e) => e.counted).length, 0);
+    // Counted from the group's real count, not its capped list.
+    const dataOnly = (app) => (r) => r.steps[0].groups.filter((g) => g.group === `[[data only ${app} can use]]`).reduce((n, g) => n + g.entries.count, 0);
+    const dataOnlySd = dataOnly('SimpleDraw');
     let compared = 0;
     const counts = {};
     for (const f of samples) {
-      const two = await convert(sdSample(f), f, 'opencalque');
-      if (two.status !== 'done') continue;
-      const one = await convert(bytesOf(JSON.parse(two.ofpText)), 'x.ofp.json', 'opencalque');
-      expect(one.status).toBe('done');
-      expect(dataOnlySd(two, 0)).toBe(dataOnlySd(one, 0));
-      counts[f] = dataOnlySd(two, 0);
-      compared++;
+      for (const to of ['opencalque', 'sweethome3d']) {
+        const two = await convert(sdSample(f), f, to);
+        if (two.status !== 'done') continue;
+        const one = await convert(bytesOf(JSON.parse(two.ofpText)), 'x.ofp.json', to);
+        expect(one.status).toBe('done');
+        expect(dataOnlySd(two)).toBe(dataOnlySd(one));
+        if (to === 'opencalque') counts[f] = dataOnlySd(two);
+        compared++;
+      }
     }
-    expect(compared).toBeGreaterThan(30);
+    expect(compared).toBeGreaterThan(60);
+    // The other apps as sources: OpenCalque's house to Sweet Home 3D, a Sweet Home 3D save to OpenCalque.
+    for (const [bytes, name, app, to] of [
+      [read('labs', 'opencalque', 'samples', 'opencalque', 'house.opencalque'), 'house.opencalque', 'OpenCalque', 'sweethome3d'],
+      [read('labs', 'sweethome3d', 'test', 'fixtures', 'sh3d', 'ofp-test-1.sh3d'), 'ofp-test-1.sh3d', 'Sweet Home 3D', 'opencalque'],
+    ]) {
+      const two = await convert(bytes, name, to);
+      expect(two.status).toBe('done');
+      const one = await convert(bytesOf(JSON.parse(two.ofpText)), 'x.ofp.json', to);
+      expect(dataOnly(app)(two)).toBe(dataOnly(app)(one));
+      expect(dataOnly(app)(two)).toBeGreaterThan(0);
+    }
     // The named cases are compared, and carry data to count.
     expect(counts['02-rectangular-room.json']).toBeGreaterThan(0);
     expect(counts['30-gallery-large-ground-floor-plan.json']).toBeGreaterThan(0);
@@ -379,6 +433,8 @@ describe('the adapters against the converters\' real output', () => {
   test("the whole-element import keys are SimpleDraw's own", () => {
     const kinds = readFileSync(join(toolsDir, 'converters', 'simpledraw', 'src', 'simpledraw', 'report', 'kinds-import.ts'), 'utf8');
     for (const k of SD_WHOLE_ELEMENT_KEYS) expect(kinds).toContain(`'${k}'`);
+    // A worktop that matches no run of units is not written.
+    expect(SD_WHOLE_ELEMENT_KEYS.has('worktop-unmatched')).toBe(true);
   });
 
   test('every error class is classified by its class', async () => {

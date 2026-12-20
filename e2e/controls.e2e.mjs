@@ -2,18 +2,23 @@
 // "never leaves the browser": the request allowlist, the CSP probes, the
 // redirect, the pinned versions on the page, and a run with no counter.
 import { expect, test } from '@playwright/test';
-import { SENTINEL, chooseFile, convert, drawingSettled, open, pins, requestLog, testInput, viewSettled } from './lib.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SENTINEL, chooseFile, convert, drawingSettled, open, pins, repoRoot, requestLog, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 test.describe.configure({ mode: 'serial' });
 
 const ofp01 = () => testInput('spec', 'examples', '01-single-room.json');
 const sdKitchen = () => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', '15-kitchen.json');
-// Exact: same origin, no query string, the two pages and the favicon by exact
-// path, the app's and Astro's files by prefix. Only the canary has a query.
+// Exact: same origin, no query string, and only paths the build wrote: the
+// two pages, the favicon, the app's outputs (its manifest) and Astro's files
+// (dist/_astro). Only the canary has a query.
+const appPaths = new Set(JSON.parse(readFileSync(join(toolsDir, 'app', 'manifest.json'), 'utf8')).outputs.map((o) => `/${o.path}`));
+const astroPaths = new Set(readdirSync(join(repoRoot, 'dist', '_astro')).map((f) => `/_astro/${f}`));
 const allowed = (url) => {
   const u = new URL(url);
   if (u.origin !== 'http://127.0.0.1:8788' || u.search !== '' || u.hash !== '') return false;
-  return ['/converters/', '/viewer/', '/favicon.svg'].includes(u.pathname) || u.pathname.startsWith('/app/') || u.pathname.startsWith('/_astro/');
+  return ['/converters/', '/viewer/', '/favicon.svg'].includes(u.pathname) || appPaths.has(u.pathname) || astroPaths.has(u.pathname);
 };
 const isCanary = (r) => new URL(r.url).pathname === '/canary' && new URL(r.url).search === `?${SENTINEL}`;
 

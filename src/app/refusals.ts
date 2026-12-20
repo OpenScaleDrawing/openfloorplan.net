@@ -13,6 +13,8 @@ export function limitText (b: LimitBreach): string {
     case 'elements': return common.tooManyElements(b.value, b.max)
     case 'ring-points': return common.ringTooLong(b.value, b.max)
     case 'total-ring-points': return common.tooManyRingPoints(b.value, b.max)
+    case 'polygon-points': return common.polygonTooLarge(b.value, b.max)
+    case 'sh3d-size': return common.sh3dTooLarge(b.max)
   }
 }
 

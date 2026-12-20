@@ -53,9 +53,7 @@ export function reportLink (input: ReportLinkInput): string {
   }
   lines.push('', common.issueClosing)
   const q = new URLSearchParams({ title: common.issueTitle(page, errorKind), body: lines.join('\n') })
-  const url = new URL(`https://github.com/OpenScaleDrawing/${repo}/issues/new`)
-  url.search = q.toString()
-  return url.href
+  return `https://github.com/OpenScaleDrawing/${repo}/issues/new` + '?' + q.toString()
 }
 
 /** What went wrong on the viewer. The viewer offers a link only for faults of its own code. */

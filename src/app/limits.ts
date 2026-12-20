@@ -139,6 +139,10 @@ export type LimitBreach =
   | { limit: 'elements', value: number, max: number }
   | { limit: 'ring-points', value: number, max: number, at?: string }
   | { limit: 'total-ring-points', value: number, max: number }
+  /** SimpleDraw's: one polygon's outer ring and holes together. */
+  | { limit: 'polygon-points', value: number, max: number }
+  /** Sweet Home 3D's coarse size: start tags in its Home.xml, before it is read. */
+  | { limit: 'sh3d-size', value: number, max: number }
 
 /** The file's size against the page's limit, checked before the file is read. */
 export const fileSizeBreach = (bytes: number): LimitBreach | undefined =>

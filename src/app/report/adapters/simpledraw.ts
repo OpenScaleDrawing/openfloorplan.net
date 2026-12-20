@@ -48,7 +48,7 @@ export interface SdVocabulary {
 export const SD_WHOLE_ELEMENT_KEYS: ReadonlySet<string> = new Set([
   'missing-property', 'zero-length', 'stair-no-segments', 'opening-no-wall', 'hosted-item-dropped',
   'label-target-dropped', 'dimension-target-dropped', 'head-dropped', 'unknown-shape-kind',
-  'label-no-place', 'room-unnamed', 'floor-opening-lost', 'views', 'residue-elements-dropped',
+  'label-no-place', 'room-unnamed', 'worktop-unmatched', 'floor-opening-lost', 'views', 'residue-elements-dropped',
   'residue-elements-unusable', 'still-invalid', 'not-converted',
 ])
 

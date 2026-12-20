@@ -71,7 +71,7 @@ export function stagingPlugin(staging, siteRoot) {
 // Requests a scan can see in source: the network APIs, a dynamic import whose
 // address is built at run time, and an address that carries a query built
 // from a value (a same-origin request could carry file content that way).
-export const NETWORK_TOKENS = [/\bimport\s*\(\s*`/, /\bimport\s*\(\s*[^'"`\s)]/, /\?\$\{/, /['"`]\/[^'"`\s]*\?['"`]\s*\+/, /\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bsendBeacon\b/, /\bWebSocket\b/, /\bEventSource\b/, /\bimportScripts\b/, /\bnew\s+Image\b/];
+export const NETWORK_TOKENS = [/\.search\s*=(?!=)/, /\bsearchParams\s*\.\s*(set|append)\b/, /\bimport\s*\(\s*`/, /\bimport\s*\(\s*[^'"`\s)]/, /\?\$\{/, /['"`]\/[^'"`\s]*\?['"`]\s*\+/, /\bfetch\s*\(/, /\bXMLHttpRequest\b/, /\bsendBeacon\b/, /\bWebSocket\b/, /\bEventSource\b/, /\bimportScripts\b/, /\bnew\s+Image\b/];
 export const STORAGE_TOKENS = [/\blocalStorage\b/, /\bsessionStorage\b/, /\bindexedDB\b/, /\bcaches\./, /\bdocument\.cookie\b/, /\bserviceWorker\b/, /\bnavigator\.storage\b/];
 
 const LOADERS = { '.ts': 'ts', '.mts': 'ts', '.js': 'js', '.mjs': 'js', '.cjs': 'js' };

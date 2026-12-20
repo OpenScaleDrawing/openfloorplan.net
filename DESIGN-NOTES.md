@@ -90,6 +90,34 @@ by `scripts/write-edge-files.mjs` and checked whole by `verify-dist`.
   and at most one per viewed file; Cancel sends none. A missing or throwing
   counter never stops the page.
 
+## Counting what a conversion loses
+
+- A step counts its lost and changed entries; notes, and data kept for one app
+  only, are shown and never counted. The total is the sum of the steps, and is
+  "at least" when a step cannot list everything it loses.
+- **Other apps' data** in an OFP file is counted by the page from the file
+  itself, once per element (the file's own extensions count as one), so every
+  target counts it the same way.
+- **The source app's own data in a two-step conversion** (A → OFP → B) is
+  computed on the intermediate OFP exactly as a one-step conversion from that
+  OFP computes it, and counted in step 1, in one "data only A can use" group.
+- **One step and two can differ by the elements step 2 drops whole.** A
+  one-step OFP → B does not also count A's data on an element B's converter
+  already lists as lost; in two steps, step 1 counts A's data on it and step 2
+  counts the element. Spec decision 6 allows an element to be counted in each
+  step, so this is accepted rather than reconciled.
+- For SimpleDraw's import, only its keys for an element that is not written
+  mean the element is gone; its other "lost" lines are about part of an
+  element that is still written.
+
+## The checks' own words
+
+The viewer's problem list mixes two sources. Schema problems are the page's
+words (`src/app/copy/common.ts`, `checks`), placeholders like the rest of the
+copy. Reference and ring problems and warnings are OFP's checks' own text
+(`checks-core.mjs` at the pinned commit), shown as they are: the page's copy
+does not own them, and changing them is a change to OFP's checks.
+
 ## Browser floor
 
 Both pages need module workers; the converter also needs
