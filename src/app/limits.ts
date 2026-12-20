@@ -18,7 +18,7 @@ export const TIME_LIMIT_MS = 30_000
  * Characters of SVG put into the page. Set by measurement: a drawing at the
  * cap is inserted without holding the page still for more than 2 s.
  */
-export const MAX_SVG_CHARS = 10_000_000
+export const MAX_SVG_CHARS = 6_000_000
 /** Points in any one ring: the renderer's own cap, and the SimpleDraw converter's. */
 export const MAX_RING_POINTS = 5_000
 /** Ring points in the whole file: the renderer's own cap. */
