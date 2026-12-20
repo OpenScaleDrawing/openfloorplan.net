@@ -1,6 +1,12 @@
 // The home page's star diagram: where you can start (left) and what you can
 // do next (right), as actions. From the home page copy brief (TASK-010) and
-// Diarmid's review of 2026-12-19/20. Each box shows only its label; its
+// Diarmid's review of 2026-12-19/20.
+//
+// Order (Diarmid, 2026-12-20). Left: what works today first, then the most
+// common starting points. Right: 2D, then 3D, then immersive, and within
+// each the outputs most editors give first. Editing is a round trip, not an
+// output, so its box ('round') sits below Open Floor Plan. The diagram
+// puts future items last. Each box shows only its label; its
 // status shows in its outline and its details open in a pop-up.
 //
 // Statuses: 'built' (works today), 'preview' (built, rough, will change with
@@ -8,6 +14,8 @@
 // SpacePlanner and openfloorplan.app stay off until their makers agree.
 // No native renderer is promised for outputs an editor already gives
 // (Diarmid, 2026-12-20).
+// An AI route stays 'future' until we publish examples as proof and sample
+// prompts; then it becomes 'preview' (Diarmid, 2026-12-20).
 //
 // "Via floor plan editors" means: convert the plan into an editor, then use
 // that editor's own export. Each editor listed was checked on 2026-12-19
@@ -24,12 +32,11 @@
  * @typedef {{ name: string, paid?: boolean, note?: string }} EditorRef
  * @typedef {{
  *   label: string,
- *   direction: 'in' | 'out',
+ *   direction: 'in' | 'out' | 'round',
  *   status: Status,
  *   text: string,
  *   editors?: EditorRef[],
  *   after?: string,
- *   loop?: boolean,
  * }} Item
  */
 
@@ -52,13 +59,13 @@ export const items = [
     label: 'Start from an image of a floor plan',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
+    text: 'AI models, such as Claude Opus and OpenAI’s Sol and Astra, can turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
   },
   {
-    label: 'Start from photos of a room',
+    label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
-    text: 'Frontier AI models may be able to work out a room’s plan from a few ordinary photos of it. We have not tested this yet.',
+    text: 'A DXF drawing holds lines, but not what they mean. AI models can work out the walls, doors and rooms from it, as they do from images. We don’t have guidance or examples for this yet.',
   },
   {
     label: 'Start from a room scan',
@@ -70,23 +77,21 @@ export const items = [
     label: 'Scan with a mixed reality headset',
     direction: 'in',
     status: 'future',
-    text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. Our vision is to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
+    text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. We hope to be able to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
   },
   {
-    label: 'Start from a DXF (CAD) drawing',
+    label: 'Start from photos of a room',
     direction: 'in',
     status: 'future',
-    text: 'A DXF drawing holds lines, but not what they mean. Frontier AI models can work out the walls, doors and rooms from it, as they do from images. We do not have guidance or examples for this yet.',
+    text: 'AI models can create a rough floor plan from a few ordinary photos of a room. The result usually needs some adjustments to get the dimensions and details right, but a rough draft in Open Floor Plan format makes a great starting point.',
   },
   {
-    label: 'Make edits and corrections in a floor plan editor',
+    label: 'Make an image of the plan',
     direction: 'out',
-    // An arrow returns from this box to Open Floor Plan: edit, then save back.
-    loop: true,
     status: 'preview',
-    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
-    editors: all(),
-    after: 'We are working to add more. You can use any of these editors to make edits or fixes to your plan, then convert the updated plan back to OFP for your next step.',
+    text: 'Several of the editors we convert to can save a plan as an image, including:',
+    editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
+    after: 'Our own free renderer also lets you view any OFP file in your browser, or save it as an SVG.',
   },
   {
     label: 'Print or share it as a PDF',
@@ -96,25 +101,18 @@ export const items = [
     editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
-    label: 'Make an image of the plan',
-    direction: 'out',
-    status: 'preview',
-    text: 'Several of the editors we convert to can save a plan as an image, including:',
-    editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
-    after: 'Our own renderer can also draw any OFP file as an SVG image.',
-  },
-  {
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
     text: 'Going via OpenCalque, with our converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
   },
   {
-    label: 'Create a 3D model',
-    direction: 'out',
+    label: 'Make edits and corrections in a floor plan editor',
+    direction: 'round',
     status: 'preview',
-    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
-    after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
+    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
+    editors: all(),
+    after: 'We are working to add more.',
   },
   {
     label: 'View it in 3D',
@@ -131,6 +129,20 @@ export const items = [
     editors: [{ name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
+    label: 'Create a 3D model',
+    direction: 'out',
+    status: 'preview',
+    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
+    after: 'Some AI models can also generate a 3D model from an OFP file. We don’t have guidance or examples for this yet.',
+  },
+  {
+    label: 'Create photorealistic renders',
+    direction: 'out',
+    status: 'preview',
+    text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
+    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
+  },
+  {
     label: 'Walk through it in VR',
     direction: 'out',
     status: 'preview',
@@ -140,13 +152,6 @@ export const items = [
     label: 'View it in mixed reality',
     direction: 'out',
     status: 'future',
-    text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet.',
-  },
-  {
-    label: 'Create photorealistic renders',
-    direction: 'out',
-    status: 'preview',
-    text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
-    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
+    text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet, but we are excited about the potential.',
   },
 ];
