@@ -4,8 +4,8 @@
 // below Open Floor Plan, joined by a two-headed arrow: → always means into
 // or out to a whole column, ↕ a round trip with one box. Each box is a
 // StarItem (label, status outline, pop-up). One pop-up open at a time; a
-// click elsewhere or Escape closes it. Below 720px everything stacks and the
-// → arrows point down.
+// click elsewhere or Escape closes it. Below 720px the lists stack, the →
+// arrows point down, and the hub and edits box sit side by side.
 import StarItem from './StarItem.astro';
 import { items } from '../data/formats.mjs';
 
@@ -79,11 +79,17 @@ const KEY = RANK.filter((s) => used.has(s));
   .star-swatch.future { border-style: dashed; border-color: var(--ink-3); }
   .star-key .star-key-text { color: var(--accent); border: 0; text-align: center; }
   .star-key dd { margin: 0; color: var(--ink-2); }
+  /* Phones: one column for the start and next lists, with the → arrows
+     pointing down; Open Floor Plan on the left, the edits box on the right,
+     joined by ↕ turned to ↔, and the down arrows centred over the hub. */
   @media (max-width: 720px) {
-    .star { grid-template-columns: 1fr; justify-items: stretch; }
-    .star > .star-arrow { transform: rotate(90deg); justify-self: center; }
-    .star-centre { align-items: stretch; }
-    .star-round { position: static; transform: none; width: auto; }
+    .star { grid-template-columns: 1fr auto 1fr; justify-items: stretch; }
+    .star > .star-col { grid-column: 1 / -1; }
+    .star > .star-arrow { grid-column: 1; justify-self: center; transform: rotate(90deg); }
+    .star-centre, .star-round { display: contents; }
+    .star-hub { grid-column: 1; text-align: center; }
+    .star-arrow-both { grid-column: 2; margin: 0; transform: rotate(90deg); }
+    .star-round .star-col { grid-column: 3; }
   }
 </style>
 

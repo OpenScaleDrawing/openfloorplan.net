@@ -110,7 +110,7 @@ export const items = [
     status: 'preview',
     text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
     editors: all(),
-    after: 'We are working to add more. You can use any of these editors to make edits or fixes to your plan, then convert the updated plan back to OFP for your next step.',
+    after: 'We are working to add more.',
   },
   {
     label: 'View it in 3D',
