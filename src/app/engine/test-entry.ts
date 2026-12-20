@@ -12,3 +12,4 @@ export { emptyReport } from 'ofp:renderer/report.ts'
 
 export * as checksCore from 'ofp:checks'
 export { default as schema } from 'ofp:schema'
+export { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../limits.ts'

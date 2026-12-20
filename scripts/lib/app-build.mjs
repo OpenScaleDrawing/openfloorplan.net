@@ -133,7 +133,9 @@ export function classifyOutputs(metafile, outRoot, appDir) {
   return roles;
 }
 
-export const BUDGETS = { page: 40_000, worker: 300_000, format: 250_000, shared: 300_000, total: 900_000 };
+// Gzip ceilings: the largest output of each role as first built, plus 25%.
+// A pin move that breaches one is a size change to look at, not to wave through.
+export const BUDGETS = { page: 3_700, worker: 107_000, format: 110_000, shared: 64_000, total: 351_000 };
 
 /** The input hash: every input's content, by path, plus the files that decide the build. */
 export function inputHash(siteRoot, inputs, extra) {

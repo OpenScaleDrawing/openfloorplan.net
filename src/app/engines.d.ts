@@ -59,6 +59,7 @@ declare module 'ofp:simpledraw' {
 declare module 'ofp:simpledraw/simpledraw/report/format.ts' {
   export const EXPORT_SECTIONS: readonly [string, string]
   export const IMPORT_SECTIONS: readonly [string, string, string]
+  export const BEST_EFFORT_SECTION: string
 }
 
 declare module 'ofp:simpledraw/simpledraw/report/kinds-best-effort.ts' {

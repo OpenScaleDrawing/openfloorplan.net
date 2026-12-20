@@ -11,7 +11,7 @@ import { converter as copy } from '../copy/converter.ts'
 import { viewer as viewerCopy } from '../copy/viewer.ts'
 import { detect, type Detection } from '../detect.ts'
 import {
-  elementBreach, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
+  MAX_SIMPLEDRAW_ELEMENTS, elementBreach, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
   simpledrawElementCount, sweethome3dElementCount, type LimitBreach,
 } from '../limits.ts'
 import { outputName } from '../names.ts'
@@ -282,7 +282,7 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
   const doc = 'doc' in d ? d.doc : undefined
   const text = 'text' in d ? d.text : undefined
   const pre = from === 'ofp' ? ofpBreach(doc)
-    : from === 'simpledraw' ? elementBreach(simpledrawElementCount(doc))
+    : from === 'simpledraw' ? elementBreach(simpledrawElementCount(doc), MAX_SIMPLEDRAW_ELEMENTS)
       : from === 'opencalque' ? elementBreach(opencalqueElementCount(doc))
         : d.format === 'sweethome3d' && d.container === 'xml' ? elementBreach(sweethome3dElementCount(text ?? '')) : undefined
   if (pre) return fail({ source: 'page', reason: 'limit' }, limitText(pre), { steps: nSteps })

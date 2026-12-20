@@ -4,9 +4,21 @@
 
 export const MAX_FILE_BYTES = 20_000_000
 export const MAX_HOME_XML_BYTES = 20_000_000
+/** Elements a file may hold, in every format but SimpleDraw. */
 export const MAX_ELEMENTS = 50_000
+/**
+ * Elements a SimpleDraw file may hold. The SimpleDraw converter's work grows
+ * faster than its input, so its files have a lower limit of their own: at it,
+ * a conversion fits the time limit with room for a slower phone. Real
+ * SimpleDraw files hold a few hundred elements.
+ */
+export const MAX_SIMPLEDRAW_ELEMENTS = 5_000
 export const TIME_LIMIT_MS = 30_000
-export const MAX_SVG_CHARS = 20_000_000
+/**
+ * Characters of SVG put into the page. Set by measurement: a drawing at the
+ * cap is inserted without holding the page still for more than 2 s.
+ */
+export const MAX_SVG_CHARS = 10_000_000
 /** Points in any one ring: the renderer's own cap, and the SimpleDraw converter's. */
 export const MAX_RING_POINTS = 5_000
 /** Ring points in the whole file: the renderer's own cap. */
@@ -101,8 +113,8 @@ export type LimitBreach =
 export const fileSizeBreach = (bytes: number): LimitBreach | undefined =>
   bytes > MAX_FILE_BYTES ? { limit: 'file-bytes', value: bytes, max: MAX_FILE_BYTES } : undefined
 
-export const elementBreach = (count: number): LimitBreach | undefined =>
-  count > MAX_ELEMENTS ? { limit: 'elements', value: count, max: MAX_ELEMENTS } : undefined
+export const elementBreach = (count: number, max = MAX_ELEMENTS): LimitBreach | undefined =>
+  count > max ? { limit: 'elements', value: count, max } : undefined
 
 /** An OFP document's rings against both ring limits; checked before OFP's checks run. */
 export function ringBreach (doc: unknown): LimitBreach | undefined {

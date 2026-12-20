@@ -33,6 +33,8 @@ export interface SdReport {
  */
 export interface SdVocabulary {
   exportSections: readonly [lost: string, kept: string]
+  /** The best-effort export's third section, present only when it lists something. */
+  changedSection: string
   importSections: readonly [repaired: string, lost: string, changed: string]
   changedKeys: ReadonlySet<string>
   headerId: string
@@ -92,9 +94,13 @@ const step = (from: FormatKey, to: FormatKey, entries: Entry[], incomplete: bool
 /** SimpleDraw → OFP. Complete, including under best effort: every element is converted, kept whole and listed, or the conversion fails. */
 export function simpledrawExportStep (report: SdReport, v: SdVocabulary): StepResult {
   const [lost, kept] = v.exportSections
+  // By key first: a change to a converted element is changed in whichever
+  // section the converter lists it.
   const { entries, incomplete } = mapSections(report, v.headerId, (section, key) => {
+    if (key !== undefined && v.changedKeys.has(key)) return 'changed'
     if (section === lost) return 'lost'
-    if (section === kept) return key !== undefined && v.changedKeys.has(key) ? 'changed' : 'appOnly'
+    if (section === kept) return 'appOnly'
+    if (section === v.changedSection) return 'changed'
     return undefined
   }, 'simpledraw')
   return step('simpledraw', 'ofp', entries, incomplete)

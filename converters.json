@@ -10,7 +10,10 @@
       "LICENSE",
       "LICENSE-CODE"
     ],
-    "testPaths": ["examples", "conformance"],
+    "testPaths": [
+      "examples",
+      "conformance"
+    ],
     "testFiles": []
   },
   "renderer": {
@@ -32,15 +35,23 @@
   "simpledraw": {
     "repo": "OpenScaleDrawing/ofp-converters",
     "localStore": "OFP_CONVERTERS_REPO_DIR",
-    "commit": "6575a0913d0245d13a291125766c410c65099003",
-    "paths": ["src", "LICENSE", "README.md", "package.json"],
-    "testPaths": ["test/fixtures/simpledraw/samples", "test/fixtures/stage2"],
+    "commit": "472352e15d22ceb80e5ee1d98003a14186e2420d",
+    "paths": [
+      "src",
+      "LICENSE",
+      "README.md",
+      "package.json"
+    ],
+    "testPaths": [
+      "test/fixtures/simpledraw/samples",
+      "test/fixtures/stage2"
+    ],
     "testFiles": []
   },
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "3d1184e5e5301031f7bf995c16fb28a22695831b",
+    "commit": "1b57f9010de43dc53f33a6dcd7b955aaba98993e",
     "paths": [
       "opencalque/src",
       "opencalque/vendor/fractional-indexing",
@@ -50,7 +61,9 @@
       "sweethome3d/README.md",
       "LICENSE"
     ],
-    "testPaths": ["sweethome3d/test/fixtures/ofp"],
+    "testPaths": [
+      "sweethome3d/test/fixtures/ofp"
+    ],
     "testFiles": [
       "opencalque/samples/opencalque/house.opencalque",
       "sweethome3d/test/fixtures/sh3d/ofp-test-1.sh3d"

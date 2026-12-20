@@ -4,6 +4,7 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../src/app/limits.ts';
 import { reportLink } from '../src/app/report-link.ts';
 import { RENDERER_ARRAYS, NOT_DRAWN_ROWS } from '../src/app/report/adapters/renderer.ts';
 import { FOREIGN_EXTENSION_KEYS } from '../src/app/report/adapters/simpledraw.ts';
@@ -244,11 +245,11 @@ describe('the viewer', () => {
   });
 
   test('an over-cap SVG posts no string', () => {
-    const big = () => ({ svg: 'x'.repeat(20_000_001), report: { version: '0.0.1', repaired: [], dropped: [], notDrawn: [], images: [], limits: [], layout: [], rendererFaults: [] }, views: [], levels: [] });
+    const big = () => ({ svg: 'x'.repeat(MAX_SVG_CHARS + 1), report: { version: '0.0.1', repaired: [], dropped: [], notDrawn: [], images: [], limits: [], layout: [], rendererFaults: [] }, views: [], levels: [] });
     const r = P.renderPosted({}, undefined, big);
     expect(r.kind).toBe('too-large');
     expect(r.svg).toBeUndefined();
-    expect(r.length).toBe(20_000_001);
+    expect(r.length).toBe(MAX_SVG_CHARS + 1);
   });
 
   test('Download SVG is a Blob', async () => {
@@ -260,11 +261,18 @@ describe('the viewer', () => {
 });
 
 describe('limits through the pipeline', () => {
-  test('50,001 elements are refused before any converter runs', async () => {
-    const doc = { openfloorplan: '0.0.1', walls: Array.from({ length: 50_001 }, (_, i) => ({ id: `w${i}` })) };
+  test('one element over the limit is refused before any converter runs', async () => {
+    const doc = { openfloorplan: '0.0.1', walls: Array.from({ length: MAX_ELEMENTS + 1 }, (_, i) => ({ id: `w${i}` })) };
     const r = await convert(bytesOf(doc), 'big.ofp.json', 'opencalque');
     expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
-    expect(r.reason).toContain('50001');
+    expect(r.reason).toContain(String(MAX_ELEMENTS + 1));
+  });
+
+  test('a SimpleDraw file over its own limit is refused before the converter runs', async () => {
+    const points = Array.from({ length: MAX_SIMPLEDRAW_ELEMENTS + 1 }, (_, i) => ({ id: `p-${i}`, type: 'point', x: 0, y: i }));
+    const r = await convert(bytesOf({ width: 10, height: 10, data: { points } }), 'x.json', 'ofp');
+    expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
+    expect(r.reason).toContain(String(MAX_SIMPLEDRAW_ELEMENTS + 1));
   });
 
   test('a ring over 5,000 points is refused before the checks', () => {

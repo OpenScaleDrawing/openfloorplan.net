@@ -57,7 +57,8 @@ describe('points per ring', () => {
 
 describe('elements', () => {
   test('OFP: every top-level list counts, as the SimpleDraw converter counts', () => {
-    const doc = { ...base, walls: Array(20_000).fill({}), items: Array(20_000).fill({}), openings: Array(10_000).fill({}) };
+    const n = MAX_ELEMENTS;
+    const doc = { ...base, walls: Array(n * 0.4).fill({}), items: Array(n * 0.4).fill({}), openings: Array(n * 0.2).fill({}) };
     expect(ofpElementCount(doc)).toBe(MAX_ELEMENTS);
     expect(elementBreach(ofpElementCount(doc))).toBeUndefined();
     expect(elementBreach(ofpElementCount({ ...doc, levels: [{}] }))).toMatchObject({ limit: 'elements', value: MAX_ELEMENTS + 1 });

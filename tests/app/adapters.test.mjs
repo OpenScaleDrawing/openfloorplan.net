@@ -11,8 +11,10 @@ const SD_LOST = 'Lost';
 const SD_KEPT = 'Kept';
 const SD_REPAIRED = 'Repaired';
 const SD_CHANGED = 'Changed';
+const SD_CHANGED_WHERE = 'Changed where';
 const V = {
   exportSections: [SD_LOST, SD_KEPT],
+  changedSection: SD_CHANGED_WHERE,
   importSections: [SD_REPAIRED, SD_LOST, SD_CHANGED],
   changedKeys: new Set(['join to a wall kept whole', 'dimension at a join to a wall kept whole']),
   headerId: '(header)',
@@ -50,6 +52,16 @@ describe('SimpleDraw export', () => {
       ['appOnly', 'l1', 'simpledraw'], ['changed', 'l2', undefined], ['changed', 'l2.secondary', undefined],
     ]);
     expect(step.entries[0].group).toBe('2 curves');
+  });
+
+  test('a best-effort export with all three sections: the third maps by key to changed, never by position', () => {
+    const r = exportReport({ lines: [{ text: 'gone', ids: ['c1'] }], keys: ['curves'] }, { lines: [{ text: 'kept', ids: ['k1'] }], keys: ['kept whole: curve'] });
+    r.sections.push({ title: SD_CHANGED_WHERE, lines: [{ text: 'join', ids: ['w1'] }, { text: 'dim', ids: ['w1.secondary'] }], keys: ['join to a wall kept whole', 'dimension at a join to a wall kept whole'], fileLevel: [false, false] });
+    const step = simpledrawExportStep(r);
+    expect(step.entries.map((e) => [e.kind, e.elementId])).toEqual([['lost', 'c1'], ['appOnly', 'k1'], ['changed', 'w1'], ['changed', 'w1.secondary']]);
+    expect(step.complete).toBe(true);
+    // The same report with only two sections is complete too.
+    expect(simpledrawExportStep(exportReport({ lines: [], keys: [] }, { lines: [{ text: 'kept', ids: ['k1'] }], keys: ['x'] })).complete).toBe(true);
   });
 
   test('every line of every section gets its key; a section with keys aligned to its lines is complete', () => {

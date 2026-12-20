@@ -3,7 +3,7 @@
 // drop zone and file picker, the stated limits, and the commitment that the
 // file stays in the browser. Words in [[…]] are placeholders, replaced with
 // the page's copy before a tool page is published.
-import { MAX_ELEMENTS, MAX_FILE_BYTES, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_TOTAL_RING_POINTS, MAX_SVG_CHARS, TIME_LIMIT_MS } from '../app/limits.ts';
+import { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_FILE_BYTES, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_TOTAL_RING_POINTS, MAX_SVG_CHARS, TIME_LIMIT_MS } from '../app/limits.ts';
 import { unmergedPins } from '../data/tools.mjs';
 
 const fmt = (n: number) => n.toLocaleString('en-GB');
@@ -19,7 +19,8 @@ const fmt = (n: number) => n.toLocaleString('en-GB');
 <ul class="tool-limits" data-tool-part="limits">
   <li>[[files up to {fmt(MAX_FILE_BYTES / 1_000_000)} MB]]</li>
   <li>[[Sweet Home 3D plans that unpack to up to {fmt(MAX_HOME_XML_BYTES / 1_000_000)} MB]]</li>
-  <li>[[up to {fmt(MAX_ELEMENTS)} elements]]</li>
+  <li>[[up to {fmt(MAX_ELEMENTS)} elements in an Open Floor Plan, OpenCalque or Sweet Home 3D file]]</li>
+  <li>[[up to {fmt(MAX_SIMPLEDRAW_ELEMENTS)} elements in a SimpleDraw file]]</li>
   <li>[[up to {fmt(MAX_RING_POINTS)} points in one outline, and {fmt(MAX_TOTAL_RING_POINTS)} in all]]</li>
   <li>[[{TIME_LIMIT_MS / 1000} seconds for each step]]</li>
   <li>[[drawings up to {fmt(MAX_SVG_CHARS / 1_000_000)} million characters are shown on the page]]</li>
