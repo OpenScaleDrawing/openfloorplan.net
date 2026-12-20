@@ -13,7 +13,9 @@
 // that editor's own export. Each editor listed was checked on 2026-12-19
 // (ofp-workspace claude/reports/TASK-010/fact-check-home-routes.md):
 // - OpenCalque: SVG, DXF, PDF and PNG export.
-// - SimpleDraw: PNG free; PDF, and 3D view and VR walkthrough, with Plus.
+// - SimpleDraw: PNG free; PDF, and 3D view, first-person walkthrough and
+//   VR, with Plus.
+// - OpenCalque 3D view: Diarmid, 2026-12-20.
 // - Sweet Home 3D: PDF, OBJ 3D models, "Create photo" renders, 3D virtual
 //   visit; free. SVG export not confirmed, so not listed.
 
@@ -27,6 +29,7 @@
  *   text: string,
  *   editors?: EditorRef[],
  *   after?: string,
+ *   loop?: boolean,
  * }} Item
  */
 
@@ -72,6 +75,8 @@ export const items = [
   {
     label: 'Make edits in a floor plan editor',
     direction: 'out',
+    // An arrow returns from this box to Open Floor Plan: edit, then save back.
+    loop: true,
     status: 'preview',
     text: 'So far we have preview converters that turn an OFP file into a plan for these editors:',
     editors: all(),
@@ -103,6 +108,13 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Our preview converter turns an OFP file into a Sweet Home 3D plan, and Sweet Home 3D can export it as a 3D model (OBJ) for other 3D software.',
+  },
+  {
+    label: 'View it in 3D',
+    direction: 'out',
+    status: 'preview',
+    text: 'Several of the editors we convert to can show a plan in 3D, including:',
+    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Walk through it in 3D',
