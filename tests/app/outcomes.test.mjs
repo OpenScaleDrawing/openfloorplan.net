@@ -54,12 +54,13 @@ describe('outcome table', () => {
 
 describe('throws are classified by class, never by wording', () => {
   class ConversionRefused extends Error {}
-  class OpenCalqueRefused extends Error {}
+  class OpenCalqueToOfpRefused extends Error {}
+  class OpenCalqueFromOfpRefused extends Error {}
   class NotSh3d extends Error {}
   class OldSh3d extends Error {}
   class Damaged extends Error {}
   class TooLarge extends Error {}
-  const classes = { ConversionRefused, OpenCalqueRefused, NotSh3d, OldSh3d, Damaged, TooLarge };
+  const classes = { ConversionRefused, OpenCalqueToOfpRefused, OpenCalqueFromOfpRefused, NotSh3d, OldSh3d, Damaged, TooLarge };
   const withKind = (e, kind, cause) => Object.assign(e, { kind, cause });
 
   test('SimpleDraw export: kind and cause', () => {
@@ -71,8 +72,10 @@ describe('throws are classified by class, never by wording', () => {
   });
 
   test('OpenCalque refusals by direction', () => {
-    expect(failureOfThrow('opencalque', 'to-ofp', new OpenCalqueRefused(), classes)).toEqual({ source: 'opencalque-refused', direction: 'to-ofp' });
-    expect(failureOfThrow('opencalque', 'from-ofp', new OpenCalqueRefused(), classes)).toEqual({ source: 'opencalque-refused', direction: 'from-ofp' });
+    expect(failureOfThrow('opencalque', 'to-ofp', new OpenCalqueToOfpRefused(), classes)).toEqual({ source: 'opencalque-refused', direction: 'to-ofp' });
+    expect(failureOfThrow('opencalque', 'from-ofp', new OpenCalqueFromOfpRefused(), classes)).toEqual({ source: 'opencalque-refused', direction: 'from-ofp' });
+    // A refusal class of the other direction is not a refusal of this one.
+    expect(failureOfThrow('opencalque', 'from-ofp', new OpenCalqueToOfpRefused(), classes)).toEqual({ source: 'converter-throw', converter: 'opencalque' });
   });
 
   test("Sweet Home 3D's reader errors; any other throw is a converter bug", () => {

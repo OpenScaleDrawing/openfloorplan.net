@@ -75,7 +75,7 @@ export function viewerStep (s: ViewerState, a: ViewerAction): ViewerTransition {
     case 'file':
       return { state: { name: 'reading', file: a.name } }
     case 'refuse':
-      if (s.name !== 'reading') return same(s)
+      if (s.name !== 'reading' && s.name !== 'checking') return same(s)
       return { state: { name: 'refused', file: s.file, reason: a.reason }, event: 'rejected' }
     case 'other-format':
       if (s.name !== 'reading') return same(s)
@@ -172,3 +172,33 @@ export function viewerLive (s: ViewerState, version: string): string {
 /** Whether the viewer shows a report link in this state. */
 export const viewerLink = (s: ViewerState): ViewerLink =>
   s.name === 'render-failed' || s.name === 'shown-valid' || s.name === 'shown-invalid' ? s.link : null
+
+/** What the viewer does with a detected file: refuse it, name its format, or check it. */
+export function viewerDetection (d: { format: string }, names: Record<string, string>): ViewerAction {
+  switch (d.format) {
+    case 'ofp':
+    case 'ofp-like':
+      return { type: 'check' }
+    case 'simpledraw':
+    case 'opencalque':
+    case 'sweethome3d':
+      return { type: 'other-format', format: names[d.format] ?? d.format }
+    case 'old-sweethome3d':
+      return { type: 'other-format', format: names.sweethome3d ?? 'sweethome3d' }
+    case 'ofp-package':
+      return { type: 'refuse', reason: common.ofpPackage }
+    default:
+      return { type: 'refuse', reason: common.notOfp }
+  }
+}
+
+/** A posted render as the reducer's result; a drawing that will not parse is the page's to find. */
+export function renderResultOf (r: { kind: string, list?: { faults: { count: number } } }): RenderResult {
+  switch (r.kind) {
+    case 'drawn': return r.list && r.list.faults.count > 0 ? 'faults' : 'drawn'
+    case 'too-large': return 'too-large'
+    case 'rejected': return 'rejected'
+    case 'missing-svg': return 'missing-svg'
+    default: return 'throw'
+  }
+}

@@ -4,7 +4,21 @@
 import { describe, expect, test } from 'bun:test';
 import { labsStep } from '../../src/app/report/adapters/labs.ts';
 import { NOT_DRAWN_ROWS, RENDERER_ARRAYS, rendererList } from '../../src/app/report/adapters/renderer.ts';
-import { SD_CHANGED, SD_KEPT, SD_LOST, SD_REPAIRED, lineEntries, simpledrawExportStep, simpledrawImportStep } from '../../src/app/report/adapters/simpledraw.ts';
+import { lineEntries, simpledrawExportStep as exportStep, simpledrawImportStep as importStep } from '../../src/app/report/adapters/simpledraw.ts';
+
+// A stand-in for the converter's vocabulary; the pipeline tests use the real one.
+const SD_LOST = 'Lost';
+const SD_KEPT = 'Kept';
+const SD_REPAIRED = 'Repaired';
+const SD_CHANGED = 'Changed';
+const V = {
+  exportSections: [SD_LOST, SD_KEPT],
+  importSections: [SD_REPAIRED, SD_LOST, SD_CHANGED],
+  changedKeys: new Set(['join to a wall kept whole', 'dimension at a join to a wall kept whole']),
+  headerId: '(header)',
+};
+const simpledrawExportStep = (r) => exportStep(r, V);
+const simpledrawImportStep = (r) => importStep(r, V);
 import { MalformedResult } from '../../src/app/report/shape.ts';
 
 const exportReport = (lost, kept) => ({
@@ -45,19 +59,19 @@ describe('SimpleDraw export', () => {
   });
 
   test('(header) gives a file-level entry; a line with no ids gives one file-level entry', () => {
-    expect(lineEntries({ kind: 'appOnly' }, { text: 'header colour', ids: ['(header)'] }, false))
+    expect(lineEntries({ kind: 'appOnly' }, { text: 'header colour', ids: ['(header)'] }, false, '(header)'))
       .toEqual([{ kind: 'appOnly', fileLevel: true, text: 'header colour', group: 'header colour' }]);
-    expect(lineEntries({ kind: 'lost' }, { text: 'the file name' }, false))
+    expect(lineEntries({ kind: 'lost' }, { text: 'the file name' }, false, '(header)'))
       .toEqual([{ kind: 'lost', fileLevel: true, text: 'the file name' }]);
   });
 
   test("the file-level flag: one file-level entry as well as one per id; never two file-level entries", () => {
     // Sample 15's 3D-detail line, with the header folded on as a suffix.
     const line = { text: '1 item with 3D detail … and the unit handle colour', ids: ['i1'] };
-    expect(lineEntries({ kind: 'appOnly' }, line, true).map((e) => e.elementId ?? 'file')).toEqual(['i1', 'file']);
+    expect(lineEntries({ kind: 'appOnly' }, line, true, '(header)').map((e) => e.elementId ?? 'file')).toEqual(['i1', 'file']);
     // A drawing whose only 3D detail is the header colour: exactly one entry.
-    expect(lineEntries({ kind: 'appOnly' }, { text: 'the unit handle colour', ids: ['(header)'] }, true)).toHaveLength(1);
-    expect(lineEntries({ kind: 'appOnly' }, { text: 'x', ids: ['(header)', 'i1'] }, true).filter((e) => e.fileLevel)).toHaveLength(1);
+    expect(lineEntries({ kind: 'appOnly' }, { text: 'the unit handle colour', ids: ['(header)'] }, true, '(header)')).toHaveLength(1);
+    expect(lineEntries({ kind: 'appOnly' }, { text: 'x', ids: ['(header)', 'i1'] }, true, '(header)').filter((e) => e.fileLevel)).toHaveLength(1);
   });
 
   test('the flag is read from the parallel fileLevel array', () => {

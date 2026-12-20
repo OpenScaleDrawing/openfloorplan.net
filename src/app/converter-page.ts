@@ -1,0 +1,216 @@
+// The converter page: the reducer's state applied to the page's static HTML,
+// with the file's worker doing the work.
+
+import { fileFormat } from '../data/file-formats.mjs'
+import { common } from './copy/common.ts'
+import { converter as copy } from './copy/converter.ts'
+import type { Detection } from './detect.ts'
+import type { CappedStep, ConvertResult, RenderPosted } from './engine/pipeline.ts'
+import { readRefusal } from './refusals.ts'
+import { EventGate, converterEvent } from './events.ts'
+import type { FileWorker, JobOutcome } from './job.ts'
+import { admitFile } from './limits.ts'
+import { outcomeOf } from './outcomes.ts'
+import type { FormatKey } from './report/shape.ts'
+import { browserLimit, probeSupport } from './support.ts'
+import { converterLive, converterStep, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
+import { $, clear, fileWorker, fillList, insertSvg, make, readPins, setLink, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
+import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
+
+const root = document.querySelector<HTMLElement>('[data-tool="converter"]')
+if (root) start(root)
+
+function start (root: HTMLElement): void {
+  const pins = readPins(root)
+  const short = shortPins(pins)
+  const support = probeSupport()
+  const gate = new EventGate()
+  const formatName = (k: FormatKey): string => fileFormat(k).name
+
+  const el = {
+    live: $(root, 'live'),
+    unsupported: $(root, 'unsupported'),
+    drop: $(root, 'drop'),
+    to: $<HTMLSelectElement>(root, 'to'),
+    convert: $<HTMLButtonElement>(root, 'convert'),
+    cancel: $<HTMLButtonElement>(root, 'cancel'),
+    error: $(root, 'error'),
+    reason: $(root, 'reason'),
+    problems: $(root, 'problems'),
+    converterReport: $(root, 'converter-report'),
+    link: $<HTMLAnchorElement>(root, 'report-link'),
+    result: $(root, 'result'),
+    download: $<HTMLAnchorElement>(root, 'download'),
+    total: $(root, 'total'),
+    steps: $(root, 'steps'),
+    drawing: $(root, 'drawing'),
+    drawingNote: $(root, 'drawing-note'),
+    drawingLink: $<HTMLAnchorElement>(root, 'drawing-link'),
+    rendererList: $(root, 'renderer-list'),
+  }
+
+  let state: ConverterState = { name: 'empty' }
+  let worker: FileWorker | undefined
+  let file: File | undefined
+  let run: object = {}
+  let blobUrl: string | undefined
+  let failure: { step?: number, of: number } | undefined
+
+  const dispatch = (a: ConverterAction): void => {
+    const t = converterStep(state, a)
+    state = t.state
+    paint()
+    if (t.event && (state.name === 'done' || state.name === 'refused' || state.name === 'failed' || state.name === 'too-slow')) {
+      gate.once(run, converterEvent(state.from, state.to, t.event))
+    }
+  }
+
+  const clearResult = (): void => {
+    if (blobUrl) URL.revokeObjectURL(blobUrl)
+    blobUrl = undefined
+    clear(el.steps)
+    clear(el.drawing)
+    clear(el.rendererList)
+    clear(el.problems)
+    setText(el.converterReport, '')
+  }
+
+  function paint (): void {
+    const s = state
+    setText(el.live, converterLive(s, formatName))
+    show(el.unsupported, s.name === 'unsupported')
+    show(el.drop, s.name !== 'unsupported')
+    const pickable = s.name === 'read' || s.name === 'done' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
+    el.to.disabled = !pickable
+    if (pickable) for (const o of el.to.options) o.disabled = o.value === '' || o.value === s.from
+    el.convert.disabled = !(pickable && 'to' in s && s.to !== undefined)
+    show(el.cancel, s.name === 'converting' || (s.name === 'done' && s.drawing.state === 'drawing'))
+    const err = s.name === 'refused-read' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
+    show(el.error, err)
+    if (s.name === 'refused-read') { setText(el.reason, s.reason); setLink(el.link, s.link, 'converter', short) }
+    if (s.name === 'refused' || s.name === 'failed') {
+      setText(el.reason, s.reason)
+      setLink(el.link, s.link, 'converter', short, { from: s.from, to: s.to, ...(failure?.step ? { step: { n: failure.step, of: failure.of } } : {}) })
+    }
+    if (s.name === 'too-slow') { setText(el.reason, copy.tooSlow); setLink(el.link, s.link, 'converter', short, { from: s.from, to: s.to }) }
+    show(el.result, s.name === 'done')
+    if (s.name === 'done') {
+      const d = s.drawing
+      setText(el.drawingNote, d.state === 'drawing' ? common.drawing : d.state === 'too-large' ? common.tooLargeToShow : d.state === 'too-complex' ? common.tooComplexToDraw : d.state === 'bug' ? common.rendererBug : '')
+      if (d.state === 'bug') setLink(el.drawingLink, d.link, 'converter', short, { from: s.from, to: s.to })
+      else setLink(el.drawingLink, null, 'converter', short)
+      if (d.state === 'too-complex' || d.state === 'too-large' || d.state === 'bug') clear(el.drawing)
+    }
+  }
+
+  wireFileInput(root, (f) => {
+    worker?.dispose()
+    clearResult()
+    run = {}
+    file = f
+    dispatch({ type: 'file', name: f.name })
+    const size = admitFile(f)
+    if (size) {
+      dispatch({ type: 'refuse-read', reason: common.tooLargeBytes(size.value, size.max), link: outcomeOf({ source: 'page', reason: 'limit' }).link })
+      return
+    }
+    const w = fileWorker(root, f)
+    worker = w
+    void w.run('detect').then((o) => {
+      if (worker !== w) return
+      if (o.status === 'unreadable' || o.status !== 'done') {
+        dispatch({ type: 'refuse-read', reason: common.unreadable, link: outcomeOf({ source: 'page', reason: 'unreadable' }).link })
+        return
+      }
+      const d = o.reply.detection as Detection
+      const refusal = readRefusal(d)
+      if (refusal) { dispatch({ type: 'refuse-read', reason: refusal.reason, link: outcomeOf(refusal.failure).link }); return }
+      if (browserLimit('converter', d, support)) { dispatch({ type: 'refuse-read', reason: common.noDeflateRaw, link: null }); return }
+      dispatch({ type: 'detected', from: d.format as FormatKey })
+    })
+  })
+
+  el.to.addEventListener('change', () => {
+    clearResult()
+    dispatch({ type: 'pick', to: el.to.value as FormatKey })
+  })
+
+  el.cancel.addEventListener('click', () => {
+    worker?.cancel()
+    dispatch({ type: 'cancel' })
+  })
+
+  el.convert.addEventListener('click', () => {
+    if (!worker || !file || !('to' in state) || state.to === undefined) return
+    const { from, to } = state
+    const w = worker
+    const steps = from === 'ofp' || to === 'ofp' ? 1 : 2
+    clearResult()
+    run = {}
+    failure = undefined
+    dispatch({ type: 'convert', steps })
+    void w.run('convert', { to, name: file.name, pins }).then((o) => onConverted(w, o, steps))
+  })
+
+  function onConverted (w: FileWorker, o: JobOutcome, steps: number): void {
+    if (worker !== w || state.name !== 'converting') return
+    const converter = (state.from === 'ofp' ? state.to : state.from) as 'simpledraw' | 'opencalque' | 'sweethome3d'
+    if (o.status === 'cancelled') return
+    if (o.status === 'timeout') { dispatch({ type: 'timeout', link: outcomeOf({ source: 'timeout', converter }).link }); return }
+    if (o.status === 'crashed' || o.status === 'unreadable') {
+      const f = o.status === 'crashed' ? { source: 'converter-throw' as const, converter } : { source: 'page' as const, reason: 'unreadable' as const }
+      dispatch({ type: 'convert-failed', outcome: outcomeOf(f).outcome, reason: o.status === 'crashed' ? copy.converterBug : copy.reread, link: outcomeOf(f).link })
+      return
+    }
+    if (!('reply' in o)) return
+    const r = o.reply.result as ConvertResult
+    if (r.status !== 'done') {
+      failure = { ...(r.step !== undefined ? { step: r.step } : {}), of: steps }
+      if (r.problems) fillList(el.problems, r.problems, (p) => p)
+      if (r.report) setText(el.converterReport, r.report)
+      dispatch({ type: 'convert-failed', outcome: r.status, reason: r.reason, link: r.outcome.link as Link, ...(r.step !== undefined ? { step: r.step } : {}) })
+      return
+    }
+    const blob = new Blob([r.bytes as BlobPart], { type: r.mime })
+    blobUrl = URL.createObjectURL(blob)
+    el.download.href = blobUrl
+    el.download.download = r.name
+    setText(el.total, copy.total(r.total, r.atLeast))
+    fillSteps(r.steps)
+    dispatch({ type: 'converted', output: r.name })
+    void w.run('render', { source: 'converted' }).then((ro) => onRendered(w, ro))
+  }
+
+  function onRendered (w: FileWorker, o: JobOutcome): void {
+    if (worker !== w || state.name !== 'done' || state.drawing.state !== 'drawing') return
+    const bug: Link = { repo: 'ofp-converters', errorKind: 'renderer-fault' }
+    if (o.status === 'timeout' || o.status === 'cancelled') { dispatch({ type: 'render', result: 'too-complex' }); return }
+    if (o.status !== 'done') { dispatch({ type: 'render-bug', link: bug }); return }
+    const r = o.reply.render as RenderPosted
+    if (r.list) fillRendererList(el.rendererList, r.list as PostedList, 'converter', short)
+    if (r.kind === 'too-large') { dispatch({ type: 'render', result: 'too-large' }); return }
+    if (r.kind !== 'drawn' || !r.svg || !insertSvg(el.drawing, r.svg, common.drawingLabel)) { dispatch({ type: 'render-bug', link: bug }); return }
+    dispatch({ type: 'render', result: r.list && r.list.faults.count > 0 ? 'faults' : 'shown' })
+  }
+
+  function fillSteps (steps: CappedStep[]): void {
+    clear(el.steps)
+    steps.forEach((s, i) => {
+      const sec = make('section', undefined, { 'data-step': String(i + 1) })
+      sec.appendChild(make('h3', copy.stepTitle(i + 1, steps.length, formatName(s.from), formatName(s.to))))
+      sec.appendChild(make('p', copy.stepCount(s.count, s.incomplete), { 'data-ref': 'step-count' }))
+      for (const w of s.warnings) sec.appendChild(make('p', w, { 'data-ref': 'step-warning' }))
+      for (const g of s.groups) {
+        sec.appendChild(make('h4', g.group ?? copy.kind[g.kind]))
+        const ul = make('ul')
+        fillList(ul, g.entries, (e) => (e.elementId ? `${e.elementId}: ${e.text}` : e.text))
+        sec.appendChild(ul)
+      }
+      const losses = root.querySelector<HTMLAnchorElement>(`[data-losses="${s.from}-${s.to}"]`)
+      if (losses && s.incomplete) { const a = losses.cloneNode(true) as HTMLAnchorElement; a.hidden = false; sec.appendChild(a) }
+      el.steps.appendChild(sec)
+    })
+  }
+
+  dispatch({ type: 'init', supported: support.moduleWorkers })
+}

@@ -65,7 +65,9 @@ export function outcomeOf (f: Failure): Outcome {
 /** The error classes the converters export, so that a throw is classified by its class. */
 export interface ErrorClasses {
   ConversionRefused: abstract new (...a: never[]) => Error
-  OpenCalqueRefused: abstract new (...a: never[]) => Error
+  /** OpenCalque's two refusals: reading a drawing, and writing one. */
+  OpenCalqueToOfpRefused: abstract new (...a: never[]) => Error
+  OpenCalqueFromOfpRefused: abstract new (...a: never[]) => Error
   NotSh3d: abstract new (...a: never[]) => Error
   OldSh3d: abstract new (...a: never[]) => Error
   Damaged: abstract new (...a: never[]) => Error
@@ -78,7 +80,10 @@ export function failureOfThrow (converter: ConverterKey, direction: 'to-ofp' | '
     const e = error as Error & { kind?: unknown, cause?: unknown }
     return { source: 'simpledraw-export', kind: String(e.kind), ...(typeof e.cause === 'string' ? { cause: e.cause } : {}) }
   }
-  if (converter === 'opencalque' && error instanceof classes.OpenCalqueRefused) return { source: 'opencalque-refused', direction }
+  if (converter === 'opencalque') {
+    if (direction === 'to-ofp' && error instanceof classes.OpenCalqueToOfpRefused) return { source: 'opencalque-refused', direction }
+    if (direction === 'from-ofp' && error instanceof classes.OpenCalqueFromOfpRefused) return { source: 'opencalque-refused', direction }
+  }
   if (converter === 'sweethome3d' && direction === 'to-ofp') {
     if (error instanceof classes.OldSh3d) return { source: 'sweethome3d-read', error: 'old-sh3d' }
     if (error instanceof classes.TooLarge) return { source: 'sweethome3d-read', error: 'too-large' }

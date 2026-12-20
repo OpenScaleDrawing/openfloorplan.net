@@ -10,4 +10,9 @@ export const converter = {
   converterBug: '[[the converter failed; this is a bug, please report it]]',
   newerFormat: (version: number, known: number) => `[[this file is format ${version}; the converter knows up to ${known}, so it was read with best effort]]`,
   migration: (reason: string) => `[[this file needs updating by its app: ${reason}; it was read with best effort]]`,
+  stepTitle: (n: number, of: number, from: string, to: string) => `[[step ${n} of ${of}: ${from} to ${to}]]`,
+  total: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n} things lost or changed]]` : `[[${n} things lost or changed]]`),
+  stepCount: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n}]]` : `[[${n}]]`),
+  kind: { lost: '[[left out]]', changed: '[[changed]]', appOnly: '[[kept for its own app only]]', info: '[[notes]]' },
+  reread: '[[could not read the file again; choose it again]]',
 } as const

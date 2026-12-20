@@ -111,3 +111,6 @@ export function ringBreach (doc: unknown): LimitBreach | undefined {
   if (r.total > MAX_TOTAL_RING_POINTS) return { limit: 'total-ring-points', value: r.total, max: MAX_TOTAL_RING_POINTS }
   return undefined
 }
+
+/** A chosen file, admitted or refused on its size alone, before any of it is read. */
+export const admitFile = (file: { size: number }): LimitBreach | undefined => fileSizeBreach(file.size)

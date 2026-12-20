@@ -18,6 +18,7 @@ export const common = {
   hintVersionNotText: '[[looks like OFP, but its version is not text]]',
   hintNoVersion: '[[looks like OFP, but has no version]]',
   tooLargeBytes: (bytes: number, max: number) => `[[the file is ${bytes} bytes; this page reads up to ${max}]]`,
+  homeXmlTooLarge: (max: number) => `[[the plan inside this Sweet Home 3D file unpacks to more than ${max} bytes; this page reads up to ${max}]]`,
   tooManyElements: (n: number, max: number) => `[[the file holds ${n} elements; this page reads up to ${max}]]`,
   ringTooLong: (n: number, max: number) => `[[the file has a ring of ${n} points; this page reads up to ${max} in one ring]]`,
   tooManyRingPoints: (n: number, max: number) => `[[the file has ${n} ring points; this page reads up to ${max}]]`,
@@ -29,7 +30,7 @@ export const common = {
   tooComplexToDraw: '[[too large or complex to draw here]]',
   tooLargeToShow: '[[the drawing is too large to show here]]',
   rendererBug: '[[this is a bug in the renderer; please report it]]',
-  checkCouldNotRun: (check: 'reference' | 'ring' | 'warnings') => `[[the ${check} check could not run on this file]]`,
+  checkCouldNotRun: (check: 'schema' | 'reference' | 'ring' | 'warnings') => `[[the ${check} check could not run on this file]]`,
   // Report-link issue text. The body is built only from fixed values and
   // pinned commits; nothing from the visitor's file goes in it.
   issueTitle: (page: string, errorKind: string) => `[[${page}: ${errorKind}]]`,
@@ -39,6 +40,9 @@ export const common = {
   rendererLimits: '[[left out or cut short by the renderer\'s limits]]',
   rendererDrawnSimply: '[[drawn simply]]',
   rendererLayout: '[[layout notes]]',
+  rendererFault: '[[the renderer got this wrong; please report it]]',
+  rendererCount: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n} left out]]` : `[[${n} left out]]`),
+  reportIt: '[[report it]]',
   // Data another app keeps in the file, which the target cannot use.
   dataOnly: (app: string) => `[[data only ${app} can use]]`,
   // Problems found by OFP's checks, in plain terms.
