@@ -78,7 +78,7 @@ export const items = [
     // An arrow returns from this box to Open Floor Plan: edit, then save back.
     loop: true,
     status: 'preview',
-    text: 'So far we have preview converters that turn an OFP file into a plan for these editors:',
+    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have preview converters into these editors:',
     editors: all(),
     after: 'We are working to add more.',
   },
