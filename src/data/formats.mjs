@@ -14,6 +14,8 @@
 // SpacePlanner and openfloorplan.app stay off until their makers agree.
 // No native renderer is promised for outputs an editor already gives
 // (Diarmid, 2026-12-20).
+// An AI route stays 'future' until we publish examples as proof and sample
+// prompts; then it becomes 'preview' (Diarmid, 2026-12-20).
 //
 // "Via floor plan editors" means: convert the plan into an editor, then use
 // that editor's own export. Each editor listed was checked on 2026-12-19
