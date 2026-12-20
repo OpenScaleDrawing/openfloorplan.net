@@ -105,7 +105,7 @@ const cols = [
 <style>
   .star { display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 16px; margin: 32px 0 16px; }
   .star-col { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .star-item { border: 2px solid var(--ink); background: var(--paper); padding: 8px 12px; display: grid; }
+  .star-item { border: 2px solid var(--ink); background: var(--paper); padding: 8px 12px; display: grid; position: relative; }
   .star-item.preview { border-color: var(--accent); }
   .star-item.future { border-style: dashed; border-color: var(--ink-3); }
   .star-item small { font-family: var(--mono); color: var(--ink-3); }
@@ -116,7 +116,13 @@ const cols = [
   .star-group summary .star-name::after, .star-via-label::after { content: ' ▸'; color: var(--accent); }
   .star-group details[open] summary .star-name::after, .star-via[open] .star-via-label::after { content: ' ▾'; }
   .star-via-label { color: var(--accent); }
-  .star-editors { list-style: none; margin: 6px 0 4px; padding: 6px 0 0; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
+  /* The lists open as an overlay just below their box, so nothing reflows. */
+  .star-editors {
+    list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 4px;
+    position: absolute; top: calc(100% + 4px); left: -2px; right: -2px; z-index: 10;
+    background: var(--paper); border: 2px solid var(--accent); box-shadow: 0 6px 18px rgb(28 43 58 / 0.18);
+  }
+  .star-item:has(details[open]) { z-index: 11; }
   .star-editors small { margin-left: 6px; }
   .star-editors abbr { text-decoration: none; color: var(--accent); }
   .star-more { color: var(--ink-3); font-style: italic; }
@@ -133,3 +139,19 @@ const cols = [
     .star-key div { align-items: flex-start; }
   }
 </style>
+
+<script>
+  // Keep one list open at a time, and close it on a click elsewhere or Escape.
+  const all = () => document.querySelectorAll<HTMLDetailsElement>('.star details');
+  all().forEach((d) =>
+    d.addEventListener('toggle', () => {
+      if (d.open) all().forEach((o) => { if (o !== d) o.open = false; });
+    }),
+  );
+  document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('.star details')) all().forEach((d) => (d.open = false));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') all().forEach((d) => (d.open = false));
+  });
+</script>
