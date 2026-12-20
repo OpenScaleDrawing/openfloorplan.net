@@ -67,6 +67,12 @@ export const items = [
     text: 'Phones and laser scanners can measure a room. Our vision is that room-scanning apps save their scans as OFP, or that we convert what they output into OFP. Nothing is built yet.',
   },
   {
+    label: 'Scan with a mixed reality headset',
+    direction: 'in',
+    status: 'future',
+    text: 'Mixed reality headsets such as the Meta Quest 3 can scan a room. Our vision is to convert those scans into OFP, so you can edit the plan in a floor plan editor, or use it in mixed reality.',
+  },
+  {
     label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
@@ -134,7 +140,7 @@ export const items = [
     label: 'Use it in mixed reality',
     direction: 'out',
     status: 'future',
-    text: 'A mixed reality headset could lay a plan over the real room, or show a room scanned on the headset as a plan. Nothing is built for this yet.',
+    text: 'A mixed reality headset could lay a plan over the real room, or show you what your room will look like with a wall knocked through. Nothing is built for this yet.',
   },
   {
     label: 'Create photorealistic renders',
