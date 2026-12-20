@@ -35,7 +35,7 @@
   "simpledraw": {
     "repo": "OpenScaleDrawing/ofp-converters",
     "localStore": "OFP_CONVERTERS_REPO_DIR",
-    "commit": "472352e15d22ceb80e5ee1d98003a14186e2420d",
+    "commit": "127da27aa0b17808eeadeca87e43039ade7ff3fb",
     "paths": [
       "src",
       "LICENSE",

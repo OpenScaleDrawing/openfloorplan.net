@@ -4,8 +4,13 @@
 
 export const MAX_FILE_BYTES = 20_000_000
 export const MAX_HOME_XML_BYTES = 20_000_000
-/** Elements a file may hold, in every format but SimpleDraw. */
-export const MAX_ELEMENTS = 50_000
+/**
+ * Elements a file may hold, in every format but SimpleDraw. Set by
+ * measurement: at the limit, a plan of walls, furniture and openings is read,
+ * checked and drawn (its drawing then too large to show) with 20% margin under
+ * a quarter of the time limit. 25,000 missed that margin one run in three.
+ */
+export const MAX_ELEMENTS = 20_000
 /**
  * Elements a SimpleDraw file may hold. The SimpleDraw converter's work grows
  * faster than its input, so its files have a lower limit of their own: at it,
@@ -16,9 +21,10 @@ export const MAX_SIMPLEDRAW_ELEMENTS = 5_000
 export const TIME_LIMIT_MS = 30_000
 /**
  * Characters of SVG put into the page. Set by measurement: a drawing at the
- * cap is inserted without holding the page still for more than 2 s.
+ * cap is inserted without holding the page still for more than 1.6 s (2 s
+ * with 20% margin).
  */
-export const MAX_SVG_CHARS = 6_000_000
+export const MAX_SVG_CHARS = 5_000_000
 /** Points in any one ring: the renderer's own cap, and the SimpleDraw converter's. */
 export const MAX_RING_POINTS = 5_000
 /** Ring points in the whole file: the renderer's own cap. */
@@ -101,6 +107,31 @@ export function ringPoints (doc: unknown): RingPoints {
   each('worktops', w => polygon(`worktops/${String(w.id)}.polygon`, w.polygon))
   each('rooms', r => polygon(`rooms/${String(r.id)}.derived.polygon`, isObject(r.derived) ? r.derived.polygon : undefined))
   return out
+}
+
+/**
+ * The most points in any one polygon, its outer ring and holes counted
+ * together: how the SimpleDraw converter limits the OFP it reads.
+ */
+export function polygonPoints (doc: unknown): number {
+  if (!isObject(doc)) return 0
+  let most = 0
+  const len = (r: unknown): number => (Array.isArray(r) ? r.length : 0)
+  const poly = (p: unknown): void => {
+    if (!isObject(p)) return
+    const n = len(p.outer) + (Array.isArray(p.holes) ? p.holes.reduce((a: number, h: unknown) => a + len(h), 0) : 0)
+    if (n > most) most = n
+  }
+  const each = (list: string, fn: (el: Record<string, unknown>) => void): void => {
+    const els = doc[list]
+    if (Array.isArray(els)) for (const el of els) if (isObject(el)) fn(el)
+  }
+  each('views', v => { if (len(v.bounds) > most) most = len(v.bounds) })
+  each('levels', l => { if (len(l.footprint) > most) most = len(l.footprint) })
+  each('shapes', sh => { if (sh.kind === 'polygon') poly(sh) })
+  for (const list of ['areas', 'floorOpenings', 'worktops']) each(list, el => poly(el.polygon))
+  each('rooms', r => poly(isObject(r.derived) ? r.derived.polygon : undefined))
+  return most
 }
 
 export type LimitBreach =

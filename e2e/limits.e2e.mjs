@@ -113,7 +113,7 @@ async function measured (page, run) {
   const ms = Date.now() - started;
   const gap = await page.evaluate(() => window.__maxGap);
   expect(crashes).toEqual([]);
-  expect(gap, 'main-thread frame gap').toBeLessThanOrEqual(2000);
+  expect(gap, 'main-thread frame gap, with 20% margin under 2 s').toBeLessThanOrEqual(2000 * MARGIN);
   return { ms, gap };
 }
 
@@ -152,7 +152,9 @@ async function throttle (page) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
 }
-const withinBound = (ms) => { if (bound === 'by hand') expect(ms, 'worker time at the hand-applied 4x margin').toBeLessThanOrEqual(7_500); };
+// Each at-limit row passes with at least 20% margin under its bound.
+const MARGIN = 0.8;
+const withinBound = (ms) => { if (bound === 'by hand') expect(ms, 'worker time at the hand-applied 4x margin, with 20% margin under 7.5 s').toBeLessThanOrEqual(7_500 * MARGIN); };
 
 for (const [format, [name, load]] of Object.entries(LARGEST)) {
   const targets = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d'].filter((t) => t !== format);
@@ -209,6 +211,23 @@ test('SimpleDraw at the element limit to OFP, best effort: done', async ({ page,
   await expect(page.locator('[data-ref="result"]')).toBeVisible();
   withinBound(ms);
   results.push(`SimpleDraw ${MAX_SD} elements: done in ${ms} ms`);
+});
+
+test('OFP at SimpleDraw\'s element limit to SimpleDraw: done', async ({ page, browser }) => {
+  await ensureBound(browser);
+  // Plain walls in rows, as a plan's walls are: the SimpleDraw converter's costly case on import.
+  const walls = Array.from({ length: MAX_SD }, (_, i) => {
+    const x = (i % 100) * 3; const y = Math.floor(i / 100) * 3;
+    return { id: `w${i}`, start: [x, y], end: [x + 2.5, y], leftWidth: 0.05, rightWidth: 0.05 };
+  });
+  const bytes = JSON.stringify({ openfloorplan: '0.0.1', walls });
+  await open(page, '/converters/');
+  await throttle(page);
+  await chooseFile(page, 'walls.ofp.json', bytes);
+  const { ms } = await measured(page, async () => { await convert(page, 'simpledraw', { timeout: 150_000 }); await drawingSettled(page, 150_000); });
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
+  withinBound(ms);
+  results.push(`OFP ${MAX_SD} walls to SimpleDraw: done in ${ms} ms`);
 });
 
 test('SimpleDraw one element over its limit is refused before conversion, with the size message', async ({ page }) => {
