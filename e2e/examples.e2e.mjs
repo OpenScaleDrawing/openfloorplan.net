@@ -1,7 +1,11 @@
 // The spec's worked examples on the pages, and the zip bomb.
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { chooseFile, convert, drawingSettled, open, testInput, viewSettled } from './lib.mjs';
+import { chooseFile, convert, drawingSettled, open, testInput, toolsDir, viewSettled } from './lib.mjs';
+
+const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
 
 const sample = (n) => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', n);
 
@@ -44,7 +48,7 @@ test('a new file never leaves an old target chosen: the picker follows the state
   await expect(page.locator('[data-ref="to"]')).toHaveValue('');
 });
 
-test('Download SVG has its own Cancel, which keeps what is shown', async ({ page }) => {
+test('Download SVG has its own Cancel beside it; focus stays with the download', async ({ page }) => {
   await open(page, '/viewer/');
   await chooseFile(page, '01.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
@@ -54,11 +58,56 @@ test('Download SVG has its own Cancel, which keeps what is shown', async ({ page
     Worker.prototype.postMessage = function (m, t) { if (m && m.type === 'svg-download') return; return real.call(this, m, t); };
   });
   await page.click('[data-ref="download-svg"]');
-  await expect(page.locator('[data-ref="cancel"]')).toBeVisible();
-  await page.click('[data-ref="cancel"]');
+  await expect(page.locator('[data-ref="download-cancel"]')).toBeVisible();
+  await expect(page.locator('[data-ref="download-cancel"]')).toBeFocused();
+  await expect(page.locator('[data-ref="cancel"]')).toBeHidden();
+  await page.click('[data-ref="download-cancel"]');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
   await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(1);
   await expect(page.locator('[data-ref="live"]')).toHaveText('[[could not prepare the SVG; try again]]');
+  await expect(page.locator('[data-ref="download-svg"]')).toBeFocused();
+});
+
+test('after a result, Convert waits for a new target; converting again gives a working Download', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
+  await convert(page, 'sweethome3d');
+  await drawingSettled(page);
+  await expect(page.locator('[data-ref="convert"]')).toBeDisabled();
+  await page.selectOption('[data-ref="to"]', 'opencalque');
+  await expect(page.locator('[data-ref="convert"]')).toBeEnabled();
+  await page.click('[data-ref="convert"]');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-ref="download"]')]);
+  expect(download.suggestedFilename()).toBe('kitchen.opencalque');
+  const text = (await readFile(await download.path())).toString();
+  expect(JSON.parse(text).format).toBe('opencalque');
+});
+
+test('hidden parts stay hidden: the zoom row before a drawing, the drop zone in a browser it cannot run in', async ({ page, browser }) => {
+  await open(page, '/viewer/');
+  await expect(page.locator('[data-ref="zoom"]')).toBeHidden();
+  const old = await browser.newPage();
+  // A Worker that does not know module workers: it never reads the options' type.
+  await old.addInitScript(() => { window.Worker = function () { throw new SyntaxError('no'); }; });
+  for (const path of ['/converters/', '/viewer/']) {
+    await old.goto(path);
+    await expect(old.locator('[data-ref="unsupported"]')).toBeVisible();
+    await expect(old.locator('[data-ref="drop"]')).toBeHidden();
+  }
+  await expect(old.locator('[data-ref="unsupported"]')).toContainText('viewer');
+  await old.close();
+});
+
+test('a conversion that fails at step 2 says so, naming that step', async ({ page }) => {
+  const walls = Array.from({ length: P.MAX_SIMPLEDRAW_ELEMENTS + 1 }, (_, i) => ({ id: `w${i}`, start: [i, 0], end: [i, 1], leftWidth: 0.05, rightWidth: 0.05 }));
+  const ofp = new TextEncoder().encode(JSON.stringify({ openfloorplan: '0.0.1', walls }));
+  const sh = await P.convertFile({ bytes: ofp, name: 'w.ofp.json', detection: P.detectFile(ofp), to: 'sweethome3d', pins: {} });
+  await open(page, '/converters/');
+  await chooseFile(page, 'walls.sh3d', Buffer.from(sh.bytes));
+  await convert(page, 'simpledraw');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'refused');
+  await expect(page.locator('[data-ref="failed-step"]')).toHaveText('[[step 2 of 2 failed: Open Floor Plan to SimpleDraw]]');
 });
 
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {

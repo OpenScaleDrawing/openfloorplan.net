@@ -115,6 +115,11 @@ export function converterStep (s: ConverterState, a: ConverterAction): Transitio
   }
 }
 
+/** The converter of the step that is running: a timeout or crash link goes to its repository. */
+export function runningConverter (s: { from: FormatKey, to: FormatKey, step: number }): 'simpledraw' | 'opencalque' | 'sweethome3d' {
+  return (s.from === 'ofp' || s.step === 2 ? s.to : s.from) as 'simpledraw' | 'opencalque' | 'sweethome3d'
+}
+
 /** Whether "to" and Convert are enabled. */
 export const canPick = (s: ConverterState): boolean =>
   s.name === 'read' || s.name === 'done' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'

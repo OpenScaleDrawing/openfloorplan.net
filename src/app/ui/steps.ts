@@ -18,6 +18,9 @@ export function stepOutline (groups: readonly EntryGroup[]): KindSection[] {
     if (!k) { k = { kind: g.kind, groups: [] }; out.push(k) }
     k.groups.push(g)
   }
+  // Entries with no heading of their own come first in their kind, so none
+  // sits under another group's heading.
+  for (const k of out) k.groups.sort((a, b) => Number(a.group !== undefined) - Number(b.group !== undefined))
   return out
 }
 

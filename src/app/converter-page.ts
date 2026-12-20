@@ -13,7 +13,7 @@ import { admitFile } from './limits.ts'
 import { outcomeOf } from './outcomes.ts'
 import type { FormatKey } from './report/shape.ts'
 import { browserLimit, probeSupport } from './support.ts'
-import { converterLive, converterStep, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
+import { canConvert, canPick, converterLive, converterStep, runningConverter, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
 import { $, clear, clearDrawing, fileWorker, fillList, insertSvg, make, readPins, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
 import { entryLine, stepOutline } from './ui/steps.ts'
 import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
@@ -90,13 +90,14 @@ function start (root: HTMLElement): void {
     setLive(el.live, converterLive(s, formatName))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
-    const pickable = s.name === 'read' || s.name === 'done' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
+    // The reducer's own rules: Convert stays off in done until "to" changes.
+    const pickable = canPick(s)
     el.to.disabled = !pickable
-    if (pickable) for (const o of el.to.options) o.disabled = o.value === '' || o.value === s.from
+    if (pickable && 'from' in s) for (const o of el.to.options) o.disabled = o.value === '' || o.value === s.from
     // The state is the only source of the picker's value, so a new file never
     // leaves an old target showing (re-choosing it would fire no change).
     el.to.value = 'to' in s && s.to !== undefined ? s.to : ''
-    el.convert.disabled = !(pickable && 'to' in s && s.to !== undefined)
+    el.convert.disabled = !canConvert(s)
     show(el.cancel, s.name === 'converting' || (s.name === 'done' && s.drawing.state === 'drawing'))
     const err = s.name === 'refused-read' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
     show(el.error, err)
@@ -160,7 +161,7 @@ function start (root: HTMLElement): void {
   })
 
   el.convert.addEventListener('click', () => {
-    if (!worker || !file || !('to' in state) || state.to === undefined) return
+    if (!worker || !file || !canConvert(state) || !('to' in state) || state.to === undefined) return
     const { from, to } = state
     const w = worker
     const steps = from === 'ofp' || to === 'ofp' ? 1 : 2
@@ -174,8 +175,7 @@ function start (root: HTMLElement): void {
 
   function onConverted (w: FileWorker, o: JobOutcome, steps: number): void {
     if (worker !== w || state.name !== 'converting') return
-    // The converter of the step that was running.
-    const converter = (state.from === 'ofp' || state.step === 2 ? state.to : state.from) as 'simpledraw' | 'opencalque' | 'sweethome3d'
+    const converter = runningConverter(state)
     if (o.status === 'cancelled') return
     if (o.status === 'timeout') { dispatch({ type: 'timeout', link: outcomeOf({ source: 'timeout', converter }).link }); return }
     if (o.status === 'crashed' || o.status === 'unreadable') {

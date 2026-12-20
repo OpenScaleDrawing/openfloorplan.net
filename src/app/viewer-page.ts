@@ -44,6 +44,7 @@ function start (root: HTMLElement): void {
     rendererList: $(root, 'renderer-list'),
     download: $<HTMLButtonElement>(root, 'download-svg'),
     downloadStatus: $(root, 'download-status'),
+    downloadCancel: $<HTMLButtonElement>(root, 'download-cancel'),
     zoom: $(root, 'zoom'),
   }
 
@@ -69,7 +70,8 @@ function start (root: HTMLElement): void {
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
     const preparing = 'download' in s && s.download === 'preparing'
-    show(el.cancel, s.name === 'checking' || preparing)
+    show(el.cancel, s.name === 'checking')
+    show(el.downloadCancel, preparing)
     show(el.zoom, s.name === 'shown-valid' || s.name === 'shown-invalid')
     show(el.reason, s.name === 'refused' || s.name === 'too-slow' || s.name === 'other-format')
     if (s.name === 'refused') setText(el.reason, s.reason)
@@ -156,17 +158,23 @@ function start (root: HTMLElement): void {
   }
 
   el.cancel.addEventListener('click', () => {
-    const preparing = 'download' in state && state.download === 'preparing'
     worker?.cancel()
-    dispatch(preparing ? { type: 'download-failed', why: 'cancelled' } : { type: 'cancel' })
+    dispatch({ type: 'cancel' })
     el.live.focus()
+  })
+
+  // Download SVG's own Cancel, beside it; focus stays with the download.
+  el.downloadCancel.addEventListener('click', () => {
+    worker?.cancel()
+    dispatch({ type: 'download-failed', why: 'cancelled' })
+    el.download.focus({ preventScroll: true })
   })
 
   el.download.addEventListener('click', () => {
     if (!worker || !file) return
     const name = svgName(file.name)
     dispatch({ type: 'download-start' })
-    el.cancel.focus()
+    el.downloadCancel.focus({ preventScroll: true })
     void worker.run('svg-download').then((o) => {
       if (o.status === 'done' && o.reply.blob instanceof Blob) {
         saveBlob(o.reply.blob, name)
@@ -174,6 +182,7 @@ function start (root: HTMLElement): void {
       } else {
         dispatch({ type: 'download-failed', why: o.status === 'unreadable' ? 'unreadable' : o.status === 'timeout' ? 'timeout' : 'cancelled' })
       }
+      el.download.focus({ preventScroll: true })
     })
   })
 

@@ -93,7 +93,8 @@ describe('viewer reducer', () => {
     expect(viewerStep(run(viewerStep, checking), { type: 'cancel' })).toEqual({ state: { name: 'empty' } });
     const t = viewerStep(run(viewerStep, [...checking, { type: 'verdict', verdict: { valid: true, problems: 0 } }]), { type: 'render', result: 'cancelled' });
     expect(t).toEqual({ state: { name: 'verdict-only', file: 'a.ofp.json', verdict: { valid: true, problems: 0 } } });
-    expect(viewerLive(t.state, '0.0.1')).toBe(common.tooComplexToDraw);
+    // The verdict is still said, then why there is no drawing.
+    expect(viewerLive(t.state, '0.0.1')).toBe(`[[Valid OFP 0.0.1]] ${common.tooComplexToDraw}`);
   });
 
   test('Download SVG keeps the shown state through its failures, with a message', () => {

@@ -5,10 +5,13 @@
 import { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_FILE_BYTES, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_TOTAL_RING_POINTS, MAX_SVG_CHARS, TIME_LIMIT_MS } from '../app/limits.ts';
 import { staticCopy as c } from '../app/copy/static.ts';
 import { unmergedPins } from '../data/tools.mjs';
+
+interface Props { page: 'converter' | 'viewer' }
+const { page } = Astro.props;
 ---
 
 {unmergedPins() && <p class="tool-banner" data-tool-part="unmerged-pin-banner">{c.banner}</p>}
-<p data-ref="unsupported" hidden>{c.unsupported}</p>
+<p data-ref="unsupported" hidden>{c.unsupported[page]}</p>
 <label class="tool-drop" data-ref="drop">
   <span>{c.drop}</span>
   <input type="file" data-ref="file" />
@@ -23,8 +26,14 @@ import { unmergedPins } from '../data/tools.mjs';
   <li>{c.limits.time(TIME_LIMIT_MS / 1000)}</li>
   <li>{c.limits.svg(MAX_SVG_CHARS / 1_000_000)}</li>
 </ul>
-<p class="tool-live" data-ref="live" role="status" aria-live="polite" tabindex="-1"></p>
+<p class="tool-live visually-hidden" data-ref="live" role="status" aria-live="polite" tabindex="-1"></p>
 
+<style is:global>
+  /* hidden always hides, whatever display a tool rule gives. */
+  .tool [hidden] { display: none !important; }
+  /* The status is announced; what it says is already on screen. */
+  .tool .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
 <style>
   .tool-drop { display: block; border: 2px dashed currentColor; padding: 24px; margin: 16px 0; cursor: pointer; }
   .tool-banner { border: 1px solid currentColor; padding: 8px 12px; }

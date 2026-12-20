@@ -7,14 +7,14 @@ const fmt = (n: number): string => n.toLocaleString('en-GB')
 
 export const staticCopy = {
   banner: '[[preview build: a converter is pinned to an unmerged commit]]',
-  unsupported: '[[this browser cannot run the converter: it needs module workers]]',
+  unsupported: { converter: '[[this browser cannot run the converter: it needs module workers]]', viewer: '[[this browser cannot run the viewer: it needs module workers]]' },
   drop: '[[drop a file here, or choose one]]',
   limits: {
     fileBytes: (mb: number) => `[[files up to ${fmt(mb)} MB]]`,
     homeXml: (mb: number) => `[[Sweet Home 3D plans that unpack to up to ${fmt(mb)} MB]]`,
     elements: (n: number) => `[[up to ${fmt(n)} elements in an Open Floor Plan, OpenCalque or Sweet Home 3D file]]`,
     simpledrawElements: (n: number) => `[[up to ${fmt(n)} elements in a SimpleDraw file, at either end of a conversion]]`,
-    rings: (one: number, all: number) => `[[up to ${fmt(one)} points in one outline, and ${fmt(all)} in all]]`,
+    rings: (one: number, all: number) => `[[up to ${fmt(one)} points in one outline, and ${fmt(all)} in all; into SimpleDraw, up to ${fmt(one)} in one polygon, holes included]]`,
     time: (s: number) => `[[${s} seconds for a whole conversion, and for each drawing]]`,
     svg: (m: number) => `[[drawings up to ${fmt(m)} million characters are shown on the page]]`,
   },

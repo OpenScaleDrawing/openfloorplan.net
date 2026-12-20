@@ -153,14 +153,15 @@ export function downloadMessage (d: Download): string {
 /** The live region's words for a state, or '' for none. */
 export function viewerLive (s: ViewerState, version: string): string {
   switch (s.name) {
-    case 'unsupported': return common.browserTooOld
+    case 'unsupported': return copy.browserTooOld
     case 'empty': return ''
     case 'reading': return common.reading(s.file)
     case 'checking': return copy.checking
     case 'shown-valid': return downloadMessage(s.download) || copy.liveValid
     case 'shown-invalid': return downloadMessage(s.download) || copy.liveInvalid(s.verdict.problems)
     case 'too-large-to-show': return downloadMessage(s.download) || common.tooLargeToShow
-    case 'verdict-only': return common.tooComplexToDraw
+    // The verdict stays on screen; say it, then why there is no drawing.
+    case 'verdict-only': return `${s.verdict.valid ? copy.valid(version) : copy.invalid(version, s.verdict.problems)} ${common.tooComplexToDraw}`
     case 'invalid-no-drawing': return copy.invalid(version, s.verdict.problems)
     case 'other-format': return copy.otherFormat(s.format)
     case 'refused': return s.reason

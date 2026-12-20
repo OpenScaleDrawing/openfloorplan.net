@@ -1,6 +1,7 @@
 // Words only the viewer sets at run time. See copy/common.ts.
 
 export const viewer = {
+  browserTooOld: '[[this browser cannot run the viewer: it needs module workers]]',
   checking: '[[checking and drawing]]',
   valid: (version: string) => `[[Valid OFP ${version}]]`,
   invalid: (version: string, n: number) =>

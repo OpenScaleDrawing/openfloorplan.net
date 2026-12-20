@@ -24,7 +24,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
 
 <section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
   <slot name="intro"><p>{c.converter.intro}</p></slot>
-  <ToolParts><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment></ToolParts>
+  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment></ToolParts>
 
   <div class="tool-controls">
     <label>{c.converter.convertTo}
