@@ -44,7 +44,7 @@ export const items = [
     label: 'Draw a plan in a floor plan editor',
     direction: 'in',
     status: 'preview',
-    text: 'So far we have preview converters for plans drawn in these editors:',
+    text: 'So far we have converters for plans drawn in these editors:',
     editors: all(),
     after: 'We are working to add more.',
   },
@@ -78,9 +78,9 @@ export const items = [
     // An arrow returns from this box to Open Floor Plan: edit, then save back.
     loop: true,
     status: 'preview',
-    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have preview converters into these editors:',
+    text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
     editors: all(),
-    after: 'We are working to add more.',
+    after: 'We are working to add more. You can use any of these editors to make edits or fixes to your plan, then convert the updated plan back to OFP for your next step.',
   },
   {
     label: 'Print or share it as a PDF',
@@ -95,19 +95,19 @@ export const items = [
     status: 'preview',
     text: 'Several of the editors we convert to can save a plan as an image, including:',
     editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
-    after: 'Our own preview renderer can also draw any OFP file as an SVG image.',
+    after: 'Our own renderer can also draw any OFP file as an SVG image.',
   },
   {
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
-    text: 'Going via OpenCalque, with our preview converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
+    text: 'Going via OpenCalque, with our converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
   },
   {
     label: 'Create a 3D model',
     direction: 'out',
     status: 'preview',
-    text: 'Going via Sweet Home 3D, with our preview converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
+    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
     after: 'Frontier AI models can also generate a 3D model from an OFP file. We do not have guidance or examples for this yet.',
   },
   {
@@ -140,7 +140,7 @@ export const items = [
     label: 'Create photorealistic renders',
     direction: 'out',
     status: 'preview',
-    text: 'Going via Sweet Home 3D, with our preview converter, you can create photorealistic images of the plan.',
+    text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
     after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
   },
 ];
