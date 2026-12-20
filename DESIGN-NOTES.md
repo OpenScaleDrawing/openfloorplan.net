@@ -1,0 +1,102 @@
+# Design notes
+
+Why the site is built the way it is, where the code alone does not say.
+
+## Converter pins
+
+The converter and viewer pages run converters, the renderer and OFP's own
+checks in the visitor's browser. `converters.json` pins each of four
+components to one commit: `spec` (OpenFloorPlan's checks and schema),
+`renderer` (ofp-converters' SVG renderer, plan-symbols and plan-geometry),
+`simpledraw` (ofp-converters' SimpleDraw converter) and `labs` (ofp-labs'
+OpenCalque and Sweet Home 3D converters). A component is pinned rather than a
+repo, because the renderer and the SimpleDraw converter move at different
+times.
+
+- **Staging.** `scripts/fetch-converters.mjs` reads the pinned files with
+  `git cat-file` into `toolsDir` (`OFP_TOOLS_DIR`, default `.tools/`), never
+  through a checkout. `scripts/build-app.mjs` builds `src/app/` against that
+  staging, resolving each `ofp:` specifier to its component.
+- **Fetch by SHA only.** Without a local store, each pin is fetched with
+  `git fetch --depth 1 <url> <sha>`, plus a commits-only clone that answers
+  whether the pin is on `main`. If GitHub will not serve a SHA, the build fails
+  and says so; there is no fallback to a branch tip.
+- **The cache** lives in `<toolsDir>/.git-cache/<component>/` and is emptied
+  before every use, so every build and every `bun run dev` fetches again.
+- **Unmerged pins.** A pin that is not on its repo's `main` fails a production
+  build and a build of `main`. Anywhere else it is a warning, `pins.json`
+  records `onMain: false`, and the pages show a preview-only banner.
+  `predev` passes `--allow-unmerged-pins`, because a plain `bun` script runs in
+  production mode; `check` never does.
+- **Moving a pin.** `bun run converters:record <component> <sha>` runs
+  `fetch-converters` against a temporary copy of `converters.json` and writes
+  the file only if that run passed. Pass `--allow-unmerged-pins` to record a
+  branch under review. Run `bun run e2e` on every pin-move PR and paste its
+  output into the PR.
+- **Offline dev** needs all three local stores: `OFP_REPO_DIR`,
+  `OFP_CONVERTERS_REPO_DIR` and `OFP_LABS_REPO_DIR`. A local store's
+  `origin/main` is not authoritative: it can lag GitHub.
+- **One copy of OFP's checks.** The renderer and the SimpleDraw converter each
+  pin an OpenFloorPlan commit in their `package.json`; `fetch-converters` fails
+  unless both equal the `spec` component's. ajv is the site's own, pinned to
+  the versions OpenFloorPlan's lock names, and the build fails unless exactly
+  one copy of the checks, the schema and ajv's core is bundled.
+- **Freshness.** `build-app` records the hash of every input in its manifest.
+  The engine's tests recompute it and fail on a stale build.
+- Edits to `src/app/` need a dev-server restart: `predev` builds the app.
+
+## CSP and eval
+
+The tool pages and the app's files each get a Content Security Policy, written
+by `scripts/write-edge-files.mjs` and checked whole by `verify-dist`.
+
+- **`'unsafe-eval'`.** OFP's checks compile the schema with ajv at run time,
+  as the checks themselves do; a precompiled validator would be site-side code
+  that no OFP test runs. ajv runs only in the worker. The document's policy
+  allows eval too, for engines in which a dedicated worker takes the
+  document's policy rather than its own response's.
+- **File text never becomes markup.** Report lines, messages, names and ids
+  are inserted as text. The one parse is the drawing, as SVG. A test bans
+  HTML-mode insertion in `src/app/`.
+- **The worker's `connect-src 'self'`** is there so the browser tests can prove
+  their request log sees the worker's requests (a canary fetch). If a browser
+  test shows that a blocked worker request is reported anyway, it can become
+  `'none'`.
+- **The worker's policy has no counter host.** The worker never loads the
+  counter.
+- **A CSP does not govern navigation.** The app never changes the address or
+  the title; a test checks the source for it.
+- **Header length.** `verify-dist` fails on a `_headers` CSP line over 2,000
+  characters, Cloudflare's stated cap, which this site has not verified.
+
+## Tool pages and the publishing switch
+
+- The converter page is `/converters/`; the viewer is `/viewer/`, with no menu
+  entry. `/validator` redirects to it (301) once it is built.
+- Both render through the `[page]` route. Their only scripts are the app's
+  page scripts, from `/app/`.
+- **Publishing order.** The app lands with both pages unpublished. Their words
+  are placeholders in `[[…]]`, in the tool components' slots, the privacy
+  page's parts and `src/app/copy/`. A production build fails on a `[[` left in
+  a published tool page, in a privacy part, or in the copy module of a
+  published page; it never scans the whole site, because the spec has `[[` in
+  its JSON examples. Publishing a tool page also needs the pinned counter copy
+  (`site.goatcounterScript`): the counter beside a visitor's file must be the
+  checked one.
+- **The privacy page's paragraph** is in parts, each with a
+  `data-privacy-part` attribute and shown only when its page is built, so
+  publishing one page first makes no claim about the other.
+- **Counter events** are whole objects from fixed lists, one per conversion
+  and at most one per viewed file; Cancel sends none. A missing or throwing
+  counter never stops the page.
+
+## Browser floor
+
+Both pages need module workers; the converter also needs
+`DecompressionStream('deflate-raw')`, but only to read a zipped `.sh3d`. The
+module-worker probe calls the `Worker` constructor with a URL no engine can
+parse and an options object whose `type` is a getter: an engine that knows
+`type` reads it before the URL fails, so the probe needs no CSP allowance and
+fetches nothing. A browser limitation is not a converter defect, so its
+message offers no report link. The probe's behaviour is verified in Chromium
+only.
