@@ -5,6 +5,8 @@ import Base from '../../layouts/Base.astro';
 import AudienceCard from '../../components/AudienceCard.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
 import StarDiagram from '../../components/StarDiagram.astro';
+import ConverterTool from '../../components/ConverterTool.astro';
+import ViewerTool from '../../components/ViewerTool.astro';
 import { builtPages } from '../../data/pages.mjs';
 
 export function getStaticPaths() {
@@ -18,12 +20,14 @@ const { page } = Astro.props;
   <section style="padding: 64px 0 0; max-width: 820px;">
     {!page.published && <p class="eyebrow">Unpublished placeholder: preview builds only</p>}
     <h1>{page.title}</h1>
-    <p>Placeholder text. This page's words come from its copy brief.</p>
+    {!page.tool && <p>Placeholder text. This page's words come from its copy brief.</p>}
   </section>
-  <StarDiagram />
-  <ComingSoon name="Placeholder tool" does="Placeholder: what the tool will do." />
+  {page.tool === 'converter' && <ConverterTool />}
+  {page.tool === 'viewer' && <ViewerTool />}
+  {!page.tool && <StarDiagram />}
+  {!page.tool && <ComingSoon name="Placeholder tool" does="Placeholder: what the tool will do." />}
   <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 32px;">
-    {builtPages().filter((p) => p.slug !== page.slug).map((p) => (
+    {builtPages().filter((p) => p.slug !== page.slug && p.nav).map((p) => (
       <AudienceCard href={`/${p.slug}/`} title={p.title} blurb="Placeholder." />
     ))}
   </div>

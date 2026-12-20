@@ -23,7 +23,7 @@ const canonicalUrl = new URL(Astro.url.pathname, site.origin).href;
 const nav = [
   { href: '/', label: 'Home' },
   { href: `/spec/${latest()}/`, label: 'Spec' },
-  ...builtPages().map((p) => ({ href: `/${p.slug}/`, label: p.nav })),
+  ...builtPages().filter((p) => p.nav).map((p) => ({ href: `/${p.slug}/`, label: p.nav })),
 ];
 const here = Astro.url.pathname;
 const goatcounter = isProduction() && site.goatcounterCode ? site.goatcounterCode : null;

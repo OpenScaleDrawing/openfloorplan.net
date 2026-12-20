@@ -1,0 +1,54 @@
+---
+// The OFP viewer and validator's tool. Its only script is the app's page
+// script, from /app/. The words in [[…]] are placeholders; intro, caveats and
+// privacy are slots the page's copy fills.
+import { builtPages } from '../data/pages.mjs';
+import { toolManifest, toolPins } from '../data/tools.mjs';
+import ToolParts from './ToolParts.astro';
+
+const pins = toolPins();
+const manifest = toolManifest();
+const pagePins = Object.fromEntries(Object.entries(pins).map(([k, p]) => [k, { commit: p.commit, short: p.short }]));
+const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
+---
+
+<section class="tool" data-tool="viewer" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
+  <slot name="intro"><p>[[check an Open Floor Plan file and see its drawing]]</p></slot>
+  <ToolParts><Fragment slot="privacy"><slot name="privacy">[[your file stays in your browser: nothing is uploaded]]</slot></Fragment></ToolParts>
+
+  <button type="button" data-ref="cancel" hidden>[[Cancel]]</button>
+  <p data-ref="reason" hidden></p>
+  {convertersBuilt
+    ? <p data-ref="converter-link" hidden><a href="/converters/">[[convert it on the converter page]]</a></p>
+    : <p data-ref="converter-link" hidden></p>}
+
+  <div data-ref="shown" hidden>
+    <p class="tool-verdict"><strong data-ref="verdict"></strong> <span data-tool-part="checks-version">[[OFP 0.0.1 checks]] <code>{pins.spec.short}</code></span></p>
+    <ul data-ref="problems"></ul>
+    <ul data-ref="info"></ul>
+    <ul data-ref="warnings"></ul>
+  </div>
+
+  <div class="tool-drawing-area">
+    <div class="tool-zoom">
+      <button type="button" data-zoom="fit">[[Fit]]</button>
+      <button type="button" data-zoom="in">[[Zoom in]]</button>
+      <button type="button" data-zoom="out">[[Zoom out]]</button>
+    </div>
+    <div class="drawing-box" data-ref="drawing" role="region" aria-label="[[drawing of the plan]]" tabindex="0"></div>
+    <p data-ref="drawing-note"></p>
+    <a data-ref="report-link" hidden rel="noopener" target="_blank">[[report this]]</a>
+    <p data-tool-part="renderer-version">[[drawn by the OFP renderer]] <span data-tool-part="preview-mark">[[preview]]</span> <code>{pins.renderer.short}</code></p>
+    <div data-ref="renderer-list"></div>
+    <button type="button" data-ref="download-svg" hidden>[[Download SVG]]</button>
+    <span data-ref="download-status" role="status"></span>
+  </div>
+  <slot name="caveats" />
+</section>
+<script type="module" is:inline src={manifest.entries.viewer}></script>
+
+<style is:global>
+  .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
+  .tool .drawing-box svg { display: block; width: 100%; height: auto; }
+  .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+</style>

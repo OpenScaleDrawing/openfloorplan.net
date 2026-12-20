@@ -6,7 +6,7 @@
 import { beforeAll, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanEnv, git, makeSyntheticRepo, run, tmpRoot } from './helpers.mjs';
+import { cleanEnv, git, makeSyntheticRepo, repoRoot, run, tmpRoot } from './helpers.mjs';
 import { pages } from '../src/data/pages.mjs';
 
 const base = join(tmpRoot, 'fixture');
@@ -34,7 +34,8 @@ beforeAll(() => {
 /** Build into its own output dir with the case's environment; returns verify-dist's output. */
 function build(name, extra) {
   const outDir = join(base, name);
-  const env = cleanEnv({ OFP_DATA_DIR: dataDir, OFP_OUT_DIR: outDir, OFP_REPO_DIR: repo.dir, ...extra });
+  // The tool pages read the real staging, read-only.
+  const env = cleanEnv({ OFP_DATA_DIR: dataDir, OFP_OUT_DIR: outDir, OFP_REPO_DIR: repo.dir, OFP_TOOLS_DIR: join(repoRoot, '.tools'), ...extra });
   let out = '';
   // Never `check` here: it runs `bun test`, which would recurse.
   for (const step of [['x', 'astro', 'build'], ['scripts/write-edge-files.mjs'], ['scripts/verify-dist.mjs']]) {
@@ -56,6 +57,8 @@ test(
     for (const p of unpublished) expect(existsSync(join(outDir, p.slug, 'index.html'))).toBe(false);
     expect(readFileSync(join(outDir, '_redirects'), 'utf8')).toContain('/spec/ /spec/0.0.2/ 302');
     expect(readFileSync(join(outDir, 'spec/0.0.1/index.html'), 'utf8')).toContain('Superseded by');
+    // No tool page and no privacy part while neither tool page is published.
+    expect(readFileSync(join(outDir, 'privacy/index.html'), 'utf8')).not.toContain('data-privacy-part');
   },
   300_000,
 );
@@ -67,9 +70,47 @@ test(
     expect(out).toContain('verify-dist: preview build');
     expect(out).toContain('GoatCounter expected nowhere');
     for (const p of unpublished) expect(existsSync(join(outDir, p.slug, 'index.html'))).toBe(true);
+    toolPageParts(outDir);
   },
   300_000,
 );
+
+/** The tool pages' required parts, found by attribute, each equal to the staged pins. */
+function toolPageParts (outDir) {
+  const pins = Object.fromEntries(JSON.parse(readFileSync(join(repoRoot, '.tools', 'pins.json'), 'utf8')).map((p) => [p.component, p]));
+  const html = (slug) => readFileSync(join(outDir, slug, 'index.html'), 'utf8');
+  const parts = (page, name) => [...page.matchAll(new RegExp(`<([a-z]+)[^>]*data-tool-part="${name}"[^>]*>([\\s\\S]*?)</\\1>`, 'g'))].map((m) => m[2]);
+  const conv = html('converters');
+  const view = html('viewer');
+  const list = parts(conv, 'converter-list')[0];
+  for (const [name, c] of [['SimpleDraw', 'simpledraw'], ['OpenCalque', 'labs'], ['Sweet Home 3D', 'labs']]) {
+    const li = list.match(new RegExp(`<li[^>]*>[^<]*${name}[\\s\\S]*?</li>`))[0];
+    expect(li).toContain('[[preview]]');
+    expect(li).toContain(pins[c].short);
+  }
+  const options = [...conv.match(/<select[^>]*data-ref="to"[\s\S]*?<\/select>/)[0].matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].filter((m) => m[1]);
+  expect(options).toHaveLength(4);
+  for (const o of options) expect(o[2]).toContain('[[preview]]');
+  for (const page of [conv, view]) {
+    expect(parts(page, 'renderer-version').join('')).toContain(pins.renderer.short);
+    for (const name of ['limits', 'privacy-commitment']) expect(parts(page, name).length).toBe(1);
+    expect(page).toMatch(/<label[^>]*data-ref="drop"/);
+    const banner = page.includes('data-tool-part="unmerged-pin-banner"');
+    expect(banner).toBe(Object.values(pins).some((p) => !p.onMain));
+    // The only scripts the tool adds are the app's page script, from /app/.
+    expect(page).toMatch(/<script type="module" src="\/app\/(converter|viewer)-page\.js"><\/script>/);
+  }
+  expect(parts(view, 'checks-version').join('')).toContain(pins.spec.short);
+  // The viewer has no menu entry; every menu link has text.
+  const menu = conv.match(/<nav[^>]*class="site-menu"[\s\S]*?<\/nav>/)[0];
+  expect(menu).not.toContain('href="/viewer/"');
+  for (const a of menu.matchAll(/<a [^>]*>([^<]*)<\/a>/g)) expect(a[1].trim()).not.toBe('');
+  const privacy = html('privacy');
+  for (const part of ['converters', 'viewer', 'common']) expect(privacy).toContain(`data-privacy-part="${part}"`);
+  // Each page links the other while both are built.
+  expect(conv).toContain('href="/viewer/"');
+  expect(view).toContain('href="/converters/"');
+}
 
 test(
   'DEV=true and MODE=development in the environment do not make a production build a preview',

@@ -1,6 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { site } from '../../site.mjs';
+import { builtPages } from '../../data/pages.mjs';
+
+// The tool pages' paragraph is in parts, each shown only when its page is built.
+const built = (slug: string) => builtPages().some((p) => p.slug === slug);
+const converters = built('converters');
+const viewer = built('viewer');
 ---
 
 <Base title="Privacy | Open Floor Plan" description="What this site records about visits, and what happens to email sent to it.">
@@ -18,6 +24,16 @@ import { site } from '../../site.mjs';
       does not follow you to other sites. GoatCounter keeps its data on servers in the EU. Its own policy
       is at <a href="https://www.goatcounter.com/help/privacy">goatcounter.com/help/privacy</a>.
     </p>
+
+    {(converters || viewer) && (
+      <>
+        <p>
+          {converters && <span data-privacy-part="converters">[[files you convert stay in your browser]]</span>}
+          {viewer && <span data-privacy-part="viewer">[[files you view stay in your browser]]</span>}
+          <span data-privacy-part="common">[[we do not receive them]]</span>
+        </p>
+      </>
+    )}
 
     <h2>Email</h2>
     <p>

@@ -1,0 +1,32 @@
+---
+// Parts both tool pages show: the preview-build banner for unmerged pins, the
+// drop zone and file picker, the stated limits, and the commitment that the
+// file stays in the browser. Words in [[…]] are placeholders, replaced with
+// the page's copy before a tool page is published.
+import { MAX_ELEMENTS, MAX_FILE_BYTES, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_TOTAL_RING_POINTS, MAX_SVG_CHARS, TIME_LIMIT_MS } from '../app/limits.ts';
+import { unmergedPins } from '../data/tools.mjs';
+
+const fmt = (n: number) => n.toLocaleString('en-GB');
+---
+
+{unmergedPins() && <p class="tool-banner" data-tool-part="unmerged-pin-banner">[[preview build: a converter is pinned to an unmerged commit]]</p>}
+<p data-ref="unsupported" hidden>[[this browser cannot run the converter: it needs module workers]]</p>
+<label class="tool-drop" data-ref="drop">
+  <span>[[drop a file here, or choose one]]</span>
+  <input type="file" data-ref="file" />
+</label>
+<p class="tool-privacy" data-tool-part="privacy-commitment"><slot name="privacy" /></p>
+<ul class="tool-limits" data-tool-part="limits">
+  <li>[[files up to {fmt(MAX_FILE_BYTES / 1_000_000)} MB]]</li>
+  <li>[[Sweet Home 3D plans that unpack to up to {fmt(MAX_HOME_XML_BYTES / 1_000_000)} MB]]</li>
+  <li>[[up to {fmt(MAX_ELEMENTS)} elements]]</li>
+  <li>[[up to {fmt(MAX_RING_POINTS)} points in one outline, and {fmt(MAX_TOTAL_RING_POINTS)} in all]]</li>
+  <li>[[{TIME_LIMIT_MS / 1000} seconds for each step]]</li>
+  <li>[[drawings up to {fmt(MAX_SVG_CHARS / 1_000_000)} million characters are shown on the page]]</li>
+</ul>
+<p class="tool-live" data-ref="live" role="status" aria-live="polite"></p>
+
+<style>
+  .tool-drop { display: block; border: 2px dashed currentColor; padding: 24px; margin: 16px 0; cursor: pointer; }
+  .tool-banner { border: 1px solid currentColor; padding: 8px 12px; }
+</style>

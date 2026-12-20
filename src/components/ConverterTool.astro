@@ -1,0 +1,79 @@
+---
+// The converter page's tool. Its only script is the app's page script, from
+// /app/. The words in [[…]] are placeholders; intro, caveats and privacy are
+// slots the page's copy fills.
+import { fileFormats } from '../data/file-formats.mjs';
+import { builtPages } from '../data/pages.mjs';
+import { toolManifest, toolPins } from '../data/tools.mjs';
+import { lossesUrl } from '../app/report/losses.ts';
+import ToolParts from './ToolParts.astro';
+
+const pins = toolPins();
+const manifest = toolManifest();
+const short = (c: string) => pins[c]?.short ?? '';
+const pagePins = Object.fromEntries(Object.entries(pins).map(([k, p]) => [k, { commit: p.commit, short: p.short }]));
+const viewerBuilt = builtPages().some((p) => p.slug === 'viewer');
+const converters = fileFormats.filter((f) => f.key !== 'ofp');
+const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((dir) => {
+  const [from, to] = dir === 'to' ? [f.key, 'ofp' as const] : ['ofp' as const, f.key];
+  const url = lossesUrl(from, to, pins[f.component].commit);
+  return url ? [{ key: `${from}-${to}`, url }] : [];
+}));
+---
+
+<section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
+  <slot name="intro"><p>[[convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D]]</p></slot>
+  <ToolParts><Fragment slot="privacy"><slot name="privacy">[[your file stays in your browser: nothing is uploaded]]</slot></Fragment></ToolParts>
+
+  <div class="tool-controls">
+    <label>[[convert to]]
+      <select data-ref="to" disabled>
+        <option value="">[[choose a format]]</option>
+        {fileFormats.map((f) => <option value={f.key}>{f.name} [[preview]]</option>)}
+      </select>
+    </label>
+    <button type="button" data-ref="convert" disabled>[[Convert]]</button>
+    <button type="button" data-ref="cancel" hidden>[[Cancel]]</button>
+  </div>
+
+  <div class="tool-error" data-ref="error" hidden>
+    <p data-ref="reason"></p>
+    <ul data-ref="problems"></ul>
+    <pre data-ref="converter-report"></pre>
+    <a data-ref="report-link" hidden rel="noopener" target="_blank">[[report this]]</a>
+  </div>
+
+  <div class="tool-result" data-ref="result" hidden>
+    <a data-ref="download" download>[[Download]]</a>
+    <p data-ref="total"></p>
+    <div data-ref="steps"></div>
+  </div>
+
+  <div class="tool-drawing-area">
+    <div class="drawing-box" data-ref="drawing" role="region" aria-label="[[drawing of the converted plan]]" tabindex="0"></div>
+    <p data-ref="drawing-note"></p>
+    <a data-ref="drawing-link" hidden rel="noopener" target="_blank">[[report this]]</a>
+    <p data-tool-part="renderer-version">[[drawn by the OFP renderer]] <span data-tool-part="preview-mark">[[preview]]</span> <code>{short('renderer')}</code></p>
+    <div data-ref="renderer-list"></div>
+  </div>
+
+  <ul class="tool-converters" data-tool-part="converter-list">
+    {converters.map((f) => (
+      <li data-converter={f.key}>
+        {f.name} <span data-tool-part="preview-mark">[[preview]]</span>
+        <code data-tool-part="converter-version">{short(f.component)}</code>
+      </li>
+    ))}
+  </ul>
+
+  {lossLinks.map((l) => <a data-losses={l.key} href={l.url} hidden rel="noopener" target="_blank">[[what this converter does not carry]]</a>)}
+  {viewerBuilt && <p><a href="/viewer/" data-ref="viewer-link">[[check and view an OFP file]]</a></p>}
+  <slot name="caveats" />
+</section>
+<script type="module" is:inline src={manifest.entries.converter}></script>
+
+<style is:global>
+  .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
+  .tool .drawing-box svg { display: block; width: 100%; height: auto; }
+  .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+</style>
