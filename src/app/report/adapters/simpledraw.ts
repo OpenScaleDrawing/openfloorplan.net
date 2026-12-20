@@ -40,6 +40,18 @@ export interface SdVocabulary {
   headerId: string
 }
 
+/**
+ * Import keys for an element that is not written to SimpleDraw at all: dropped
+ * in repair, not placed, not converted. Every other import line is about part
+ * of an element that is still written.
+ */
+export const SD_WHOLE_ELEMENT_KEYS: ReadonlySet<string> = new Set([
+  'missing-property', 'zero-length', 'stair-no-segments', 'opening-no-wall', 'hosted-item-dropped',
+  'label-target-dropped', 'dimension-target-dropped', 'head-dropped', 'unknown-shape-kind',
+  'label-no-place', 'room-unnamed', 'floor-opening-lost', 'views', 'residue-elements-dropped',
+  'residue-elements-unusable', 'still-invalid', 'not-converted',
+])
+
 /** Import lines about other apps' extension data: the page counts that data itself, from the file. */
 export const FOREIGN_EXTENSION_KEYS: ReadonlySet<string> = new Set(['other-extensions', 'file-extensions'])
 

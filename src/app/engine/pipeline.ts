@@ -11,13 +11,13 @@ import { converter as copy } from '../copy/converter.ts'
 import { viewer as viewerCopy } from '../copy/viewer.ts'
 import { detect, type Detection } from '../detect.ts'
 import {
-  MAX_SIMPLEDRAW_ELEMENTS, elementBreach, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
+  MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, elementBreach, polygonPoints, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
   simpledrawElementCount, sweethome3dElementCount, type LimitBreach,
 } from '../limits.ts'
 import { outputName } from '../names.ts'
 import { failureOfThrow, outcomeOf, type Failure, type Outcome } from '../outcomes.ts'
 import { labsStep } from '../report/adapters/labs.ts'
-import { simpledrawExportStep, simpledrawImportStep } from '../report/adapters/simpledraw.ts'
+import { SD_WHOLE_ELEMENT_KEYS, simpledrawExportStep, simpledrawImportStep } from '../report/adapters/simpledraw.ts'
 import { cap, type Capped } from '../report/caps.ts'
 import { countSteps, groupEntries, type EntryGroup } from '../report/count.ts'
 import { ELEMENT_LISTS, foreignEntries } from '../report/foreign.ts'
@@ -48,6 +48,8 @@ export interface ConvertInput {
   detection: Detection
   to: FormatKey
   pins: Pins
+  /** Told when a step starts. */
+  onStep?: (n: number) => void
 }
 
 export interface CappedStep {
@@ -56,6 +58,8 @@ export interface CappedStep {
   converter: ConverterKey
   count: number
   incomplete: boolean
+  /** Why the step may be incomplete, for its why-line. */
+  incompleteReason?: 'converter-incomplete' | 'best-effort'
   complete: boolean
   lossesUrl?: string
   warnings: string[]
@@ -120,13 +124,22 @@ function elementIds (doc: unknown): Set<string> {
  * element the input OFP holds. A lost entry about part of an element, or
  * about the file, does not count.
  */
-export function wholeElementsLost (entries: readonly Entry[], ofp: unknown): Set<string> {
+export function wholeElementsLost (entries: readonly Entry[], ofp: unknown, wholeKeys?: ReadonlySet<string>): Set<string> {
   const ids = elementIds(ofp)
-  return new Set(entries.filter(e => e.kind === 'lost' && e.fileLevel !== true && e.elementId !== undefined && ids.has(e.elementId)).map(e => e.elementId!))
+  const whole = (e: Entry): boolean => (wholeKeys ? e.key !== undefined && wholeKeys.has(e.key) : e.kind === 'lost')
+  return new Set(entries.filter(e => whole(e) && e.fileLevel !== true && e.elementId !== undefined && ids.has(e.elementId)).map(e => e.elementId!))
 }
 
 /** Count and ring limits on an OFP document. */
 const ofpBreach = (doc: unknown): LimitBreach | undefined => elementBreach(ofpElementCount(doc)) ?? ringBreach(doc)
+
+/** SimpleDraw's own limits on the OFP it reads: its element limit, and a polygon's rings counted together. */
+const sdReadBreach = (doc: unknown): LimitBreach | undefined => {
+  const elements = elementBreach(ofpElementCount(doc), MAX_SIMPLEDRAW_ELEMENTS)
+  if (elements) return elements
+  const n = polygonPoints(doc)
+  return n > MAX_RING_POINTS ? { limit: 'ring-points', value: n, max: MAX_RING_POINTS } : undefined
+}
 
 interface StepOut { step: StepResult, out: Uint8Array, ofp?: Record<string, unknown> }
 
@@ -217,7 +230,10 @@ async function fromOfpStep (to: FormatKey, ofpBytes: Uint8Array, ofp: Record<str
     throw new StepFailure(f, reasonFor(f))
   }
   // Other apps' data in the file, counted from the file itself.
-  const foreign = foreignEntries(ofp, { to, exclude, lost: wholeElementsLost(step.entries, ofp) })
+  // SimpleDraw's import lists property losses on written elements as lost
+  // too; only its keys for an element not written mean the element is gone.
+  const wholeKeys = to === 'simpledraw' ? SD_WHOLE_ELEMENT_KEYS : undefined
+  const foreign = foreignEntries(ofp, { to, exclude, lost: wholeElementsLost(step.entries, ofp, wholeKeys) })
   return { step: { ...step, entries: [...step.entries, ...foreign] }, out }
 }
 
@@ -292,6 +308,11 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
   let ofpBytes: Uint8Array
   let stepN = 1
   try {
+    // SimpleDraw's converter limits the OFP it reads as well as the file it writes from.
+    if (to === 'simpledraw' && from === 'ofp') {
+      const sd = sdReadBreach(doc)
+      if (sd) return fail({ source: 'page', reason: 'limit' }, limitText(sd), { steps: nSteps })
+    }
     if (from === 'ofp') {
       const c = check(doc)
       if (!c.valid) return fail({ source: 'page', reason: 'invalid-ofp' }, copy.refusedInput, { steps: nSteps, problems: [...c.problems, ...c.info] })
@@ -300,12 +321,21 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
     } else {
       const s1 = await toOfpStep(from, input.bytes, input.name, text, doc, input.pins)
       if (!isObject(s1.ofp)) throw new StepFailure({ source: 'converter-throw', converter: converterOf(from, 'ofp') }, copy.converterBug)
-      const breach = ofpBreach(s1.ofp)
+      const breach = ofpBreach(s1.ofp) ?? (to === 'simpledraw' ? sdReadBreach(s1.ofp) : undefined)
       if (breach) throw new StepFailure({ source: 'page', reason: 'limit' }, limitText(breach))
       const c = check(s1.ofp)
       if (!c.valid) {
         const f: Failure = { source: 'converter-throw', converter: converterOf(from, 'ofp') }
         throw new StepFailure(f, copy.converterBug, { problems: [...c.problems, ...c.info] })
+      }
+      // In a conversion on to another app, the source app's own data on the
+      // intermediate OFP is lost: computed as a one-step conversion from that
+      // OFP would compute it, and counted in step 1, once per element. The
+      // converter's own "kept for this app" lines are replaced by it.
+      if (to !== 'ofp') {
+        const ns = fileFormat(from).ns as string
+        const own = foreignEntries(s1.ofp, { to, only: [ns] })
+        s1.step = { ...s1.step, entries: [...s1.step.entries.filter(e => !(e.kind === 'appOnly' && e.app === ns)), ...own] }
       }
       steps.push(s1.step)
       ofp = s1.ofp
@@ -314,6 +344,7 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
     let out = ofpBytes
     if (to !== 'ofp') {
       stepN = from === 'ofp' ? 1 : 2
+      if (stepN === 2) input.onStep?.(2)
       // SimpleDraw reads step 1's bytes; the others a fresh parse of them.
       const fresh = from === 'ofp' ? ofp : JSON.parse(textOf(ofpBytes)) as Record<string, unknown>
       const exclude = from === 'ofp' ? [] : [fileFormat(from).ns as string]
@@ -334,6 +365,7 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
         converter: s.step.converter,
         count: s.count,
         incomplete: s.incomplete,
+        ...(s.incomplete ? { incompleteReason: s.step.incomplete ?? 'converter-incomplete' } : {}),
         complete: s.step.complete,
         ...(s.step.lossesUrl ? { lossesUrl: s.step.lossesUrl } : {}),
         warnings: s.step.warnings.map(warningText),

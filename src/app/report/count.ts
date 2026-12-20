@@ -1,13 +1,11 @@
 // Counting what a conversion lost. A step counts its lost and changed
-// entries; information is shown and never counted. Data kept for one app only
-// is not lost while the file stays in OFP, so a one-step conversion from that
-// app shows it uncounted; a two-step conversion through OFP to another app
-// does lose it, so step 1 shows it as lost and counts it. Other apps' data
-// computed from the file counts once per element. The total is the sum of the
-// steps, and is "at least" when any step cannot list everything it loses.
+// entries; information, and data kept for one app only, are shown and never
+// counted. Other apps' data computed from an OFP file (report/foreign.ts)
+// counts once per element: in a step from OFP, and, in a two-step
+// conversion, the source app's own data on the intermediate OFP, in step 1
+// (engine/pipeline.ts). The total is the sum of the steps, and is "at least"
+// when any step cannot list everything it loses.
 
-import { fileFormat } from '../../data/file-formats.mjs'
-import { common } from '../copy/common.ts'
 import { cap, type Capped } from './caps.ts'
 import { FOREIGN_KEY } from './foreign.ts'
 import type { Entry, Kind, StepResult } from './shape.ts'
@@ -30,26 +28,21 @@ export interface Counted {
 }
 
 export function countSteps (steps: readonly StepResult[]): Counted {
-  const twoStep = steps.length === 2
-  const out = steps.map((step, i): CountedStep => {
-    const sourceNs = i === 0 && twoStep ? fileFormat(step.from).ns : null
+  const out = steps.map((step): CountedStep => {
     const foreignSeen = new Set<string>()
     let count = 0
     const entries = step.entries.map((e): ShownEntry => {
-      let shown: Entry = e
-      let counted = false
-      if (e.kind === 'appOnly' && sourceNs !== null && e.app === sourceNs) {
-        const group = common.dataOnly(fileFormat(step.from).name)
-        shown = { ...e, kind: 'lost', group }
-        counted = true
-      } else if (e.kind === 'lost' && e.key === FOREIGN_KEY && e.elementId !== undefined) {
-        counted = !foreignSeen.has(e.elementId)
-        foreignSeen.add(e.elementId)
+      let counted: boolean
+      if (e.kind === 'lost' && e.key === FOREIGN_KEY) {
+        // Once per element; the file's own extensions count as one, however many apps they hold.
+        const id = e.elementId ?? '\u0000file'
+        counted = !foreignSeen.has(id)
+        foreignSeen.add(id)
       } else {
         counted = e.kind === 'lost' || e.kind === 'changed'
       }
       if (counted) count++
-      return { ...shown, counted }
+      return { ...e, counted }
     })
     const incomplete = !step.complete || step.incomplete !== undefined
     return { step, count, incomplete, entries }

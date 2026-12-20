@@ -51,6 +51,8 @@ export interface ForeignOptions {
   to: FormatKey
   /** Namespaces already counted in an earlier step. */
   exclude?: readonly string[]
+  /** Count only these namespaces. */
+  only?: readonly string[]
   /** Elements the step already lists as lost. */
   lost?: ReadonlySet<string>
 }
@@ -66,7 +68,7 @@ export function foreignEntries (doc: unknown, opts: ForeignOptions): Entry[] {
     out.push({ kind: 'lost', app: ns, ...where, text, group: text, key: FOREIGN_KEY })
   }
   const namespaces = (ext: unknown): string[] =>
-    isObject(ext) ? Object.keys(ext).filter(ns => !skip.has(ns)) : []
+    isObject(ext) ? Object.keys(ext).filter(ns => !skip.has(ns) && (!opts.only || opts.only.includes(ns))) : []
 
   // The file's own extensions. SimpleDraw's elements kept whole are counted one
   // by one, as the export lists them: points and ellipses are not listed there,

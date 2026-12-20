@@ -25,13 +25,15 @@ describe('counting', () => {
     expect(c.steps[0].entries.every((e) => e.kind === 'appOnly' && !e.counted)).toBe(true);
   });
 
-  test("two steps from app A: step 1's appOnly(A) entries are lost and counted, under A's group", () => {
+  test("appOnly entries are never counted, in one step or two; computed data of the source app is, once per element", () => {
+    const own = foreignEntries({ openfloorplan: '0.0.1', walls: [{ id: 'a', extensions: { simpledraw: { fp: 1 } } }, { id: 'b', extensions: { simpledraw: { fp: 2 } } }] }, { to: 'sweethome3d', only: ['simpledraw'] });
     const c = countSteps([
-      step('simpledraw', 'ofp', [appOnly('simpledraw', 'a'), appOnly('simpledraw', 'b'), lost('c')]),
+      step('simpledraw', 'ofp', [appOnly('simpledraw', 'a'), lost('c'), ...own, ...own]),
       step('ofp', 'sweethome3d', [lost('d')], { complete: false, incomplete: 'converter-incomplete' }),
     ]);
-    expect(c.steps[0].count).toBe(3);
-    expect(c.steps[0].entries.slice(0, 2).every((e) => e.kind === 'lost' && e.counted && e.group === '[[data only SimpleDraw can use]]')).toBe(true);
+    expect(c.steps[0].count).toBe(3); // c, then a and b once each
+    expect(c.steps[0].entries.filter((e) => e.group === '[[data only SimpleDraw can use]]' && e.counted).map((e) => e.elementId)).toEqual(['a', 'b']);
+    expect(c.steps[0].entries.find((e) => e.kind === 'appOnly').counted).toBe(false);
     expect(c.steps[1].count).toBe(1);
     expect(c.total).toBe(4);
     expect(c.atLeast).toBe(true);
@@ -83,9 +85,9 @@ describe('caps', () => {
     expect(c.total).toBe(201);
   });
 
-  test("two steps, 250 appOnly entries: step 1's count is 250 after capping", () => {
-    const entries = Array.from({ length: 250 }, (_, i) => appOnly('opencalque', `n${i}`));
-    const c = countSteps([step('opencalque', 'ofp', entries), step('ofp', 'simpledraw', [])]);
+  test("two steps, 250 elements of the source app's data: step 1's count is 250 after capping", () => {
+    const doc = { openfloorplan: '0.0.1', walls: Array.from({ length: 250 }, (_, i) => ({ id: `n${i}`, extensions: { opencalque: { x: 1 } } })) };
+    const c = countSteps([step('opencalque', 'ofp', foreignEntries(doc, { to: 'simpledraw', only: ['opencalque'] })), step('ofp', 'simpledraw', [])]);
     const groups = groupEntries(c.steps[0].entries);
     expect(c.steps[0].count).toBe(250);
     expect(groups[0]).toMatchObject({ kind: 'lost', group: '[[data only OpenCalque can use]]' });
@@ -156,8 +158,8 @@ describe('foreign data (computed from the file)', () => {
   });
 
   test('one step and two steps count the held elements equally, by id', () => {
-    // Two steps: step 1 lists the held elements it would list as appOnly(simpledraw).
-    const step1 = [appOnly('simpledraw', 'l1'), appOnly('simpledraw', 'i1')];
+    // Two steps: step 1 counts the source app's data on the intermediate OFP, as one step would.
+    const step1 = foreignEntries(doc, { to: 'opencalque', only: ['simpledraw'] });
     const two = countSteps([step('simpledraw', 'ofp', step1), step('ofp', 'opencalque', foreignEntries(doc, { to: 'opencalque', exclude: ['simpledraw'] }))]);
     const one = countSteps([step('ofp', 'opencalque', foreignEntries(doc, { to: 'opencalque' }))]);
     const ids = (c) => c.steps.flatMap((s) => s.entries).filter((e) => e.counted && ['l1', 'i1', 'p1', 'e1'].includes(e.elementId)).map((e) => e.elementId).sort();

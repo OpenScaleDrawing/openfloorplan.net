@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS } from '../src/app/limits.ts';
 import { reportLink } from '../src/app/report-link.ts';
 import { RENDERER_ARRAYS, NOT_DRAWN_ROWS } from '../src/app/report/adapters/renderer.ts';
-import { FOREIGN_EXTENSION_KEYS } from '../src/app/report/adapters/simpledraw.ts';
+import { FOREIGN_EXTENSION_KEYS, SD_WHOLE_ELEMENT_KEYS } from '../src/app/report/adapters/simpledraw.ts';
 import { ELEMENT_LISTS } from '../src/app/report/foreign.ts';
 import { viewerDetection, renderResultOf, viewerStep } from '../src/app/ui/viewer.ts';
 import { attrValues, bytesOf, deflatedZip, example, loadPipeline, pins, read, readJson, sdSample, storedZip, testInputs, toolsDir } from './pipeline-helpers.mjs';
@@ -275,6 +275,14 @@ describe('limits through the pipeline', () => {
     expect(r.reason).toContain(String(MAX_SIMPLEDRAW_ELEMENTS + 1));
   });
 
+  test("an OFP file over SimpleDraw's limit is refused before converting to SimpleDraw, and accepted to another app", async () => {
+    const doc = { openfloorplan: '0.0.1', walls: Array.from({ length: MAX_SIMPLEDRAW_ELEMENTS + 1 }, (_, i) => ({ id: `w${i}`, start: [i, 0], end: [i, 1], leftWidth: 0.05, rightWidth: 0.05 })) };
+    const r = await convert(bytesOf(doc), 'x.ofp.json', 'simpledraw');
+    expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
+    expect(r.reason).toContain(String(MAX_SIMPLEDRAW_ELEMENTS + 1));
+    expect((await convert(bytesOf(doc), 'x.ofp.json', 'opencalque')).status).toBe('done');
+  });
+
   test('a ring over 5,000 points is refused before the checks', () => {
     const ring = Array.from({ length: 5_001 }, (_, i) => [Math.cos(i / 1000), Math.sin(i / 1000)]);
     const r = P.checkFile({ openfloorplan: '0.0.1', areas: [{ id: 'a', polygon: { outer: ring } }] });
@@ -334,24 +342,44 @@ describe('the adapters against the converters\' real output', () => {
     expect(flagged.length).toBeGreaterThan(0);
   });
 
-  test('every sample converts with best effort, its entries pass the shape, one-step and two-step agree by id', async () => {
+  test("one step and two steps count the source app's data the same, on every sample (a plain room and sample 30 named)", async () => {
+    const dataOnlySd = (r, step) => r.steps[step].groups
+      .filter((g) => g.group === '[[data only SimpleDraw can use]]')
+      .reduce((n, g) => n + g.entries.first.filter((e) => e.counted).length, 0);
     let compared = 0;
-    let withHeld = 0;
+    const counts = {};
     for (const f of samples) {
       const two = await convert(sdSample(f), f, 'opencalque');
       if (two.status !== 'done') continue;
       const one = await convert(bytesOf(JSON.parse(two.ofpText)), 'x.ofp.json', 'opencalque');
       expect(one.status).toBe('done');
-      const held = new Set((JSON.parse(two.ofpText).extensions?.simpledraw?.elements ?? []).map((e) => e.id));
-      const twoIds = entriesOf(two.steps[0]).filter((e) => e.counted && held.has(e.elementId)).map((e) => e.elementId).sort();
-      const oneIds = entriesOf(one.steps[0]).filter((e) => e.counted && e.app === 'simpledraw' && held.has(e.elementId)).map((e) => e.elementId).sort();
-      expect(oneIds).toEqual(twoIds);
-      if (twoIds.length) withHeld++;
+      expect(dataOnlySd(two, 0)).toBe(dataOnlySd(one, 0));
+      counts[f] = dataOnlySd(two, 0);
       compared++;
     }
     expect(compared).toBeGreaterThan(30);
-    expect(withHeld).toBeGreaterThan(5); // positive control: held elements were compared
+    // The named cases are compared, and carry data to count.
+    expect(counts['02-rectangular-room.json']).toBeGreaterThan(0);
+    expect(counts['30-gallery-large-ground-floor-plan.json']).toBeGreaterThan(0);
   }, 120_000);
+
+  test("SimpleDraw's property losses do not hide another app's data on the same walls", async () => {
+    const doc = example('01-single-room.json');
+    const south = doc.walls.find((w) => w.id === 'w-south');
+    south.height = 3.1;
+    south.extensions = { opencalque: { x: 1 } };
+    doc.walls.find((w) => w.id === 'w-east').extensions = { opencalque: { y: 2 } };
+    const ids = (r) => r.steps[0].groups.filter((g) => g.group === '[[data only OpenCalque can use]]').flatMap((g) => g.entries.first.map((e) => e.elementId)).sort();
+    const toSd = await convert(bytesOf(doc), 'x.ofp.json', 'simpledraw');
+    const toSh = await convert(bytesOf(doc), 'x.ofp.json', 'sweethome3d');
+    expect(ids(toSh)).toEqual(['w-east', 'w-south']);
+    expect(ids(toSd)).toEqual(ids(toSh));
+  });
+
+  test("the whole-element import keys are SimpleDraw's own", () => {
+    const kinds = readFileSync(join(toolsDir, 'converters', 'simpledraw', 'src', 'simpledraw', 'report', 'kinds-import.ts'), 'utf8');
+    for (const k of SD_WHOLE_ELEMENT_KEYS) expect(kinds).toContain(`'${k}'`);
+  });
 
   test('every error class is classified by its class', async () => {
     const e1 = await convert(bytesOf({ data: { lines: 'x' }, width: 1, height: 1 }), 'x.json', 'ofp');
@@ -382,13 +410,15 @@ describe('the pinned code agrees with the page', () => {
     expect(rows.size).toBeGreaterThan(0);
     for (const r of rows) expect(Object.keys(NOT_DRAWN_ROWS)).toContain(r);
     const union = readFileSync(join(src, 'report.ts'), 'utf8').match(/export type Row =([\s\S]*?)\n\n/)[1].match(/'([^']+)'/g).map((s) => s.slice(1, -1));
-    expect(union).toContain('not-drawn');
-    expect(union).toContain('fallback');
+    // Every row the table splits notDrawn by is a row the renderer has.
+    for (const r of Object.keys(NOT_DRAWN_ROWS)) expect(union).toContain(r);
+    expect(union.length).toBeGreaterThan(20);
   });
 
   test('runChecks equals OFP\'s checks called directly, on the staged examples and cases', () => {
     const dirs = [['spec', 'examples'], ['spec', 'conformance']];
     let n = 0;
+    let compared = 0;
     for (const d of dirs) {
       for (const f of readdirSync(join(testInputs, ...d)).filter((x) => x.endsWith('.json') && x !== 'manifest.json')) {
         const doc = readJson(...d, f);
@@ -397,11 +427,13 @@ describe('the pinned code agrees with the page', () => {
         const schemaErrors = c.validate(doc) ? 0 : c.validate.errors.length;
         let direct = schemaErrors;
         try { direct += P.checksCore.referenceIssues(doc).length + P.checksCore.ringIssues(doc).length; } catch { direct = -1; }
-        if (direct >= 0) expect(mine.problems.length).toBe(direct);
+        if (direct >= 0) { expect(mine.problems.length).toBe(direct); compared++; }
         if (doc && typeof doc.openfloorplan === 'string' && direct === 0) expect(mine.valid).toBe(true);
         n++;
       }
     }
     expect(n).toBeGreaterThan(10);
+    // Positive control: most cases were compared, not skipped because the checks threw.
+    expect(compared).toBeGreaterThanOrEqual(n - 2);
   });
 });
