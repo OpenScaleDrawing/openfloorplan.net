@@ -1,7 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", ".tmp", "generated", ".ofp-cache", "node_modules"],
+  "exclude": ["dist", ".tmp", "generated", ".ofp-cache", ".tools", "node_modules"],
   "compilerOptions": {
     "allowJs": true,
     "checkJs": false

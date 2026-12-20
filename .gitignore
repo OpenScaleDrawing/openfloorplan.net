@@ -4,5 +4,6 @@ dist/
 .tmp/
 generated/
 .ofp-cache/
+.tools/
 .annotations/
 .astro/
