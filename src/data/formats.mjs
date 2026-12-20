@@ -24,11 +24,9 @@
  *   label: string,
  *   direction: 'in' | 'out',
  *   status: Status,
- *   text?: string,
- *   editorsIntro?: string,
+ *   text: string,
  *   editors?: EditorRef[],
- *   moreEditors?: boolean,
- *   also?: string,
+ *   after?: string,
  * }} Item
  */
 
@@ -36,7 +34,6 @@
 export const editors = ['OpenCalque', 'SimpleDraw', 'Sweet Home 3D'];
 
 const all = () => editors.map((name) => ({ name }));
-const VIA = 'Via a floor plan editor: convert the plan into one of these, then use its own export.';
 
 /** @type {Item[]} */
 export const items = [
@@ -44,90 +41,86 @@ export const items = [
     label: 'Draw a plan in a floor plan editor',
     direction: 'in',
     status: 'preview',
-    editorsIntro: 'Converters from these editors:',
+    text: 'So far we have preview converters for plans drawn in these editors:',
     editors: all(),
-    moreEditors: true,
+    after: 'We are working to add more.',
   },
   {
     label: 'Start from an image of a floor plan',
     direction: 'in',
     status: 'future',
-    text: 'AI would read a photo, scan or PDF of a floor plan and write it as an OFP file.',
+    text: 'Frontier AI models, such as Claude Opus and OpenAI’s Sol and Astra, can already turn an image of a floor plan into an OFP file with good accuracy and precision. We are working on prompting guidelines and examples to help you get the best results.',
   },
   {
     label: 'Start from photos of a room',
     direction: 'in',
     status: 'future',
-    text: 'AI would work out a room’s plan from ordinary photos of it.',
+    text: 'Frontier AI models may be able to work out a room’s plan from a few ordinary photos of it. We have not tested this yet.',
   },
   {
     label: 'Start from a room scan',
     direction: 'in',
     status: 'future',
-    text: 'A plan from a phone or laser room scan, by AI or a converter.',
+    text: 'Phones and laser scanners can measure a room. We would like room-scanning apps to save their scans as OFP, or AI to convert them. Nothing is built yet.',
   },
   {
     label: 'Start from a DXF (CAD) drawing',
     direction: 'in',
     status: 'future',
-    text: 'A DXF drawing has lines, but not what they mean, so AI would work out the walls, doors and rooms.',
+    text: 'A DXF drawing holds lines, but not what they mean. We expect frontier AI models to be able to work out the walls, doors and rooms from it, as they do from images. We have not tested this yet.',
   },
   {
     label: 'Keep working in another floor plan editor',
     direction: 'out',
     status: 'preview',
-    editorsIntro: 'Converters to these editors:',
+    text: 'So far we have preview converters that turn an OFP file into a plan for these editors:',
     editors: all(),
-    moreEditors: true,
+    after: 'We are working to add more.',
   },
   {
     label: 'Print or share it as a PDF',
     direction: 'out',
     status: 'preview',
-    editorsIntro: VIA,
+    text: 'Several of the editors we convert to can save a plan as a PDF, including:',
     editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Make an image of the plan',
     direction: 'out',
     status: 'preview',
-    editorsIntro: VIA,
+    text: 'Several of the editors we convert to can save a plan as an image, including:',
     editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
-    also: 'Or draw it as SVG with the OFP renderer (preview).',
+    after: 'Our own preview renderer can also draw any OFP file as an SVG image.',
   },
   {
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
-    editorsIntro: VIA,
-    editors: [{ name: 'OpenCalque' }],
+    text: 'Our preview converter turns an OFP file into an OpenCalque drawing, and OpenCalque can save it as a DXF drawing that you can open in a CAD package or share with your architect.',
   },
   {
     label: 'Create a 3D model',
     direction: 'out',
     status: 'preview',
-    editorsIntro: VIA,
-    editors: [{ name: 'Sweet Home 3D', note: 'OBJ' }],
+    text: 'Our preview converter turns an OFP file into a Sweet Home 3D plan, and Sweet Home 3D can export it as a 3D model (OBJ) for other 3D software.',
   },
   {
     label: 'Walk through it in 3D',
     direction: 'out',
     status: 'preview',
-    editorsIntro: 'Via a floor plan editor: convert the plan into one of these and walk through it there.',
+    text: 'Some of the editors we convert to let you walk through a plan in 3D, including:',
     editors: [{ name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Walk through it in VR',
     direction: 'out',
     status: 'preview',
-    editorsIntro: 'Via a floor plan editor: convert the plan into one of these and walk through it there.',
-    editors: [{ name: 'SimpleDraw', paid: true }],
+    text: 'SimpleDraw, one of the editors we convert to, lets you walk through a plan in VR, with SimpleDraw Plus.',
   },
   {
     label: 'Create photorealistic renders',
     direction: 'out',
     status: 'preview',
-    editorsIntro: VIA,
-    editors: [{ name: 'Sweet Home 3D' }],
+    text: 'Our preview converter turns an OFP file into a Sweet Home 3D plan, and Sweet Home 3D can create photorealistic images of it.',
   },
 ];

@@ -8,7 +8,7 @@
 import { items } from '../data/formats.mjs';
 
 const STATUS: Record<string, string> = { built: 'Works today', preview: 'Preview', 'being-built': 'Being built', future: 'Future' };
-const MEANING: Record<string, string> = {
+const MEANING: Record<string, string> = { // for the key only
   built: 'Works today.',
   preview: 'Built, but rough, and will change as the format does.',
   'being-built': 'Being built.',
@@ -41,25 +41,20 @@ const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has
                 <span class="visually-hidden"> ({STATUS[item.status]})</span>
               </summary>
               <div class="star-pop">
-                <p class="star-pop-status"><strong>{STATUS[item.status]}.</strong> {MEANING[item.status]}</p>
-                {item.text && <p>{item.text}</p>}
+                <p>{item.text}</p>
                 {item.editors && (
-                  <>
-                    <p>{item.editorsIntro}</p>
-                    <ul>
-                      {item.editors.map((e) => (
-                        <li>
-                          {e.name}
-                          {e.paid && <abbr title="needs a paid tier">*</abbr>}
-                          {e.note && <small> {e.note}</small>}
-                        </li>
-                      ))}
-                      {item.moreEditors && <li class="star-more">More editors in progress…</li>}
-                    </ul>
-                    {item.editors.some((e) => e.paid) && <p class="star-foot">* needs a paid tier of that editor.</p>}
-                  </>
+                  <ul>
+                    {item.editors.map((e) => (
+                      <li>
+                        {e.name}
+                        {e.paid && <abbr title="needs a paid tier">*</abbr>}
+                        {e.note && <small> {e.note}</small>}
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                {item.also && <p>{item.also}</p>}
+                {item.after && <p>{item.after}</p>}
+                {item.editors?.some((e) => e.paid) && <p class="star-foot">* needs a paid tier of that editor.</p>}
               </div>
             </details>
           </li>
@@ -105,7 +100,6 @@ const KEY = ['built', 'preview', 'being-built', 'future'].filter((s) => used.has
   .star-pop small { font-family: var(--mono); color: var(--ink-3); }
   .star-pop abbr { text-decoration: none; color: var(--accent); }
   .star-pop > :last-child { margin-bottom: 0; }
-  .star-pop li.star-more { color: var(--ink-3); font-style: italic; }
   .star-foot { font-size: 13px; color: var(--ink-3); }
   .star-hub { border: 3px solid var(--ink); background: var(--paper); padding: 16px 20px; font-weight: 700; }
   .star-arrow { font-size: 28px; color: var(--ink-3); }
