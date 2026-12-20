@@ -8,7 +8,9 @@
     "check": "bun scripts/check.mjs",
     "fetch-versions": "bun scripts/fetch-versions.mjs",
     "versions:record": "bun scripts/versions-record.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "fetch-converters": "bun scripts/fetch-converters.mjs",
+    "converters:record": "bun scripts/converters-record.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
