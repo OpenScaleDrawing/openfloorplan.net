@@ -4,8 +4,9 @@
 //
 // Order (Diarmid, 2026-12-20). Left: what works today first, then the most
 // common starting points. Right: 2D, then 3D, then immersive, and within
-// each the outputs most editors give first; the edits box just above the
-// middle, so its return arrow is short. The diagram puts future items last. Each box shows only its label; its
+// each the outputs most editors give first. Editing is a round trip, not an
+// output, so its box ('round') sits below Open Floor Plan. The diagram
+// puts future items last. Each box shows only its label; its
 // status shows in its outline and its details open in a pop-up.
 //
 // Statuses: 'built' (works today), 'preview' (built, rough, will change with
@@ -29,12 +30,11 @@
  * @typedef {{ name: string, paid?: boolean, note?: string }} EditorRef
  * @typedef {{
  *   label: string,
- *   direction: 'in' | 'out',
+ *   direction: 'in' | 'out' | 'round',
  *   status: Status,
  *   text: string,
  *   editors?: EditorRef[],
  *   after?: string,
- *   loop?: boolean,
  * }} Item
  */
 
@@ -106,9 +106,7 @@ export const items = [
   },
   {
     label: 'Make edits and corrections in a floor plan editor',
-    direction: 'out',
-    // An arrow returns from this box to Open Floor Plan: edit, then save back.
-    loop: true,
+    direction: 'round',
     status: 'preview',
     text: 'Open the plan in a floor plan editor to change it, or to correct anything an AI tool got wrong. So far we have converters into these editors:',
     editors: all(),
