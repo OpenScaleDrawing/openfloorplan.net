@@ -122,8 +122,7 @@ const [why, about] = faqSections;
       <p>
         Think of OFP as BIM-lite. Like BIM (Building Information Modeling), it
         knows what a wall, a door and a room are, and how tall the walls and
-        doors are. The
-        difference is the point of view.
+        doors are. The difference is the point of view.
       </p>
       <p>
         OFP describes a building as the people who live in it or use it
@@ -134,9 +133,45 @@ const [why, about] = faqSections;
       </p>
       <p>
         We want OFP to be simple enough for anyone to draw and share a plan,
-        and for a small team to support in their software. The two can fit
-        together: a plan could start in OFP and move to IFC as a project
-        grows. There is no converter between them yet.
+        and for a small team to support in their software. The two can still
+        fit together: a plan could start in OFP and move to IFC as a project
+        grows, though there is no converter between them yet.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="ifc-subset">
+      <p>
+        IFC can be cut down to a subset for a particular job, so we considered
+        building OFP that way. We decided against it, for three reasons.
+      </p>
+      <ul>
+        <li>
+          <strong>A subset is smaller, but not simpler.</strong> It leaves out
+          parts of IFC, but keeps the way IFC is built. Even a simple IFC file
+          places each object in its own coordinate system, reaches its shape
+          through several layers of references, and records each relationship
+          (this opening is in this wall, this window fills it) as an object of
+          its own. That takes far more work to read and write than a floor plan
+          needs.
+        </li>
+        <li>
+          <strong>It would only help one way.</strong> Files written to the
+          subset would open in BIM software. But IFC from professional design
+          tools generally uses far more of the standard than the subset would,
+          so a floor plan app that understood only the subset still couldn’t
+          open those files.
+        </li>
+        <li>
+          <strong>It describes walls differently.</strong> IFC describes a wall
+          by its 3D shape: an outline extruded upward, placed in space. Floor
+          plan editors think of a wall as a line from here to there, with a
+          thickness, and OFP describes it that way too. So an editor can read
+          and write OFP the way it already works.
+        </li>
+      </ul>
+      <p>
+        The route from OFP to BIM is a converter instead: it would turn an OFP
+        plan into IFC, so it opens in BIM software.
       </p>
     </FaqItem>
 

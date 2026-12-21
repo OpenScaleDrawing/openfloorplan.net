@@ -13,6 +13,7 @@ export const faqSections = [
       { id: 'dxf', q: 'Doesn’t DXF or DWG already do this?' },
       { id: 'gltf', q: 'What about glTF, or other 3D formats?' },
       { id: 'ifc', q: 'How is OFP different from IFC and BIM?' },
+      { id: 'ifc-subset', q: 'Why not make OFP a simpler version of IFC?' },
       { id: 'other-formats', q: 'Aren’t there open floor plan formats already?' },
     ],
   },
