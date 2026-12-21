@@ -147,26 +147,26 @@ const [why, about] = faqSections;
       <ul>
         <li>
           <strong>A subset is smaller, but not simpler.</strong> It leaves out
-          parts of IFC, but keeps the way IFC is built. Even a simple IFC file
-          places each object in its own coordinate system, reaches its shape
-          through several layers of references, and records each relationship
-          (this opening is in this wall, this window fills it) as an object of
-          its own. That takes far more work to read and write than a floor plan
+          parts of IFC, but keeps the way IFC is built. Even a simple IFC file places each object relative to
+          its container (storey, building, site), reaches its shape through
+          several layers of references, and records each relationship (this
+          opening cuts a hole in this wall, this window fills the opening) as
+          an object of its own. That takes far more work to read and write than a floor plan
           needs.
         </li>
         <li>
           <strong>It would only help one way.</strong> Files written to the
-          subset would open in BIM software. But IFC from professional design
-          tools generally uses far more of the standard than the subset would,
+          subset would open in BIM software. But IFC from professional design tools often uses far more of the standard than the subset would,
           so a floor plan app that understood only the subset still couldn’t
           open those files.
         </li>
         <li>
-          <strong>It describes walls differently.</strong> IFC describes a wall
-          by its 3D shape: an outline extruded upward, placed in space. Floor
-          plan editors think of a wall as a line from here to there, with a
-          thickness, and OFP describes it that way too. So an editor can read
-          and write OFP the way it already works.
+          <strong>It describes walls differently.</strong> IFC’s main description of a wall is its 3D
+          body, usually an outline extruded upward, with a reference line and
+          layer thicknesses alongside. In OFP, a line from here to there with a
+          thickness is the whole definition. That is how floor plan editors
+          already think of a wall, so they can read and write OFP the way they
+          already work.
         </li>
       </ul>
       <p>
