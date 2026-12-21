@@ -1,23 +1,106 @@
 ---
+// The home page. Words: TASK-010 home copy brief
+// (ofp-workspace claude/drafts/TASK-010/copy-brief-home.md). US spelling.
 import Base from '../layouts/Base.astro';
+import AudienceCard from '../components/AudienceCard.astro';
+import StarDiagram from '../components/StarDiagram.astro';
+import { builtPages } from '../data/pages.mjs';
 import { latest } from '../data/published.mjs';
 import { site } from '../site.mjs';
 
 const v = latest();
+const built = builtPages();
+const has = (slug: string) => built.some((p) => p.slug === slug);
+
+// One line per audience card. Converters is a tool, not an audience: the
+// Designers page links it. Partners stays off the home page until it has entries.
+const BLURB: Record<string, string> = {
+  software: 'You make floor plan software and are deciding whether, and why, to support OFP.',
+  designers: 'You draw floor plans and want to do more with them than one editor allows.',
+  docs: 'You want to write code that reads or writes OFP files.',
+};
+const cards = built.filter((p) => p.slug in BLURB);
 ---
 
 <Base
-  title="Open Floor Plan"
-  description={`An open, vendor-neutral file format for floor plans. Draft ${v}, work in progress.`}
+  title="Open Floor Plan: an open file format for floor plans"
+  description={`Open Floor Plan is an open file format that lets a floor plan move between floor plan editors without being redrawn. Draft ${v}, open for feedback.`}
 >
-  <section style="padding: 96px 0 0; max-width: 820px;">
-    <p class="eyebrow">Draft {v} / work in progress</p>
+  <section class="home-intro">
+    <p class="eyebrow">Draft {v}, open for feedback</p>
     <h1>Open Floor Plan</h1>
-    <p style="font-size: 21px; color: var(--ink-2);">
-      An open, vendor-neutral file format for floor plans. Read
-      <a href={`/spec/${v}/`}>the current draft</a>, with its
-      <a href={`/schema/${v}/openfloorplan.schema.json`}>schema</a> and
-      <a href={`/examples/${v}/`}>examples</a>{site.repoPublic && <>, or follow it on <a href={site.specRepoUrl}>GitHub</a></>}.
+    <p class="pitch">Draw it once. Open it anywhere.</p>
+    <p class="lede">
+      An open file format for floor plans, so a plan can move from one floor
+      plan editor to another without being redrawn.
     </p>
   </section>
+
+  <section class="home-prose">
+    <h2>Why an open, shared format</h2>
+    <p>
+      Most floor plan editors save plans in a format of their own. A plan drawn
+      in one usually stays there: to use it in another, you draw it again.
+    </p>
+    <p>
+      Open Floor Plan (OFP) describes what a plan means, without constraining
+      exactly how each editor draws it: which line is a wall, which gap is a
+      door, what each room is called, where the stairs and furniture are. Any
+      editor, free or paid, is free to read and write it.
+    </p>
+    <p>
+      So a plan can move from editor to editor, and other software can draw it,
+      measure it or check it. The format is also designed as a common target
+      for AI tools that turn a photo or sketch of a plan into a drawing.
+    </p>
+    <p>
+      Version {v} is an early draft, developed in the open. Feedback from the
+      people who make floor plan software will shape the versions that follow.
+    </p>
+  </section>
+
+  <section>
+    <h2>What you can do with Open Floor Plan</h2>
+    <StarDiagram />
+  </section>
+
+  {cards.length > 0 && (
+    <section>
+      <h2>Want to learn more?</h2>
+      <div class="home-cards">
+        {cards.map((p) => <AudienceCard href={`/${p.slug}/`} title={p.title} blurb={BLURB[p.slug]} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="home-prose">
+    <h2>What you can use today</h2>
+    <ul>
+      <li><a href={`/spec/${v}/`}>The specification</a>, draft {v}.</li>
+      <li><a href={`/schema/${v}/openfloorplan.schema.json`}>The schema</a>, for checking files.</li>
+      <li><a href={`/examples/${v}/`}>Example files</a>.</li>
+      <li><a href={`/conformance/${v}/`}>Conformance test cases</a> for software that reads OFP.</li>
+      {has('converters') ? (
+        <li><a href="/converters/">Converters</a> and a renderer that draws a plan as SVG, all as previews.</li>
+      ) : (
+        <li>Preview code on GitHub: <a href="https://github.com/OpenScaleDrawing/ofp-labs">converters</a> and <a href="https://github.com/OpenScaleDrawing/ofp-converters">a renderer that draws a plan as SVG</a>.</li>
+      )}
+    </ul>
+    {site.repoPublic && (
+      <p>
+        Open Floor Plan is developed on <a href={site.specRepoUrl}>GitHub</a>.
+        Star or follow it there, and send feedback as
+        <a href={`${site.specRepoUrl}/issues`}>an issue</a>.
+      </p>
+    )}
+  </section>
 </Base>
+
+<style>
+  .home-intro { padding: 96px 0 0; max-width: 820px; }
+  .pitch { font-size: 32px; font-weight: 700; margin: 8px 0; }
+  .lede { font-size: 21px; color: var(--ink-2); }
+  .home-prose { max-width: 720px; }
+  section + section { margin-top: 48px; }
+  .home-cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+</style>
