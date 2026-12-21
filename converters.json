@@ -19,7 +19,7 @@
   "renderer": {
     "repo": "OpenScaleDrawing/ofp-converters",
     "localStore": "OFP_CONVERTERS_REPO_DIR",
-    "commit": "e06e1c275230cb623e80af65ea2e092ce3371007",
+    "commit": "f064a8ee3a1ac425dc554d743e63195a57aef260",
     "paths": [
       "packages/svg-renderer/src",
       "packages/plan-symbols/src",
@@ -35,7 +35,7 @@
   "simpledraw": {
     "repo": "OpenScaleDrawing/ofp-converters",
     "localStore": "OFP_CONVERTERS_REPO_DIR",
-    "commit": "127da27aa0b17808eeadeca87e43039ade7ff3fb",
+    "commit": "f064a8ee3a1ac425dc554d743e63195a57aef260",
     "paths": [
       "src",
       "LICENSE",
@@ -51,7 +51,7 @@
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "1b57f9010de43dc53f33a6dcd7b955aaba98993e",
+    "commit": "723c38992f25ad747c010cfc032eec2b646b8453",
     "paths": [
       "opencalque/src",
       "opencalque/vendor/fractional-indexing",
