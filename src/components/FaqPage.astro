@@ -29,9 +29,14 @@ const [why, about] = faqSections;
   <section>
     <h2>{why.title}</h2>
     <p>
-      To move a floor plan between editors, a file has to say what things are:
-      this line is a wall, this gap is a door, this room is the kitchen. To
-      show a plan in 3D, it also needs heights and materials. Most floor plan
+      A floor plan is more than a picture. People want to change it, furnish
+      it and see it in 3D, in whichever software suits them, and to share it
+      with people who use different software. For that, a file has to say
+      what things are: this line is a wall, this gap is a door, this room is
+      the kitchen. To show a plan in 3D, it also needs heights and materials.
+    </p>
+    <p>
+      Most floor plan
       tools save their data in a proprietary format that meets these
       requirements, but there are very few open formats that do the same. The
       one format that does include this detail is IFC (BIM), but it’s a
@@ -202,10 +207,13 @@ const [why, about] = faqSections;
         </li>
       </ul>
       <p>
-        In OFP, every item says what kind of thing it is, in words any
-        software can read. It can also name the exact product in a maker’s
-        catalog. Software that knows the catalog can show the exact product.
-        Software that doesn’t can still show a sofa, at the right size.
+        What sets OFP apart is that a plan is complete on its own. Each item
+        says what it is (a sofa, a door, a staircase) in plain words that any
+        software can read, so any editor that reads OFP can open the plan
+        correctly without needing one company’s catalog. An item can still point to an exact
+        product in a maker’s catalog: software that knows the catalog can show
+        that product, and software that doesn’t still shows a sofa of the
+        right size.
       </p>
     </FaqItem>
   </section>
@@ -301,7 +309,11 @@ const [why, about] = faqSections;
     <FaqItem id="editors">
       <p>
         Not yet. We are working on adoption, and on libraries that make it easy
-        for software creators to add OFP to their editors.
+        for software creators to add OFP to their editors. For now, use our
+        {hasConverters
+          ? <a href="/converters/">converters</a>
+          : <a href="#convert">converters</a>} to convert an OFP file to or from
+        your editor’s native file format.
       </p>
     </FaqItem>
 
