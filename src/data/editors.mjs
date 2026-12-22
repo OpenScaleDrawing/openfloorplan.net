@@ -51,7 +51,7 @@ export const editors = Object.freeze([
     about: 'A free online scale drawing editor for floor plans, elevations and site plans, which runs in a browser. A paid tier adds 3D and VR views. SimpleDraw is made by Lexi Creative, which also publishes Open Floor Plan.',
     carries: 'Walls and how they join, doors, windows, furniture, fixtures and appliances (kitchen units included), stairs and text. Into SimpleDraw, rooms, worktops and levels come across too, with levels laid out side by side.',
     intoOfp: [
-      'Plain lines, curves and shapes, compass roses and scale bars, electrical symbols, images, and free-standing measurements are not converted yet. Other editors will not show them, but they are kept in the file for SimpleDraw, and the report lists each one.',
+      'Plain lines, curves and shapes, compass roses and scale bars, electrical symbols, images, and free-standing measurements are not converted yet. They are kept in the Open Floor Plan file, so converting it back to SimpleDraw brings them back, but other editors do not get them. The report lists each one.',
     ],
     fromOfp: [
       'The same kinds of element are not converted yet: shapes, curves, areas, compass roses, scale bars, images and free-standing measurements. The rest of the plan converts, and the report lists each one left out.',
