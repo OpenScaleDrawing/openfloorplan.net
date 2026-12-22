@@ -9,7 +9,7 @@ import Attribution from './Attribution.astro';
 import { converter as copy } from '../app/copy/converter.ts';
 import { staticCopy } from '../app/copy/static.ts';
 import { entryLine, stepOutline } from '../app/ui/steps.ts';
-import { demoPlans } from '../data/demo-examples.mjs';
+import { DEMO_ZIP, demoPlans, demoZip } from '../data/demo-examples.mjs';
 import { builtPages } from '../data/pages.mjs';
 import { latest } from '../data/published.mjs';
 import { site } from '../site.mjs';
@@ -18,6 +18,7 @@ interface Props { page: { title: string, published: boolean } }
 const { page } = Astro.props;
 
 const plans = await demoPlans();
+const zip = await demoZip();
 const converters = builtPages().some((p) => p.slug === 'converters');
 
 // One line per plan, in this site's words.
@@ -70,6 +71,10 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
     Every converter is a preview: built, but rough, and it will change as the format does.
     {converters && <>They are the ones the <a href="/converters/">Converters page</a> uses, so converting one of these Open Floor Plan files there gives the same files.</>}
   </p>
+  <p>
+    <a href={`/examples/downloads/${DEMO_ZIP}`} download data-goatcounter-click={`download/${DEMO_ZIP}`}>Download all four plans in every format</a>
+    {' '}<span class="size">zip, {kb(zip.length)}</span>
+  </p>
   <nav aria-label="The examples">
     <ul class="examples-toc">
       {plans.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}
@@ -106,7 +111,7 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
           <p>
             <strong>{d.name}</strong>
             {d.key !== 'ofp' && <span class="preview-mark">{staticCopy.preview}</span>}
-            {' '}<a href={`/examples/downloads/${d.fileName}`} download>{d.fileName}</a>
+            {' '}<a href={`/examples/downloads/${d.fileName}`} download data-goatcounter-click={`download/${d.fileName}`}>{d.fileName}</a>
             {' '}<span class="size">{kb(d.bytes.length)}</span>
           </p>
           {d.key === 'ofp' && <p class="note">The original file.</p>}

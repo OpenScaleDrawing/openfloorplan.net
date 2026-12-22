@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { zipSync } from 'fflate';
 import { checkFresh } from '../../scripts/lib/app-build.mjs';
 import { fileFormat, fileFormats } from './file-formats.mjs';
 import { toolsDir } from './paths.mjs';
@@ -56,4 +57,37 @@ async function build() {
     plans.push({ id, title: JSON.parse(text).metadata?.name ?? id, svg: drawn.svg, downloads });
   }
   return plans;
+}
+
+/** The zip of every plan in every format, with a README carrying the licence. */
+export const DEMO_ZIP = 'open-floor-plan-examples.zip';
+
+/** @type {Promise<Uint8Array> | undefined} */
+let zipped;
+
+/** @returns {Promise<Uint8Array>} */
+export const demoZip = () => (zipped ??= makeZip());
+
+const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+
+// A fixed date for every entry, so a rebuild writes the same bytes.
+const ZIP_DATE = new Date('2026-12-21T12:00:00Z');
+
+async function makeZip() {
+  const plans = await demoPlans();
+  const readme = [
+    'Open Floor Plan examples',
+    '',
+    `${NUMBERS[plans.length] ?? plans.length} example floor plans from Open Floor Plan, each as an Open Floor Plan file and converted to`,
+    'SimpleDraw, OpenCalque and Sweet Home 3D. The converters are previews.',
+    'From https://openfloorplan.net/examples/, where each conversion\'s report lists what it leaves out or changes.',
+    '',
+    '© Lexi Creative Ltd. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/',
+    'The OpenCalque and Sweet Home 3D files do not include this notice, so it is given here.',
+    '',
+  ].join('\r\n');
+  /** @type {Record<string, [Uint8Array, { mtime: Date }]>} */
+  const entries = { 'open-floor-plan-examples/README.txt': [new TextEncoder().encode(readme), { mtime: ZIP_DATE }] };
+  for (const p of plans) for (const d of p.downloads) entries[`open-floor-plan-examples/${p.id}/${d.fileName}`] = [d.bytes, { mtime: ZIP_DATE }];
+  return zipSync(entries, { level: 9 });
 }

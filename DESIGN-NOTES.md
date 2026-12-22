@@ -156,6 +156,15 @@ runs no script and needs no CSP.
   outline (`stepOutline`), at group level: a group's heading, or its entries
   where it has none, with identical lines counted once. In production the page
   must carry no `[[` placeholder.
+- **One zip of everything** (`open-floor-plan-examples.zip`, built with `fflate`,
+  a dev dependency) holds every download and a README with the licence, which
+  the OpenCalque and Sweet Home 3D files cannot carry. Its entries have a fixed
+  date, so a rebuild writes the same bytes. `verify-dist` checks it holds every
+  other download.
+- **Downloads are counted** in production: each link carries
+  `data-goatcounter-click="download/<file>"`, which GoatCounter's `count.js`
+  binds on load and sends as an event. Clicks on the page only, not direct
+  fetches of a file's address. The privacy page says so while this page is built.
 - **The views** after the OFP drawing are screenshots committed as
   `public/images/examples/<plan>-<editor>-<2d|3d>.webp`, shown where present.
 - `examples` is no longer a reserved slug: its folder holds only addresses
