@@ -128,3 +128,35 @@ parse and an options object whose `type` is a getter: an engine that knows
 fetches nothing. A browser limitation is not a converter defect, so its
 message offers no report link. The probe's behaviour is verified in Chromium
 only.
+
+## The Examples page
+
+`/examples/` shows a few of OFP's example plans, each drawn, shown in the
+floor plan editors that open it, and offered in every format with that
+conversion's report. It is an ordinary `pages.mjs` page, so the publishing
+switch holds it back until its words are approved. It is not a `tool` page: it
+runs no script and needs no CSP.
+
+- **Its plans are pinned apart from the converters.** `demo-examples.json`
+  names one OpenFloorPlan commit and the SHA-256 of each file;
+  `fetch-demo-examples` stages them under `<toolsDir>/demo-examples/`, with the
+  same on-main rule as a converter pin. Moving the `spec` component's pin to
+  pick up new examples would also mean moving the converters' own pin of the
+  spec (`checkSpecPins`), which is a release of `ofp-converters`. The plans are
+  inputs, not code, so they move on their own. To change them, edit the commit
+  and hashes (`git cat-file blob <sha>:examples/<file> | sha256sum`).
+- **Converted at build time by the engine the tests use**
+  (`<toolsDir>/app-test/pipeline.mjs`, checked fresh), under the OFP file's
+  download name, so each download is byte for byte what the Converters page
+  makes from that file. Any failure, refusal or capped report fails the build.
+- **Downloads are static files** at `/examples/downloads/<name>`, written by
+  an Astro endpoint only when the page is built. `verify-dist` checks each link
+  has its file.
+- **The report reuses the Converters page's words** (`src/app/copy/`) and its
+  outline (`stepOutline`), at group level: a group's heading, or its entries
+  where it has none, with identical lines counted once. In production the page
+  must carry no `[[` placeholder.
+- **The views** after the OFP drawing are screenshots committed as
+  `public/images/examples/<plan>-<editor>-<2d|3d>.webp`, shown where present.
+- `examples` is no longer a reserved slug: its folder holds only addresses
+  below it. `tests/pages.test.mjs` fails if any page's folder gains an index.

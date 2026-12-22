@@ -1,0 +1,154 @@
+---
+// The Examples page: OFP's example plans, each drawn, shown in the editors
+// that open it, and offered in every format with that conversion's report.
+// Everything is made at build time (src/data/demo-examples.mjs); the page
+// runs no script. The report's words are the Converters page's.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Attribution from './Attribution.astro';
+import { converter as copy } from '../app/copy/converter.ts';
+import { staticCopy } from '../app/copy/static.ts';
+import { entryLine, stepOutline } from '../app/ui/steps.ts';
+import { demoPlans } from '../data/demo-examples.mjs';
+import { builtPages } from '../data/pages.mjs';
+
+interface Props { page: { title: string, published: boolean } }
+const { page } = Astro.props;
+
+const plans = await demoPlans();
+const converters = builtPages().some((p) => p.slug === 'converters');
+
+// One line per plan, in this site's words.
+const blurbs: Record<string, string> = {
+  '05-victorian-semi': 'A two-story Victorian semi-detached house: hall, living room with a bay window, kitchen and dining room downstairs, three bedrooms and a bathroom upstairs.',
+  '06-modern-open-plan-house': 'A two-story, four-bedroom house of about 232 m² (2,500 sq ft), with one open-plan kitchen, dining and living space across the back and a balcony upstairs.',
+  '07-city-apartment': 'A two-bedroom apartment of about 83 m² (890 sq ft) on the angled street corner of a city building, with windows on two sides.',
+  '08-loft-apartment': 'A loft in a converted industrial building: a double-height living area, with the bedroom and bathroom on a mezzanine reached by a straight staircase.',
+};
+for (const p of plans) if (!blurbs[p.id]) throw new Error(`no line for the example ${p.id}`);
+
+// The views of each plan, after the OFP drawing: screenshots committed under
+// public/images/examples/<plan>-<editor>-<view>.webp, shown where present.
+const VIEWS = [
+  ['simpledraw', '2d', 'SimpleDraw, 2D view'], ['simpledraw', '3d', 'SimpleDraw, 3D view'],
+  ['opencalque', '2d', 'OpenCalque, 2D view'], ['opencalque', '3d', 'OpenCalque, 3D view'],
+  ['sweethome3d', '2d', 'Sweet Home 3D, 2D view'], ['sweethome3d', '3d', 'Sweet Home 3D, 3D view'],
+] as const;
+const shots = (id: string) => VIEWS
+  .map(([app, view, caption]) => ({ src: `/images/examples/${id}-${app}-${view}.webp`, caption }))
+  .filter((s) => existsSync(join(process.cwd(), 'public', s.src)));
+
+const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`);
+
+/** A step's lines: each kind, then its groups' headings, or its entries where a group has none, identical lines counted once. */
+const outline = (step: any) => stepOutline(step.groups).map((k) => ({
+  kind: k.kind,
+  lines: k.groups.flatMap((g: any) => {
+    if (g.entries.count > g.entries.first.length) throw new Error(`a report list was capped (${step.from} to ${step.to})`);
+    // A heading that does not start with its count gets it, as the Converters page's list would show it.
+    if (g.group !== undefined) return [/^\d/.test(g.group) || g.entries.count < 2 ? g.group : `${g.group} (${g.entries.count})`];
+    const counts = new Map<string, number>();
+    for (const e of g.entries.first) counts.set(e.text, (counts.get(e.text) ?? 0) + 1);
+    return [...counts].map(([text, n]) => (n > 1 ? `${text} (${n})` : entryLine(g.entries.first.find((e: any) => e.text === text))));
+  }),
+}));
+---
+
+<section class="examples-intro">
+  {!page.published && <p class="eyebrow">Unpublished: preview builds only</p>}
+  <h1>{page.title}</h1>
+  <p>
+    Four floor plans saved in Open Floor Plan, each already converted to SimpleDraw, OpenCalque and
+    Sweet Home 3D. See each plan drawn and open in each floor plan editor, download it in any of the
+    four formats, and see what each conversion leaves out or changes.
+  </p>
+  <p>
+    The converters are previews.
+    {converters && <>They are the ones the <a href="/converters/">Converters page</a> uses, so converting an Open Floor Plan file there gives the same files.</>}
+  </p>
+  <p>
+    All four are invented homes, not surveys of real ones. They were added to Open Floor Plan after
+    the 0.0.1 draft and are valid 0.0.1 files. The examples published with the 0.0.1 draft are on
+    the <a href="/examples/0.0.1/">0.0.1 examples page</a>.
+  </p>
+  <nav aria-label="The examples">
+    <ul class="examples-toc">
+      {plans.map((p) => <li><a href={`#${p.id}`}>{p.title}</a></li>)}
+    </ul>
+  </nav>
+</section>
+
+{plans.map((p) => (
+  <section class="example" id={p.id} aria-labelledby={`${p.id}-title`}>
+    <h2 id={`${p.id}-title`}>{p.title}</h2>
+    <p>{blurbs[p.id]}</p>
+
+    <ul class="example-views" tabindex="0" aria-label={`Views of ${p.title}`}>
+      <li>
+        <figure>
+          <div class="example-drawing" role="img" aria-label={`${p.title}, drawn from its Open Floor Plan file`} set:html={p.svg} />
+          <figcaption>Open Floor Plan, drawn by this site</figcaption>
+        </figure>
+      </li>
+      {shots(p.id).map((s) => (
+        <li>
+          <figure>
+            <img src={s.src} alt={`${p.title} open in ${s.caption}`} loading="lazy" decoding="async" />
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    <h3>Download</h3>
+    <ul class="example-downloads">
+      {p.downloads.map((d) => (
+        <li>
+          <p>
+            <strong>{d.name}</strong>
+            {d.key !== 'ofp' && <span class="preview-mark">{staticCopy.preview}</span>}
+            {' '}<a href={`/examples/downloads/${d.fileName}`} download>{d.fileName}</a>
+            {' '}<span class="size">{kb(d.bytes.length)}</span>
+          </p>
+          {d.key === 'ofp' && <p class="note">The original file.</p>}
+          {d.steps.map((s: any) => (
+            <details>
+              <summary>{copy.stepCount(s.count, s.incomplete)}</summary>
+              {s.incompleteReason === 'converter-incomplete' && <p>{copy.notComplete}</p>}
+              {s.warnings.map((w: string) => <p>{w}</p>)}
+              {outline(s).map((k) => (
+                <>
+                  <h4>{copy.kind[k.kind as keyof typeof copy.kind]}</h4>
+                  <ul>{k.lines.map((l: string) => <li>{l}</li>)}</ul>
+                </>
+              ))}
+              {s.incomplete && s.lossesUrl && <p><a href={s.lossesUrl} rel="noopener">{staticCopy.converter.lossesLink}</a></p>}
+            </details>
+          ))}
+        </li>
+      ))}
+    </ul>
+    <Attribution />
+    <p class="attribution">The OpenCalque and Sweet Home 3D files do not include this notice.</p>
+  </section>
+))}
+
+<style>
+  .examples-intro { padding: 64px 0 0; max-width: 820px; }
+  .examples-toc { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 0; list-style: none; }
+  .example { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--rule); max-width: 960px; }
+  .example-views { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 0 12px; margin: 0; list-style: none; }
+  .example-views > li { flex: 0 0 min(100%, 720px); scroll-snap-align: start; }
+  .example-views figure { margin: 0; }
+  .example-views img, .example-drawing { display: block; width: 100%; height: 480px; object-fit: contain; background: #fff; border: 1px solid var(--rule); }
+  .example-drawing :global(svg) { width: 100%; height: 100%; }
+  .example-views figcaption { font-size: 14px; color: var(--ink-3); margin-top: 6px; }
+  .example-downloads { list-style: none; padding: 0; }
+  .example-downloads > li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .example-downloads p { margin: 0 0 4px; }
+  .preview-mark { margin-left: 8px; font-family: var(--mono); font-size: 13px; color: var(--accent); text-transform: uppercase; }
+  .size { font-family: var(--mono); font-size: 14px; color: var(--ink-3); }
+  .note { font-size: 15px; color: var(--ink-3); }
+  details { font-size: 15px; }
+  summary { cursor: pointer; }
+</style>

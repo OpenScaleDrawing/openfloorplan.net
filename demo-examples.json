@@ -1,0 +1,11 @@
+{
+  "repo": "OpenScaleDrawing/OpenFloorPlan",
+  "localStore": "OFP_REPO_DIR",
+  "commit": "6839f4063856731b56f1a6f962fc8bc1b1510b00",
+  "files": {
+    "examples/05-victorian-semi.json": "9237f7d6b0bb0abf207585e15726865f4625e2f48604ada0d7b5e9b58559f0b6",
+    "examples/06-modern-open-plan-house.json": "9b58e283b8daa675cd121bffdddf9fd4a4e65ad588e71996ed91df6cf0c8d574",
+    "examples/07-city-apartment.json": "03ecb7c48634cac853ca7666efe5cb39747f5f3a3f03c00b29ed5758fd94bbee",
+    "examples/08-loft-apartment.json": "75c260d77f4299466a64b73f2d02f6c072138dc223da7aab1a90d085004f225f"
+  }
+}
