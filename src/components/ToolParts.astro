@@ -30,7 +30,7 @@ const simpledraw = fileFormat('simpledraw').name;
     {converter && <li>{c.limits.editorElements(simpledraw, MAX_SIMPLEDRAW_ELEMENTS)}</li>}
     <li>{c.limits.rings(MAX_RING_POINTS, MAX_TOTAL_RING_POINTS)}</li>
     {converter && <li>{c.limits.editorPolygon(simpledraw, MAX_RING_POINTS)}</li>}
-    <li>{c.limits.time(TIME_LIMIT_MS / 1000)}</li>
+    <li>{c.limits.time[page](TIME_LIMIT_MS / 1000)}</li>
     <li>{c.limits.svg(MAX_SVG_CHARS / 1_000_000)}</li>
   </ul>
 </details>

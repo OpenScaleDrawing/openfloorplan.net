@@ -20,7 +20,10 @@ export const staticCopy = {
     editorElements: (editor: string, n: number) => `${editor} files: up to ${fmt(n)} elements, read or written`,
     rings: (one: number, all: number) => `Up to ${fmt(one)} points in one outline, and ${fmt(all)} in all`,
     editorPolygon: (editor: string, n: number) => `${editor} files: up to ${fmt(n)} points in one shape, holes included`,
-    time: (s: number) => `${s} seconds for a conversion or a check, and ${s} for each drawing`,
+    time: {
+      converter: (s: number) => `${s} seconds for a conversion, and ${s} for each drawing`,
+      viewer: (s: number) => `${s} seconds to check a file, and ${s} to draw it`,
+    },
     svg: (m: number) => `Drawings up to ${fmt(m)} million characters of SVG are shown on the page`,
   },
   preview: 'Preview',
