@@ -30,23 +30,25 @@ const [why, about] = faqSections;
     <h2>{why.title}</h2>
     <p>
       A floor plan is more than a picture. You may want to change it, furnish
-      it, or view it in 3D. For each of these, there might be a different bit
-      of software that is best suited to the task, or you might want to share
-      your drawing with people who use different software. For that, a file
-      has to say what things are: this line is a wall, this gap is a door,
-      this room is the kitchen. To show a plan in 3D, it also needs heights
-      and materials.
+      it, or view it in 3D. For this, your floor plan software needs an
+      internal model of what the lines on a floor plan represent: this line is
+      a wall, 2.4 m high; this gap is a door; this rectangle is a table, and
+      so on.
     </p>
     <p>
-      Most floor plan tools save their data in a proprietary format, which
-      locks you into that tool. There are very few open formats that hold
-      this detail. The
-      one format that does include this detail is IFC (BIM), but it’s a
-      complex standard, intended for representation of detailed structural
-      information about a building. Open Floor Plan (OFP) is far simpler, and
-      easier to convert to and from the data formats used by most floor plan
-      tools.
+      Most floor plan tools can output your floor plan in two different ways:
+      as image files that you can share wherever you like, but which don’t
+      contain any of this embedded information about what the lines mean; or
+      as a save file which records all the information, but in a proprietary
+      format which locks you into using that tool.
     </p>
+    <p>
+      Open Floor Plan (OFP) offers the best of both worlds: a data format that
+      stores full information about what the drawing represents, but is also
+      an open standard that means you aren’t locked into any one particular
+      tool.
+    </p>
+    <p>Other formats cover part of this. Here is how they compare:</p>
     <div class="faq-table">
       <table>
         <thead>
