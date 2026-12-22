@@ -233,6 +233,20 @@ const emptyMenuLinks = html.filter((p) => {
 });
 check(!emptyMenuLinks.length, `every page has a menu whose links all have text${emptyMenuLinks.length ? ` (not: ${emptyMenuLinks.join(', ')})` : ''}`);
 
+// ---- The Examples page: its downloads are built and linked, and, published,
+// it carries no placeholder (its report reuses the Converters page's words).
+if (builtPages().some((p) => p.slug === 'examples')) {
+  expected += 2;
+  const page = text('examples/index.html');
+  const downloads = [...page.matchAll(/href="(\/examples\/downloads\/[^"]+)"/g)].map((m) => m[1]);
+  const files = exists('examples/downloads') ? readdirSync(join(outDir, 'examples', 'downloads')) : [];
+  check(
+    downloads.length > 0 && downloads.length === files.length && downloads.every((d) => files.includes(d.split('/').pop())),
+    `examples: ${files.length} downloads built, ${downloads.length} linked, each to a built file`,
+  );
+  check(!production || !page.includes('[['), 'examples: no placeholder left (production)');
+}
+
 // ---- The tool pages (scripts/lib/verify-tools.mjs).
 const built = builtPages();
 const published = built.filter((p) => p.tool && p.published);

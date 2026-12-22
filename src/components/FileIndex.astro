@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Attribution from './Attribution.astro';
 import Superseded from './Superseded.astro';
 import { folder, isLatest, latest } from '../data/published.mjs';
+import { builtPages } from '../data/pages.mjs';
 import { renderMarkdown, siblingLinks } from '../lib/markdown.mjs';
 import { site } from '../site.mjs';
 
@@ -15,6 +16,7 @@ interface Props {
 const { kind, version } = Astro.props;
 const base = `/${kind}/${version}/`;
 const { files, readme } = folder(kind, version);
+const examplesPage = builtPages().some((p) => p.slug === 'examples');
 const rendered = readme
   ? await renderMarkdown(readme, {
       where: `${kind}/${version}/README.md`,
@@ -41,8 +43,9 @@ const noindex = kind === 'conformance' || !current;
   <article class="doc">
     {!current && <Superseded latest={latest()} href={`/${kind}/${latest()}/`} />}
     {rendered ? <Fragment set:html={rendered.html} /> : <h1>{label}, version {version}</h1>}
-    {kind === 'examples' && (
-      <p>There are no pictures of these examples yet. Drawings of each one are coming soon.</p>
+    {kind === 'examples' && (examplesPage
+      ? <p>Four more example plans, drawn and converted to other formats, are on the <a href="/examples/">Examples page</a>.</p>
+      : <p>There are no pictures of these examples yet. Drawings of each one are coming soon.</p>
     )}
     {validatorUrl && (
       <p>

@@ -12,6 +12,7 @@ export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
   { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false,
     tool: 'converter' },
+  { slug: 'examples', nav: 'Examples', title: 'Examples', description: 'Four floor plans in Open Floor Plan, already converted to SimpleDraw, OpenCalque and Sweet Home 3D. See each one drawn and download it in any format.', published: false },
   { slug: 'viewer', title: 'Viewer', description: 'Placeholder.', published: false,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
@@ -20,9 +21,13 @@ export const pages = [
   { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Placeholder.', published: false },
 ];
 
-/** Routes that already exist as folders or files; a page slug must not take one. */
+/**
+ * Routes that already exist as folders or files; a page slug must not take one.
+ * `examples` is a page: its folder holds only addresses below it (the version
+ * indexes and the Examples page's downloads), never an index of its own.
+ */
 export const reservedSlugs = [
-  'spec', 'privacy', 'schema', 'examples', 'conformance', '404', 'llms.txt', 'robots.txt',
+  'spec', 'privacy', 'schema', 'conformance', '404', 'llms.txt', 'robots.txt',
   'validator', 'app', 'vendor',
 ];
 
