@@ -12,6 +12,7 @@ export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
   { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false,
     tool: 'converter' },
+  { slug: 'editors', nav: 'Editors', title: 'Floor plan editors', description: 'The floor plan editors Open Floor Plan converts to and from: OpenCalque, SimpleDraw and Sweet Home 3D. What converts, and what is lost each way.', published: false },
   { slug: 'viewer', title: 'Viewer', description: 'Placeholder.', published: false,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
