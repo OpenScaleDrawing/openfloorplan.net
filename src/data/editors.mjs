@@ -56,9 +56,7 @@ export const editors = Object.freeze([
     fromOfp: [
       'The same kinds of element are not converted yet: shapes, curves, areas, compass roses, scale bars, images and free-standing measurements. The rest of the plan converts, and the report lists each one left out.',
     ],
-    notes: [
-      'Every conversion comes with a report of what the other format does not hold.',
-    ],
+    notes: [],
   },
   {
     format: 'sweethome3d',
