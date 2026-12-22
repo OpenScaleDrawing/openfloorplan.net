@@ -38,6 +38,8 @@ const shots = (id: string) => VIEWS
   .map(([app, view, caption]) => ({ src: `/images/examples/${id}-${app}-${view}.webp`, caption }))
   .filter((s) => existsSync(join(process.cwd(), 'public', s.src)));
 
+const anyShots = plans.some((p) => shots(p.id).length > 0);
+
 const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`);
 
 /** A step's lines: each kind, then its groups' headings, or its entries where a group has none, identical lines counted once. */
@@ -59,8 +61,8 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
   <h1>{page.title}</h1>
   <p>
     Four floor plans saved in Open Floor Plan, each already converted to SimpleDraw, OpenCalque and
-    Sweet Home 3D. See each plan drawn and open in each floor plan editor, download it in any of the
-    four formats, and see what each conversion leaves out or changes.
+    Sweet Home 3D. See each plan drawn{anyShots && ' and open in each floor plan editor'}, download it
+    in any of the four formats, and see what each conversion leaves out or changes.
   </p>
   <p>
     The converters are previews.
