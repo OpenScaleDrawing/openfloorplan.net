@@ -27,6 +27,8 @@ const CHECKS: Record<'schema' | 'reference' | 'ring' | 'warnings', string> = {
 export const common = {
   reading: (name: string) => `Reading ${name}…`,
   readAs: (format: string) => `Read as a ${format} file.`,
+  // The chosen file, in the drop box: its name, then its format once read.
+  chosenFile: (name: string, format?: string) => (format ? `${name}: a ${format} file` : name),
   browserTooOld: 'This browser can\'t run the converter. Try an up-to-date browser.',
   noDeflateRaw: 'This browser can\'t open zipped Sweet Home 3D files. Try an up-to-date browser.',
   notOfp: 'This is not an Open Floor Plan file.',

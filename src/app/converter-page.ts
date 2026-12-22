@@ -32,6 +32,8 @@ function start (root: HTMLElement): void {
     live: $(root, 'live'),
     unsupported: $(root, 'unsupported'),
     drop: $(root, 'drop'),
+    dropFile: $(root, 'drop-file'),
+    dropPrompt: $(root, 'drop-prompt'),
     to: $<HTMLSelectElement>(root, 'to'),
     convert: $<HTMLButtonElement>(root, 'convert'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
@@ -49,7 +51,9 @@ function start (root: HTMLElement): void {
     drawingNote: $(root, 'drawing-note'),
     drawingLink: $<HTMLAnchorElement>(root, 'drawing-link'),
     rendererList: $(root, 'renderer-list'),
-  }
+  }  // The drop box's own prompt, as built; it changes once a file is chosen.
+  const staticDrop = el.dropPrompt.textContent ?? ''
+
 
   let state: ConverterState = { name: 'empty' }
   let worker: FileWorker | undefined
@@ -90,6 +94,10 @@ function start (root: HTMLElement): void {
     setLive(el.live, converterLive(s, formatName))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
+    const chosen = 'file' in s && s.file !== undefined ? common.chosenFile(s.file, 'from' in s ? formatName(s.from) : undefined) : ''
+    setText(el.dropFile, chosen)
+    show(el.dropFile, chosen !== '')
+    setText(el.dropPrompt, chosen ? el.dropPrompt.dataset.another ?? '' : staticDrop)
     // The reducer's own rules: Convert stays off in done until "to" changes.
     const pickable = canPick(s)
     el.to.disabled = !pickable

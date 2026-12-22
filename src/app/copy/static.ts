@@ -12,6 +12,7 @@ export const staticCopy = {
     viewer: 'This browser can\'t run the viewer. Try an up-to-date browser.',
   },
   drop: 'Choose a file, or drop one here',
+  dropAnother: 'Choose another file, or drop one here',
   limits: {
     title: 'Limits',
     fileBytes: (mb: number) => `Files up to ${fmt(mb)} MB`,

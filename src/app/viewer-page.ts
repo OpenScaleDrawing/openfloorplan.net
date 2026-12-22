@@ -30,6 +30,8 @@ function start (root: HTMLElement): void {
     live: $(root, 'live'),
     unsupported: $(root, 'unsupported'),
     drop: $(root, 'drop'),
+    dropFile: $(root, 'drop-file'),
+    dropPrompt: $(root, 'drop-prompt'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
     reason: $(root, 'reason'),
     converterLink: $(root, 'converter-link'),
@@ -48,7 +50,9 @@ function start (root: HTMLElement): void {
     downloadStatus: $(root, 'download-status'),
     downloadCancel: $<HTMLButtonElement>(root, 'download-cancel'),
     zoom: $(root, 'zoom'),
-  }
+  }  // The drop box's own prompt, as built; it changes once a file is chosen.
+  const staticDrop = el.dropPrompt.textContent ?? ''
+
 
   let state: ViewerState = { name: 'empty' }
   let worker: FileWorker | undefined
@@ -71,6 +75,10 @@ function start (root: HTMLElement): void {
     setLive(el.live, viewerLive(s, VERSION))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
+    const chosen = 'file' in s ? common.chosenFile(s.file, s.name === 'other-format' ? s.format : undefined) : ''
+    setText(el.dropFile, chosen)
+    show(el.dropFile, chosen !== '')
+    setText(el.dropPrompt, chosen ? el.dropPrompt.dataset.another ?? '' : staticDrop)
     const preparing = 'download' in s && s.download === 'preparing'
     show(el.cancel, s.name === 'checking')
     show(el.downloadCancel, preparing)

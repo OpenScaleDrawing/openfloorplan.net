@@ -25,9 +25,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
 <section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
   <p class="tool-banner tool-preview-banner" data-tool-part="preview-banner">{c.converter.banner}</p>
   <slot name="intro"><p>{c.converter.intro}</p></slot>
-  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment></ToolParts>
-
-  <div class="tool-controls">
+  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment><div class="tool-controls" slot="beside">
     <label>{c.converter.convertTo}
       <select data-ref="to" disabled>
         <option value="">{c.converter.chooseFormat}</option>
@@ -36,7 +34,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
     </label>
     <button type="button" data-ref="convert" disabled>{c.converter.convert}</button>
     <button type="button" data-ref="cancel" hidden>{c.converter.cancel}</button>
-  </div>
+  </div></ToolParts>
 
   <div class="tool-error" data-ref="error" hidden>
     <p data-ref="failed-step"></p>
@@ -80,6 +78,5 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
   .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
   .tool .drawing-box svg { display: block; width: 100%; height: auto; margin-inline: auto; }
   .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
-  .tool .tool-preview-banner { border: 1px solid currentColor; padding: 8px 12px; }
   .tool .tool-small-heading { font-size: 1rem; margin: 24px 0 8px; }
 </style>
