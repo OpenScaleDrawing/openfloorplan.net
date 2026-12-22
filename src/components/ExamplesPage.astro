@@ -12,6 +12,7 @@ import { entryLine, stepOutline } from '../app/ui/steps.ts';
 import { demoPlans } from '../data/demo-examples.mjs';
 import { builtPages } from '../data/pages.mjs';
 import { latest } from '../data/published.mjs';
+import { site } from '../site.mjs';
 
 interface Props { page: { title: string, published: boolean } }
 const { page } = Astro.props;
@@ -66,7 +67,7 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
     download it in any of the four formats, and see what each conversion leaves out or changes.
   </p>
   <p>
-    Every converter is a preview.
+    Every converter is a preview: built, but rough, and it will change as the format does.
     {converters && <>They are the ones the <a href="/converters/">Converters page</a> uses, so converting one of these Open Floor Plan files there gives the same files.</>}
   </p>
   <nav aria-label="The examples">
@@ -137,6 +138,10 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
   <p>
     They are written in the 0.0.1 draft of the format but were added after it was published. The
     examples published with 0.0.1 are on the <a href="/examples/0.0.1/">0.0.1 examples page</a>.
+  </p>
+  <p>
+    If you make a floor plan editor, we'd like to hear from you:
+    <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
   </p>
 </section>
 
