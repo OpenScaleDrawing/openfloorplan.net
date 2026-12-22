@@ -24,10 +24,13 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
     : <p data-ref="converter-link" hidden></p>}
 
   <div data-ref="shown" hidden>
-    <p class="tool-verdict"><strong data-ref="verdict"></strong> <span data-tool-part="checks-version">{c.viewer.checksLine} <code>{pins.spec.short}</code></span></p>
+    <p class="tool-verdict"><strong data-ref="verdict"></strong> <span class="tool-version" data-tool-part="checks-version">{c.viewer.checksLine} {c.version} <code>{pins.spec.short}</code></span></p>
     <ul data-ref="problems"></ul>
     <ul data-ref="info"></ul>
-    <ul data-ref="warnings"></ul>
+    <details data-ref="warnings-box" hidden>
+      <summary data-ref="warnings-summary"></summary>
+      <ul data-ref="warnings"></ul>
+    </details>
   </div>
 
   <div class="tool-drawing-area">
@@ -39,7 +42,7 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
     <div class="drawing-box" data-ref="drawing" role="region" aria-label={c.viewer.drawingLabel}></div>
     <p data-ref="drawing-note"></p>
     <a data-ref="report-link" hidden rel="noopener" target="_blank">{c.reportThis}</a>
-    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <code>{pins.renderer.short}</code></p>
+    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <span class="tool-version">{c.version} <code>{pins.renderer.short}</code></span></p>
     <div data-ref="renderer-list"></div>
     <button type="button" data-ref="download-svg" hidden>{c.viewer.downloadSvg}</button>
     <button type="button" data-ref="download-cancel" hidden>{c.viewer.cancel}</button>

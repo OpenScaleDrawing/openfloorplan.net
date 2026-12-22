@@ -15,7 +15,7 @@ import type { FormatKey } from './report/shape.ts'
 import { browserLimit, probeSupport } from './support.ts'
 import { canConvert, canPick, converterLive, converterStep, runningConverter, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
 import { $, clear, clearDrawing, fileWorker, fillList, insertSvg, make, readPins, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
-import { entryLine, stepOutline } from './ui/steps.ts'
+import { groupedLine, stepOutline, stepSummary } from './ui/steps.ts'
 import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
 
 const root = document.querySelector<HTMLElement>('[data-tool="converter"]')
@@ -217,9 +217,15 @@ function start (root: HTMLElement): void {
   function fillSteps (steps: CappedStep[]): void {
     clear(el.steps)
     steps.forEach((s, i) => {
-      const sec = make('section', undefined, { 'data-step': String(i + 1) })
-      sec.appendChild(make('h3', copy.stepTitle(i + 1, steps.length, formatName(s.from), formatName(s.to))))
-      sec.appendChild(make('p', copy.stepCount(s.count, s.incomplete), { 'data-ref': 'step-count' }))
+      // One line per step, which opens to the detail.
+      const box = make('details', undefined, { 'data-step': String(i + 1) })
+      const summary = make('summary')
+      summary.appendChild(make('strong', copy.stepTitle(i + 1, steps.length, formatName(s.from), formatName(s.to))))
+      summary.appendChild(document.createTextNode(': '))
+      summary.appendChild(make('span', stepSummary(s), { 'data-ref': 'step-count' }))
+      box.appendChild(summary)
+      const sec = make('section')
+      box.appendChild(sec)
       // Why the step may be incomplete: the converter does not list everything, or a best-effort read.
       if (s.incompleteReason === 'converter-incomplete') sec.appendChild(make('p', copy.notComplete, { 'data-ref': 'step-incomplete' }))
       for (const w of s.warnings) sec.appendChild(make('p', w, { 'data-ref': 'step-warning' }))
@@ -228,13 +234,13 @@ function start (root: HTMLElement): void {
         for (const g of k.groups) {
           if (g.group !== undefined) sec.appendChild(make('h5', g.group))
           const ul = make('ul')
-          fillList(ul, g.entries, entryLine)
+          fillList(ul, g.entries, (e) => groupedLine(e, g.group))
           sec.appendChild(ul)
         }
       }
       const losses = root.querySelector<HTMLAnchorElement>(`[data-losses="${s.from}-${s.to}"]`)
       if (losses && s.incomplete) { const a = losses.cloneNode(true) as HTMLAnchorElement; a.hidden = false; sec.appendChild(a) }
-      el.steps.appendChild(sec)
+      el.steps.appendChild(box)
     })
   }
 

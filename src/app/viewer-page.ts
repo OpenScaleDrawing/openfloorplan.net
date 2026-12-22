@@ -38,6 +38,8 @@ function start (root: HTMLElement): void {
     problems: $(root, 'problems'),
     info: $(root, 'info'),
     warnings: $(root, 'warnings'),
+    warningsBox: $(root, 'warnings-box'),
+    warningsSummary: $(root, 'warnings-summary'),
     drawing: $(root, 'drawing'),
     drawingNote: $(root, 'drawing-note'),
     link: $<HTMLAnchorElement>(root, 'report-link'),
@@ -97,6 +99,7 @@ function start (root: HTMLElement): void {
 
   const clearAll = (): void => {
     for (const e of [el.problems, el.info, el.warnings, el.rendererList]) clear(e)
+    show(el.warningsBox, false)
     clearDrawing(el.drawing)
     scale = 1
   }
@@ -135,6 +138,9 @@ function start (root: HTMLElement): void {
     fillList(el.problems, c.problems, (p) => p)
     fillList(el.info, { count: c.info.length, first: c.info }, (p) => p)
     fillList(el.warnings, c.warnings, (p) => p)
+    // Warnings never change the verdict: one line, which opens to the list.
+    setText(el.warningsSummary, copy.warnings(c.warnings.count))
+    show(el.warningsBox, c.warnings.count > 0)
     dispatch({ type: 'verdict', verdict: { valid: c.valid, problems: c.problemCount } })
     return true
   }

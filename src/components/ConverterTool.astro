@@ -23,6 +23,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
 ---
 
 <section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
+  <p class="tool-banner tool-preview-banner" data-tool-part="preview-banner">{c.converter.banner}</p>
   <slot name="intro"><p>{c.converter.intro}</p></slot>
   <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment></ToolParts>
 
@@ -30,7 +31,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
     <label>{c.converter.convertTo}
       <select data-ref="to" disabled>
         <option value="">{c.converter.chooseFormat}</option>
-        {fileFormats.map((f) => <option value={f.key}>{f.name} {c.preview}</option>)}
+        {fileFormats.map((f) => <option value={f.key}>{c.previewOption(f.name)}</option>)}
       </select>
     </label>
     <button type="button" data-ref="convert" disabled>{c.converter.convert}</button>
@@ -55,15 +56,16 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
     <div class="drawing-box" data-ref="drawing" role="region" aria-label={c.converter.drawingLabel}></div>
     <p data-ref="drawing-note"></p>
     <a data-ref="drawing-link" hidden rel="noopener" target="_blank">{c.reportThis}</a>
-    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <code>{short('renderer')}</code></p>
+    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <span class="tool-version">{c.version} <code>{short('renderer')}</code></span></p>
     <div data-ref="renderer-list"></div>
   </div>
 
+  <h2 class="tool-small-heading">{c.converter.convertersTitle}</h2>
   <ul class="tool-converters" data-tool-part="converter-list">
     {converters.map((f) => (
       <li data-converter={f.key}>
         {f.name} <span data-tool-part="preview-mark">{c.preview}</span>
-        <code data-tool-part="converter-version">{short(f.component)}</code>
+        <span class="tool-version">{c.version} <code data-tool-part="converter-version">{short(f.component)}</code></span>
       </li>
     ))}
   </ul>
@@ -78,4 +80,6 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
   .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
   .tool .drawing-box svg { display: block; width: 100%; height: auto; margin-inline: auto; }
   .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  .tool .tool-preview-banner { border: 1px solid currentColor; padding: 8px 12px; }
+  .tool .tool-small-heading { font-size: 1rem; margin: 24px 0 8px; }
 </style>

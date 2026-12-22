@@ -18,7 +18,7 @@ describe('converter reducer', () => {
     expect(canConvert(s)).toBe(false);
     expect(run(converterStep, [{ type: 'pick', to: 'simpledraw' }], s).to).toBeUndefined();
     expect(canConvert(run(converterStep, [{ type: 'pick', to: 'ofp' }], s))).toBe(true);
-    expect(converterLive(s, name)).toBe('[[read as SimpleDraw]]');
+    expect(converterLive(s, name)).toBe('Read as a SimpleDraw file.');
   });
 
   test('an OFP-like hint reaches refused-read with the hint as its reason, and offers the link', () => {
@@ -29,7 +29,7 @@ describe('converter reducer', () => {
 
   test('converting shows its step; Cancel returns to read and sends no event', () => {
     let s = run(converterStep, [...read, { type: 'pick', to: 'opencalque' }, { type: 'convert', steps: 2 }, { type: 'step', n: 2 }]);
-    expect(converterLive(s, name)).toBe('[[converting, step 2 of 2]]');
+    expect(converterLive(s, name)).toBe('Converting, step 2 of 2…');
     const t = converterStep(s, { type: 'cancel' });
     expect(t.state).toEqual({ name: 'read', file: 'k.json', from: 'simpledraw', to: 'opencalque' });
     expect(t.event).toBeUndefined();
@@ -53,7 +53,7 @@ describe('converter reducer', () => {
     const t = converterStep(done, { type: 'cancel' });
     expect(t.state).toMatchObject({ name: 'done', drawing: { state: 'too-complex' } });
     expect(t.event).toBeUndefined();
-    expect(converterLive(done, name)).toBe('[[ready: k.ofp.json]]');
+    expect(converterLive(done, name)).toBe('Done. k.ofp.json is ready to download.');
   });
 
   test('changing "to" in done clears the result', () => {
@@ -84,9 +84,9 @@ describe('viewer reducer', () => {
 
   test('verdict counts, singular and plural', () => {
     const one = run(viewerStep, [...checking, { type: 'verdict', verdict: { valid: false, problems: 1 } }, { type: 'render', result: 'rejected' }]);
-    expect(viewerLive(one, '0.0.1')).toBe('[[Not valid OFP 0.0.1: 1 problem]]');
+    expect(viewerLive(one, '0.0.1')).toBe('Not valid OFP 0.0.1: 1 problem');
     const two = run(viewerStep, [...checking, { type: 'verdict', verdict: { valid: false, problems: 2 } }, { type: 'render', result: 'drawn' }]);
-    expect(viewerLive(two, '0.0.1')).toBe('[[not valid: 2 problems; drawn]]');
+    expect(viewerLive(two, '0.0.1')).toBe('Not valid: 2 problems. Drawn below.');
   });
 
   test('Cancel of the check job returns to empty; Cancel of the render keeps the verdict; neither sends an event', () => {
@@ -94,20 +94,20 @@ describe('viewer reducer', () => {
     const t = viewerStep(run(viewerStep, [...checking, { type: 'verdict', verdict: { valid: true, problems: 0 } }]), { type: 'render', result: 'cancelled' });
     expect(t).toEqual({ state: { name: 'verdict-only', file: 'a.ofp.json', verdict: { valid: true, problems: 0 } } });
     // The verdict is still said, then why there is no drawing.
-    expect(viewerLive(t.state, '0.0.1')).toBe(`[[Valid OFP 0.0.1]] ${common.tooComplexToDraw}`);
+    expect(viewerLive(t.state, '0.0.1')).toBe(`Valid OFP 0.0.1 ${common.tooComplexToDraw}`);
   });
 
   test('Download SVG keeps the shown state through its failures, with a message', () => {
     let s = run(viewerStep, [...checking, { type: 'verdict', verdict: { valid: true, problems: 0 } }, { type: 'render', result: 'drawn' }]);
     s = run(viewerStep, [{ type: 'download-start' }], s);
-    expect(viewerLive(s, '0.0.1')).toBe('[[preparing…]]');
+    expect(viewerLive(s, '0.0.1')).toBe('Preparing the SVG…');
     s = run(viewerStep, [{ type: 'download-failed', why: 'timeout' }], s);
     expect(s).toMatchObject({ name: 'shown-valid', download: 'failed' });
-    expect(viewerLive(s, '0.0.1')).toBe('[[could not prepare the SVG; try again]]');
+    expect(viewerLive(s, '0.0.1')).toBe('The SVG could not be prepared. Try again.');
     s = run(viewerStep, [{ type: 'download-start' }, { type: 'download-failed', why: 'unreadable' }], s);
-    expect(viewerLive(s, '0.0.1')).toBe('[[could not read the file again]]');
+    expect(viewerLive(s, '0.0.1')).toBe('The file could not be read again. Choose it again.');
     s = run(viewerStep, [{ type: 'download-start' }, { type: 'download-done' }], s);
-    expect(viewerLive(s, '0.0.1')).toBe('[[valid; drawn]]');
+    expect(viewerLive(s, '0.0.1')).toBe('Valid. Drawn below.');
   });
 });
 

@@ -6,6 +6,8 @@ import { deflateRawSync } from 'node:zlib';
 import { chooseFile, convert, drawingSettled, open, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
+const C = P.converterCopy;
+const V = P.viewerCopy;
 
 const sample = (n) => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', n);
 
@@ -20,7 +22,13 @@ test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both s
   for (const s of order) ys.push(await page.locator(s).evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   await expect(page.locator('[data-ref="download"]')).toHaveAttribute('download', 'kitchen.sh3d');
-  // Step 2 says why it may be incomplete, and links what the converter loses.
+  // Each step is one closed line; opened, step 2 says why it may be incomplete,
+  // and links what the converter loses.
+  for (const step of ['1', '2']) {
+    await expect(page.locator(`[data-step="${step}"]`)).not.toHaveAttribute('open', '');
+    await expect(page.locator(`[data-step="${step}"] [data-ref="step-count"]`)).toBeVisible();
+    await page.locator(`[data-step="${step}"] summary`).click();
+  }
   await expect(page.locator('[data-step="2"] [data-ref="step-incomplete"]')).toBeVisible();
   await expect(page.locator('[data-step="2"] a[data-losses]')).toBeVisible();
   // Every converter heading sits under a kind heading.
@@ -64,7 +72,7 @@ test('Download SVG has its own Cancel beside it; focus stays with the download',
   await page.click('[data-ref="download-cancel"]');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
   await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(1);
-  await expect(page.locator('[data-ref="live"]')).toHaveText('[[could not prepare the SVG; try again]]');
+  await expect(page.locator('[data-ref="live"]')).toHaveText(V.couldNotPrepare);
   await expect(page.locator('[data-ref="download-svg"]')).toBeFocused();
 });
 
@@ -107,7 +115,7 @@ test('a conversion that fails at step 2 says so, naming that step', async ({ pag
   await chooseFile(page, 'walls.sh3d', Buffer.from(sh.bytes));
   await convert(page, 'simpledraw');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'refused');
-  await expect(page.locator('[data-ref="failed-step"]')).toHaveText('[[step 2 of 2 failed: Open Floor Plan to SimpleDraw]]');
+  await expect(page.locator('[data-ref="failed-step"]')).toHaveText(C.failedAt(2, 2, 'Open Floor Plan', 'SimpleDraw'));
 });
 
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {

@@ -1,6 +1,7 @@
 // Why a file is refused before any converter runs, in the page's words. Shared
 // by the page and the worker, so it stays free of converter code.
 
+import { fileFormat } from '../data/file-formats.mjs'
 import { common } from './copy/common.ts'
 import type { Detection } from './detect.ts'
 import type { LimitBreach } from './limits.ts'
@@ -13,7 +14,8 @@ export function limitText (b: LimitBreach): string {
     case 'elements': return common.tooManyElements(b.value, b.max)
     case 'ring-points': return common.ringTooLong(b.value, b.max)
     case 'total-ring-points': return common.tooManyRingPoints(b.value, b.max)
-    case 'polygon-points': return common.polygonTooLarge(b.value, b.max)
+    // Only SimpleDraw declares a limit on one polygon's points today.
+    case 'polygon-points': return common.polygonTooLarge(fileFormat('simpledraw').name, b.value, b.max)
     case 'sh3d-size': return common.sh3dTooLarge(b.max)
   }
 }
