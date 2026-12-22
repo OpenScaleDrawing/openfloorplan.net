@@ -26,7 +26,7 @@ const simpledraw = fileFormat('simpledraw').name;
   <ul class="tool-limits" data-tool-part="limits">
     <li>{c.limits.fileBytes(MAX_FILE_BYTES / 1_000_000)}</li>
     {converter && <li>{c.limits.homeXml(MAX_HOME_XML_BYTES / 1_000_000)}</li>}
-    <li>{c.limits.elements(MAX_ELEMENTS)}</li>
+    <li>{c.limits.elements[page](MAX_ELEMENTS)}</li>
     {converter && <li>{c.limits.editorElements(simpledraw, MAX_SIMPLEDRAW_ELEMENTS)}</li>}
     <li>{c.limits.rings(MAX_RING_POINTS, MAX_TOTAL_RING_POINTS)}</li>
     {converter && <li>{c.limits.editorPolygon(simpledraw, MAX_RING_POINTS)}</li>}

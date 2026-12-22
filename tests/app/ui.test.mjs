@@ -129,3 +129,8 @@ describe('zoom', () => {
     expect(Math.abs(after.y - before.y)).toBeLessThan(1e-9);
   });
 });
+
+test('a failure before any verdict is announced as the check failing, after one as the drawing failing', () => {
+  expect(viewerLive({ name: 'render-failed', file: 'f', link: null }, '0.0.1')).toBe(common.viewerBug);
+  expect(viewerLive({ name: 'render-failed', file: 'f', verdict: { valid: true, problems: 0 }, link: null }, '0.0.1')).toBe(common.rendererBug);
+});

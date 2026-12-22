@@ -16,7 +16,11 @@ export const staticCopy = {
     title: 'Limits',
     fileBytes: (mb: number) => `Files up to ${fmt(mb)} MB`,
     homeXml: (mb: number) => `Sweet Home 3D plans up to ${fmt(mb)} MB unpacked`,
-    elements: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in a file`,
+    elements: {
+      // Sweet Home 3D's size is measured differently, so its files are not named here.
+      converter: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in an Open Floor Plan or OpenCalque file`,
+      viewer: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in a file`,
+    },
     editorElements: (editor: string, n: number) => `${editor} files: up to ${fmt(n)} elements, read or written`,
     rings: (one: number, all: number) => `Up to ${fmt(one)} points in one outline, and ${fmt(all)} in all`,
     editorPolygon: (editor: string, n: number) => `${editor} files: up to ${fmt(n)} points in one shape, holes included`,
@@ -46,7 +50,7 @@ export const staticCopy = {
     viewerLink: 'Check or view an Open Floor Plan file on the Viewer page',
   },
   viewer: {
-    intro: 'Choose an Open Floor Plan file to check it with OFP 0.0.1\'s published checks and see it drawn. The drawing is a preview: it lists anything it leaves out. For a file from a floor plan editor, convert it first on the Converters page.',
+    intro: 'Choose an Open Floor Plan file to check it with OFP 0.0.1\'s published checks and see it drawn. The drawing is a preview. For a file from a floor plan editor, convert it first on the Converters page.',
     privacy: 'Your file stays in your browser. We do not receive it.',
     cancel: 'Cancel',
     converterLink: 'Convert it to Open Floor Plan on the Converters page',
@@ -60,7 +64,7 @@ export const staticCopy = {
   /** The privacy page's paragraph about the tool pages, in its parts; each part is a whole sentence. */
   privacyPage: {
     converters: 'Files you convert on the Converters page stay in your browser, and we do not receive them. Each conversion is counted as a visit, named by its two formats and whether it succeeded, was refused or failed.',
-    viewer: 'Files you view on the Viewer page stay in your browser, and we do not receive them. Each file viewed is counted as a visit, named by whether it was valid and whether it reached a drawing.',
+    viewer: 'Files you view on the Viewer page stay in your browser, and we do not receive them. Each file viewed is counted as a visit, named by whether it was drawn, drawn with problems found, or not drawn.',
     common: 'Nothing from your file is part of the count.',
   },
 } as const
