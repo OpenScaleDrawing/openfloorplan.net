@@ -2,6 +2,8 @@
 // string the app writes comes from copy/; a production build fails on any
 // placeholder in [[…]] left in a published page's copy.
 
+import { fileFormats } from '../../data/file-formats.mjs'
+
 const num = (n: number): string => n.toLocaleString('en-US')
 const mb = (bytes: number): string => (bytes / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })
 /** "a" or "an" before a format's name, by its first letter. */
@@ -26,6 +28,9 @@ const CHECKS: Record<'schema' | 'reference' | 'ring' | 'warnings', string> = {
   warnings: 'The check for warnings could not run.',
 }
 
+const names = fileFormats.map((f) => f.name)
+const NONE_OF_THE_FORMATS = `This page reads ${names.slice(0, -1).join(', ')} and ${names.at(-1)} files, and this file is none of them.`
+
 export const common = {
   reading: (name: string) => `Reading ${name}…`,
   readAs: (format: string) => `Read as ${aFormat(format)} file.`,
@@ -34,8 +39,8 @@ export const common = {
   browserTooOld: 'This browser can\'t run the converter. Try an up-to-date browser.',
   noDeflateRaw: 'This browser can\'t open zipped Sweet Home 3D files. Try an up-to-date browser.',
   notOfp: 'This is not an Open Floor Plan file.',
-  noneOfTheFormats: 'This file is not in a format this page reads.',
-  notJson: 'This file is not in a format this page reads.',
+  noneOfTheFormats: NONE_OF_THE_FORMATS,
+  notJson: NONE_OF_THE_FORMATS,
   unreadableZip: 'This zipped file could not be opened. It may be damaged.',
   oldSweetHome3d: 'This Sweet Home 3D file was saved by an older Sweet Home 3D, which this page can\'t read. Open it in an up-to-date Sweet Home 3D, save it, and try again.',
   ofpPackage: 'This is an Open Floor Plan package. This page reads single .ofp.json files.',

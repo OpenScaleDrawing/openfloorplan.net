@@ -33,15 +33,16 @@ function start (root: HTMLElement): void {
     drop: $(root, 'drop'),
     dropFile: $(root, 'drop-file'),
     dropPrompt: $(root, 'drop-prompt'),
-    preview: $(root, 'preview'),
     previewImage: $<HTMLImageElement>(root, 'preview-image'),
     previewOpen: $<HTMLAnchorElement>(root, 'preview-open'),
+    rendererLine: $(root, 'renderer-line'),
     previewNote: $(root, 'preview-note'),
     to: $<HTMLSelectElement>(root, 'to'),
     convert: $<HTMLButtonElement>(root, 'convert'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
     error: $(root, 'error'),
     reason: $(root, 'reason'),
+    dropError: $(root, 'drop-error'),
     failedStep: $(root, 'failed-step'),
     problems: $(root, 'problems'),
     converterReport: $(root, 'converter-report'),
@@ -52,7 +53,6 @@ function start (root: HTMLElement): void {
     steps: $(root, 'steps'),
   }  // The drop box's own prompt, as built; it changes once a file is chosen.
   const staticDrop = el.dropPrompt.textContent ?? ''
-  const staticPreviewNote = el.previewNote.textContent ?? ''
 
   // The chosen file, drawn small before converting. Its own job: it sends no
   // event, and Convert, which cancels it, takes the file over.
@@ -62,15 +62,15 @@ function start (root: HTMLElement): void {
     el.previewImage.removeAttribute('src')
     show(el.previewImage, false)
     show(el.previewOpen, false)
+    show(el.rendererLine, false)
     el.previewOpen.removeAttribute('href')
     if (previewUrl) URL.revokeObjectURL(previewUrl)
     previewUrl = undefined
   }
-  const clearPreview = (): void => { unsetPreview(); show(el.preview, false) }
+  const clearPreview = (): void => { unsetPreview(); setText(el.previewNote, '') }
   function startPreview (w: FileWorker, f: File): void {
     unsetPreview()
     setText(el.previewNote, copy.previewDrawing)
-    show(el.preview, true)
     void w.run('preview', { name: f.name, pins }).then((o) => {
       if (worker !== w) return
       if (o.status === 'cancelled') { if (!el.previewImage.getAttribute('src')) clearPreview(); return }
@@ -81,7 +81,8 @@ function start (root: HTMLElement): void {
       el.previewOpen.href = previewUrl
       show(el.previewImage, true)
       show(el.previewOpen, true)
-      setText(el.previewNote, staticPreviewNote)
+      show(el.rendererLine, true)
+      setText(el.previewNote, '')
     })
   }
 
@@ -135,9 +136,14 @@ function start (root: HTMLElement): void {
     el.to.value = 'to' in s && s.to !== undefined ? s.to : ''
     el.convert.disabled = !canConvert(s)
     show(el.cancel, s.name === 'converting')
-    const err = s.name === 'refused-read' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
+    // A file the page can't read is said in the drop box's own place; the
+    // error box below is for a conversion that went wrong, and for the report
+    // link of a refused read, when there is one.
+    setText(el.dropError, s.name === 'refused-read' ? s.reason : '')
+    show(el.dropError, s.name === 'refused-read')
+    const err = (s.name === 'refused-read' && s.link !== null) || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
     show(el.error, err)
-    if (s.name === 'refused-read') { setText(el.reason, s.reason); setLink(el.link, s.link, 'converter', short) }
+    if (s.name === 'refused-read') { setText(el.reason, ''); setLink(el.link, s.link, 'converter', short) }
     let failedAt = ''
     if ((s.name === 'refused' || s.name === 'failed') && s.step !== undefined && failure) {
       const at = s.step

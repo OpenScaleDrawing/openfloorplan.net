@@ -131,11 +131,22 @@ test('a conversion that fails at step 2 says so, naming that step', async ({ pag
   await expect(page.locator('[data-ref="failed-step"]')).toHaveText(C.failedAt(2, 2, 'Open Floor Plan', 'SimpleDraw'));
 });
 
+test('a file in no format the page reads says so under the drop box, naming the formats it reads', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'plan.pdf', Buffer.from('%PDF-1.7\n%âãÏÓ\n1 0 obj << >> endobj\n'));
+  const msg = page.locator('[data-ref="drop-error"]');
+  await expect(msg).toBeVisible();
+  await expect(msg).toHaveText(P.common.noneOfTheFormats);
+  for (const name of ['Open Floor Plan', 'SimpleDraw', 'OpenCalque', 'Sweet Home 3D']) await expect(msg).toContainText(name);
+  await expect(page.locator('[data-ref="drop-file"]')).toHaveText('plan.pdf');
+  await expect(page.locator('[data-ref="to"]')).toBeDisabled();
+});
+
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {
   await open(page, '/converters/');
   await chooseFile(page, 'big.json', Buffer.alloc(40_000_000, 32));
-  await expect(page.locator('[data-ref="reason"]')).toContainText('20 MB');
-  await expect(page.locator('[data-ref="error"]')).toBeVisible();
+  // A file the page can't read is said right under the drop box.
+  await expect(page.locator('[data-ref="drop-error"]')).toContainText('20 MB');
   expect(await page.evaluate(() => window.__workers)).toBe(0);
 });
 

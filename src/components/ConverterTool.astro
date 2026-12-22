@@ -25,7 +25,8 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
 <section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
   <p class="tool-banner tool-preview-banner" data-tool-part="preview-banner">{c.converter.banner}</p>
   <slot name="intro"><p>{c.converter.intro}</p></slot>
-  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment><div class="tool-controls" slot="beside">
+  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment><div class="tool-side" slot="beside">
+   <div class="tool-controls">
     <label>{c.converter.convertTo}
       <select data-ref="to" disabled>
         <option value="">{c.converter.chooseFormat}</option>
@@ -34,10 +35,11 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
     </label>
     <button type="button" data-ref="convert" disabled>{c.converter.convert}</button>
     <button type="button" data-ref="cancel" hidden>{c.converter.cancel}</button>
-    <figure class="tool-preview" data-ref="preview" hidden>
-      <div class="drawing-box tool-preview-box"><img data-ref="preview-image" alt={c.converter.previewLabel} hidden /></div>
-      <figcaption><span data-ref="preview-note">{c.converter.previewNote}</span> <a data-ref="preview-open" target="_blank" rel="noopener" hidden>{c.converter.previewOpen}</a></figcaption>
-      <p data-tool-part="renderer-version" class="tool-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> {c.version} <code>{short('renderer')}</code></p>
+   </div>
+    <figure class="tool-preview" data-ref="preview">
+      <div class="drawing-box tool-preview-box"><img data-ref="preview-image" alt={c.converter.previewLabel} hidden /><span class="tool-preview-note" data-ref="preview-note"></span></div>
+      <figcaption><a data-ref="preview-open" target="_blank" rel="noopener" hidden>{c.converter.previewOpen}</a></figcaption>
+      <p data-tool-part="renderer-version" data-ref="renderer-line" class="tool-version" hidden>{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> {c.version} <code>{short('renderer')}</code></p>
     </figure>
   </div></ToolParts>
 
@@ -75,10 +77,14 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
   .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
   .tool .drawing-box svg { display: block; width: 100%; height: auto; margin-inline: auto; }
   .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
-  .tool .tool-preview { flex-basis: 100%; margin: 8px 0 0; }
-  .tool .tool-preview-box { height: 180px; overflow: hidden; display: flex; align-items: center; }
-  .tool .tool-preview-box { justify-content: center; }
+  /* The right-hand column: its size is fixed from the start, so nothing moves as the preview arrives. */
+  .tool .tool-side { flex: 1 1 280px; display: flex; flex-direction: column; min-width: 0; }
+  .tool .tool-side .tool-controls { margin: 0 0 8px; }
+  .tool .tool-preview { margin: 0; }
+  .tool .tool-preview-box { height: 180px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .tool .tool-preview-box img { max-width: 100%; max-height: 176px; }
-  .tool .tool-preview figcaption { font-size: 0.9em; margin-top: 4px; }
+  .tool .tool-preview-note { font-size: 0.9em; opacity: 0.75; padding: 0 12px; text-align: center; }
+  .tool .tool-preview figcaption { font-size: 0.9em; margin-top: 4px; min-height: 1.5em; }
+  .tool .tool-preview figcaption a[hidden] { display: inline !important; visibility: hidden; }
   .tool .tool-small-heading { font-size: 1rem; margin: 24px 0 8px; }
 </style>

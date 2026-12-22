@@ -33,7 +33,8 @@ function start (root: HTMLElement): void {
     dropFile: $(root, 'drop-file'),
     dropPrompt: $(root, 'drop-prompt'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
-    reason: $(root, 'reason'),
+    reason: $(root, 'drop-error'),
+    rendererLine: $(root, 'renderer-line'),
     converterLink: $(root, 'converter-link'),
     shown: $(root, 'shown'),
     verdict: $(root, 'verdict'),
@@ -84,6 +85,8 @@ function start (root: HTMLElement): void {
     show(el.downloadCancel, preparing)
     show(el.zoom, s.name === 'shown-valid' || s.name === 'shown-invalid')
     show(el.reason, s.name === 'refused' || s.name === 'too-slow' || s.name === 'other-format')
+    // Said only beside a drawing the renderer made.
+    show(el.rendererLine, s.name === 'shown-valid' || s.name === 'shown-invalid')
     if (s.name === 'refused') setText(el.reason, s.reason)
     if (s.name === 'too-slow') setText(el.reason, copy.tooSlow)
     if (s.name === 'other-format') setText(el.reason, copy.otherFormat(s.format))

@@ -15,13 +15,11 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
 
 <section class="tool" data-tool="viewer" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
   <slot name="intro"><p>{c.viewer.intro}</p></slot>
-  <ToolParts page="viewer"><Fragment slot="privacy"><slot name="privacy">{c.viewer.privacy}</slot></Fragment></ToolParts>
+  <ToolParts page="viewer"><Fragment slot="privacy"><slot name="privacy">{c.viewer.privacy}</slot></Fragment><Fragment slot="below-drop">{convertersBuilt
+    ? <p data-ref="converter-link" hidden><a href="/converters/">{c.viewer.converterLink}</a></p>
+    : <p data-ref="converter-link" hidden></p>}</Fragment></ToolParts>
 
   <button type="button" data-ref="cancel" hidden>{c.viewer.cancel}</button>
-  <p data-ref="reason" hidden></p>
-  {convertersBuilt
-    ? <p data-ref="converter-link" hidden><a href="/converters/">{c.viewer.converterLink}</a></p>
-    : <p data-ref="converter-link" hidden></p>}
 
   <div data-ref="shown" hidden>
     <p class="tool-verdict"><strong data-ref="verdict"></strong> <span class="tool-version" data-tool-part="checks-version">{c.viewer.checksLine} {c.version} <code>{pins.spec.short}</code></span></p>
@@ -42,7 +40,7 @@ const convertersBuilt = builtPages().some((p) => p.slug === 'converters');
     <div class="drawing-box" data-ref="drawing" role="region" aria-label={c.viewer.drawingLabel}></div>
     <p data-ref="drawing-note"></p>
     <a data-ref="report-link" hidden rel="noopener" target="_blank">{c.reportThis}</a>
-    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <span class="tool-version">{c.version} <code>{pins.renderer.short}</code></span></p>
+    <p data-tool-part="renderer-version" data-ref="renderer-line" hidden>{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <span class="tool-version">{c.version} <code>{pins.renderer.short}</code></span></p>
     <div data-ref="renderer-list"></div>
     <button type="button" data-ref="download-svg" hidden>{c.viewer.downloadSvg}</button>
     <button type="button" data-ref="download-cancel" hidden>{c.viewer.cancel}</button>
