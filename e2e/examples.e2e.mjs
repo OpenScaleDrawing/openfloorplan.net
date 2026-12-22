@@ -11,31 +11,38 @@ const V = P.viewerCopy;
 
 const sample = (n) => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', n);
 
-test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both steps and the drawing, in that order', async ({ page }) => {
+test('E-1: SimpleDraw kitchen to Sweet Home 3D shows success with Download, the total, and both steps, in that order', async ({ page }) => {
   await open(page, '/converters/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await convert(page, 'sweethome3d');
-  const order = ['[data-ref="download"]', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]'];
+  const order = ['.tool-success', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]'];
+  await expect(page.locator('.tool-success [data-ref="download"]')).toBeVisible();
+  await expect(page.locator('[data-ref="done-name"]')).toHaveText(C.readyName('kitchen.sh3d'));
+  // Something was left out, so the preview's note on errors shows.
+  await expect(page.locator('[data-ref="preview-errors"]')).toBeVisible();
   for (const s of order) await expect(page.locator(s)).toBeVisible();
   const ys = [];
   for (const s of order) ys.push(await page.locator(s).evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   await expect(page.locator('[data-ref="download"]')).toHaveAttribute('download', 'kitchen.sh3d');
-  // Each step is one closed line; opened, step 2 says why it may be incomplete,
-  // and links what the converter loses.
+  // Each step is one closed line; opened, step 2 links what the converter loses.
   for (const step of ['1', '2']) {
     await expect(page.locator(`[data-step="${step}"]`)).not.toHaveAttribute('open', '');
     await expect(page.locator(`[data-step="${step}"] [data-ref="step-count"]`)).toBeVisible();
-    await page.locator(`[data-step="${step}"] summary`).click();
+    await page.locator(`[data-step="${step}"] > summary`).click();
   }
-  await expect(page.locator('[data-step="2"] [data-ref="step-incomplete"]')).toBeVisible();
   await expect(page.locator('[data-step="2"] a[data-losses]')).toBeVisible();
-  // Every converter heading sits under a kind heading.
+  // Each kind is its own closed line, with its count, under which the converter's headings sit.
   for (const step of ['1', '2']) {
-    const order = await page.locator(`[data-step="${step}"] h4, [data-step="${step}"] h5`).evaluateAll((els) => els.map((e) => e.tagName));
-    expect(order[0]).toBe('H4');
-    expect(order.filter((t) => t === 'H4').length).toBeGreaterThan(0);
+    const kinds = page.locator(`[data-step="${step}"] details[data-kind]`);
+    expect(await kinds.count()).toBeGreaterThan(0);
+    await expect(kinds.first()).not.toHaveAttribute('open', '');
+    await expect(kinds.first().locator('> summary h4')).toHaveText(/\(\d[\d,]* items?\)$/);
+    expect(await page.locator(`[data-step="${step}"] > section > h5`).count()).toBe(0);
   }
+  // "What's this?" opens the key at its term.
+  await page.locator('[data-step="1"] details[data-kind] > summary a[data-key]').first().click();
+  await expect(page.locator('.tool-key')).toHaveAttribute('open', '');
 });
 
 test('a chosen file is drawn small before converting, as an image, with a link to open it full size', async ({ page }) => {

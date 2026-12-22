@@ -50,6 +50,8 @@ function start (root: HTMLElement): void {
     result: $(root, 'result'),
     download: $<HTMLAnchorElement>(root, 'download'),
     total: $(root, 'total'),
+    doneName: $(root, 'done-name'),
+    previewErrors: $(root, 'preview-errors'),
     steps: $(root, 'steps'),
   }  // The drop box's own prompt, as built; it changes once a file is chosen.
   const staticDrop = el.dropPrompt.textContent ?? ''
@@ -233,7 +235,9 @@ function start (root: HTMLElement): void {
     blobUrl = URL.createObjectURL(blob)
     el.download.href = blobUrl
     el.download.download = r.name
+    setText(el.doneName, copy.readyName(r.name))
     setText(el.total, copy.total(r.total, r.atLeast))
+    show(el.previewErrors, r.total > 0 || r.atLeast)
     fillSteps(r.steps)
     dispatch({ type: 'converted', output: r.name })
   }
@@ -250,23 +254,35 @@ function start (root: HTMLElement): void {
       box.appendChild(summary)
       const sec = make('section')
       box.appendChild(sec)
-      // Why the step may be incomplete: the converter does not list everything, or a best-effort read.
-      if (s.incompleteReason === 'converter-incomplete') sec.appendChild(make('p', copy.notComplete, { 'data-ref': 'step-incomplete' }))
+      // A best-effort read says so in the step's warnings.
       for (const w of s.warnings) sec.appendChild(make('p', w, { 'data-ref': 'step-warning' }))
+      // Each kind folds on its own, with its count, and links to what it means.
       for (const k of stepOutline(s.groups)) {
-        sec.appendChild(make('h4', copy.kind[k.kind], { 'data-kind': k.kind }))
+        const kind = make('details', undefined, { 'data-kind': k.kind })
+        const head = make('summary')
+        head.appendChild(make('h4', copy.kindHeading(k.kind, k.groups.reduce((n, g) => n + g.entries.count, 0))))
+        head.appendChild(document.createTextNode(' '))
+        head.appendChild(make('a', copy.whatsThis, { href: `#key-${k.kind}`, 'data-key': k.kind }))
+        kind.appendChild(head)
         for (const g of k.groups) {
-          if (g.group !== undefined) sec.appendChild(make('h5', g.group))
+          if (g.group !== undefined) kind.appendChild(make('h5', g.group))
           const ul = make('ul')
           fillList(ul, g.entries, (e) => groupedLine(e, g.group))
-          sec.appendChild(ul)
+          kind.appendChild(ul)
         }
+        sec.appendChild(kind)
       }
       const losses = root.querySelector<HTMLAnchorElement>(`[data-losses="${s.from}-${s.to}"]`)
       if (losses && s.incomplete) { const a = losses.cloneNode(true) as HTMLAnchorElement; a.hidden = false; sec.appendChild(a) }
       el.steps.appendChild(box)
     })
   }
+
+  // A "what's this" link opens the key before the page moves to its term.
+  root.addEventListener('click', (e) => {
+    const a = (e.target as Element | null)?.closest?.('a[data-key]')
+    if (a) { const key = root.querySelector<HTMLDetailsElement>('.tool-key'); if (key) key.open = true }
+  })
 
   dispatch({ type: 'init', supported: support.moduleWorkers })
 }
