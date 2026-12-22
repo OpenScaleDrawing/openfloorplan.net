@@ -53,7 +53,7 @@ export function openSource({ repoDir, remoteUrl, cacheDir, token }) {
   };
 }
 
-function git(src, args) {
+export function git(src, args) {
   return execFileSync('git', args, { cwd: src.cwd, env: src.env, maxBuffer: 256 << 20, stdio: ['ignore', 'pipe', 'pipe'] });
 }
 

@@ -9,6 +9,7 @@ import { schemaUrl, site } from '../site.mjs';
 export const GET: APIRoute = () => {
   const v = latest();
   const docs = builtPages().find((p) => p.slug === 'docs');
+  const viewer = builtPages().find((p) => p.slug === 'viewer');
   const lines = [
     '# Open Floor Plan',
     '',
@@ -19,6 +20,7 @@ export const GET: APIRoute = () => {
     `- [JSON Schema, version ${v}](${schemaUrl(v)})`,
     `- [Examples, version ${v}](${site.origin}/examples/${v}/)`,
     ...(docs ? [`- [For implementers](${site.origin}/docs/)`] : []),
+    ...(viewer ? [`- [Check and view an OFP file in your browser](${site.origin}/viewer/)`] : []),
     '',
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

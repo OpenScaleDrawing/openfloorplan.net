@@ -70,6 +70,11 @@ export function versionFiles(version) {
       '',
       'Text.',
       '',
+      // A ring in a JSON code block, as the real spec has: "[[" here is not a placeholder.
+      '```json',
+      '{ "outer": [[0,0], [1,0], [1,1]] }',
+      '```',
+      '',
     ].join('\n'),
     [`schema/openfloorplan-${version}.schema.json`]: JSON.stringify({ $id: id, type: 'object' }, null, 2) + '\n',
     'examples/01-room.json': JSON.stringify({ version }) + '\n',

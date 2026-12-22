@@ -1,0 +1,72 @@
+{
+  "spec": {
+    "repo": "OpenScaleDrawing/OpenFloorPlan",
+    "localStore": "OFP_REPO_DIR",
+    "commit": "3926ec80d669bcca6c58cf85aa697c2566f03022",
+    "paths": [
+      "scripts/checks-core.mjs",
+      "schema/openfloorplan-0.0.1.schema.json",
+      "package-lock.json",
+      "LICENSE",
+      "LICENSE-CODE"
+    ],
+    "testPaths": [
+      "examples",
+      "conformance"
+    ],
+    "testFiles": []
+  },
+  "renderer": {
+    "repo": "OpenScaleDrawing/ofp-converters",
+    "localStore": "OFP_CONVERTERS_REPO_DIR",
+    "commit": "f064a8ee3a1ac425dc554d743e63195a57aef260",
+    "paths": [
+      "packages/svg-renderer/src",
+      "packages/plan-symbols/src",
+      "packages/plan-geometry/src",
+      "packages/svg-renderer/package.json",
+      "packages/svg-renderer/LICENSE",
+      "packages/plan-symbols/LICENSE",
+      "packages/plan-geometry/LICENSE"
+    ],
+    "testPaths": [],
+    "testFiles": []
+  },
+  "simpledraw": {
+    "repo": "OpenScaleDrawing/ofp-converters",
+    "localStore": "OFP_CONVERTERS_REPO_DIR",
+    "commit": "f064a8ee3a1ac425dc554d743e63195a57aef260",
+    "paths": [
+      "src",
+      "LICENSE",
+      "README.md",
+      "package.json"
+    ],
+    "testPaths": [
+      "test/fixtures/simpledraw/samples",
+      "test/fixtures/stage2"
+    ],
+    "testFiles": []
+  },
+  "labs": {
+    "repo": "OpenScaleDrawing/ofp-labs",
+    "localStore": "OFP_LABS_REPO_DIR",
+    "commit": "723c38992f25ad747c010cfc032eec2b646b8453",
+    "paths": [
+      "opencalque/src",
+      "opencalque/vendor/fractional-indexing",
+      "opencalque/THIRD-PARTY-NOTICES.md",
+      "opencalque/README.md",
+      "sweethome3d/src",
+      "sweethome3d/README.md",
+      "LICENSE"
+    ],
+    "testPaths": [
+      "sweethome3d/test/fixtures/ofp"
+    ],
+    "testFiles": [
+      "opencalque/samples/opencalque/house.opencalque",
+      "sweethome3d/test/fixtures/sh3d/ofp-test-1.sh3d"
+    ]
+  }
+}

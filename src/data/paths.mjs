@@ -20,3 +20,10 @@ export const generatedDir = resolve(dataDir, 'generated');
 export const rawDir = resolve(generatedDir, 'raw');
 /** Spec Markdown, one file per version. */
 export const specDir = resolve(generatedDir, 'spec');
+
+/**
+ * Converter staging and the in-browser app's bundles. Kept apart from the
+ * data directory: the fixture builds from synthetic data but reads the real
+ * staging, and nothing here is published data.
+ */
+export const toolsDir = resolve(process.env.OFP_TOOLS_DIR || resolve(process.cwd(), '.tools'));

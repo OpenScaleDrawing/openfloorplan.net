@@ -5,12 +5,15 @@
 import { isProduction } from './mode.mjs';
 
 /**
- * @typedef {{ slug: string, nav: string, title: string, description: string, published: boolean }} Page
+ * @typedef {{ slug: string, nav?: string, title: string, description: string, published: boolean, tool?: 'converter' | 'viewer' }} Page
  * @type {Page[]}
  */
 export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
-  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false },
+  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false,
+    tool: 'converter' },
+  { slug: 'viewer', title: 'Viewer', description: 'Placeholder.', published: false,
+    tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
   { slug: 'docs', nav: 'Docs', title: 'For implementers', description: 'Placeholder.', published: false },
   { slug: 'partners', nav: 'Partners', title: 'Partners', description: 'Placeholder.', published: false },
@@ -20,6 +23,7 @@ export const pages = [
 /** Routes that already exist as folders or files; a page slug must not take one. */
 export const reservedSlugs = [
   'spec', 'privacy', 'schema', 'examples', 'conformance', '404', 'llms.txt', 'robots.txt',
+  'validator', 'app', 'vendor',
 ];
 
 /** Pages this build includes. */

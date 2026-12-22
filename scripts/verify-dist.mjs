@@ -6,11 +6,12 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, posix, relative, sep } from 'node:path';
-import { outDir, rawDir, versionsFile } from '../src/data/paths.mjs';
+import { outDir, rawDir, toolsDir, versionsFile } from '../src/data/paths.mjs';
 import { buildMode } from '../src/data/mode.mjs';
-import { pages as pageList, unpublishedPaths } from '../src/data/pages.mjs';
+import { builtPages, pages as pageList, unpublishedPaths } from '../src/data/pages.mjs';
 import { site, schemaUrl } from '../src/site.mjs';
 import { readVersions, servedPath } from './lib/versions.mjs';
+import { checkToolPages, expectedToolChecks, toolRedirects } from './lib/verify-tools.mjs';
 
 let ran = 0;
 let failed = 0;
@@ -66,10 +67,11 @@ check(
   'no two Access-Control-Allow-Origin rules overlap',
 );
 const redirectLines = text('_redirects').split('\n').map((l) => l.trim()).filter(Boolean);
-const wantRedirects = ['/spec', '/spec/', '/spec/latest', '/spec/latest/'].map((s) => `${s} /spec/${latest}/ 302`);
+const viewerBuilt = builtPages().some((p) => p.slug === 'viewer');
+const wantRedirects = [...['/spec', '/spec/', '/spec/latest', '/spec/latest/'].map((s) => `${s} /spec/${latest}/ 302`), ...toolRedirects(viewerBuilt)];
 check(
   wantRedirects.every((l) => redirectLines.includes(l)) && redirectLines.length === wantRedirects.length,
-  `_redirects sends /spec and /spec/latest to /spec/${latest}/ (302) and nothing else`,
+  `_redirects sends /spec and /spec/latest to /spec/${latest}/ (302)${viewerBuilt ? ', /validator to /viewer/ (301)' : ''} and nothing else`,
 );
 const redirectSources = new Set(redirectLines.map((l) => l.split(/\s+/)[0]));
 const robots = text('robots.txt');
@@ -205,12 +207,56 @@ const badLocs = locs.filter(
 check(!badLocs.length, `sitemap has no conformance, superseded, 404 or unpublished page${badLocs.length ? ` (found: ${badLocs.join(', ')})` : ''}`);
 
 // ---- Analytics and the schema address.
+// Until the counter is pinned (site.goatcounterScript), production pages use
+// GoatCounter's own tag; once it is, every production page uses the pinned
+// copy and none the tag, and the copy in dist is the checked one.
 expected += 2;
+const pinned = site.goatcounterScript;
 const withGc = html.filter((p) => text(p).includes('gc.zgo.at/count.js'));
 const wantGc = production && !!site.goatcounterCode;
-console.log(`verify-dist: GoatCounter expected ${wantGc ? 'on every page' : 'nowhere'} (${mode}, code ${site.goatcounterCode ? 'set' : 'not set'})`);
-check(wantGc ? withGc.length === html.length : withGc.length === 0, `GoatCounter on ${withGc.length} of ${html.length} pages`);
+console.log(`verify-dist: GoatCounter expected ${wantGc ? 'on every page' : 'nowhere'} (${mode}, code ${site.goatcounterCode ? 'set' : 'not set'}, ${pinned ? `pinned copy ${pinned.path}` : 'no pinned copy'})`);
+if (pinned) {
+  const withPinned = html.filter((p) => text(p).includes(`src="${pinned.path}"`));
+  check(wantGc ? withPinned.length === html.length && withGc.length === 0 : withPinned.length === 0 && withGc.length === 0, `pinned counter on ${withPinned.length} of ${html.length} pages, GoatCounter's tag on ${withGc.length}`);
+  expected += 1;
+  check(!wantGc || (exists(pinned.path.slice(1)) && sha(read(pinned.path.slice(1))) === pinned.sha256), `${pinned.path} is the checked copy`);
+} else {
+  check(wantGc ? withGc.length === html.length : withGc.length === 0, `GoatCounter on ${withGc.length} of ${html.length} pages`);
+}
 check(!html.some((p) => text(p).includes('/schema/latest')), 'no page links /schema/latest');
+
+// ---- The menu: every link has text (an entry with no nav must not become an empty link).
+expected += 1;
+const emptyMenuLinks = html.filter((p) => {
+  const menu = text(p).match(/<nav[^>]*class="site-menu"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  return !menu || [...menu.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].some((m) => !m[1].replace(/<[^>]*>/g, '').trim());
+});
+check(!emptyMenuLinks.length, `every page has a menu whose links all have text${emptyMenuLinks.length ? ` (not: ${emptyMenuLinks.join(', ')})` : ''}`);
+
+// ---- The tool pages (scripts/lib/verify-tools.mjs).
+const built = builtPages();
+const published = built.filter((p) => p.tool && p.published);
+console.log(`verify-dist: tool pages published: ${published.map((p) => p.slug).join(', ') || 'none'}; counter copy: ${pinned ? 'set' : 'unset'}`);
+expected += expectedToolChecks({ mode, pages: built });
+const appDir = join(outDir, 'app');
+const listApp = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  return statSync(p).isDirectory() ? listApp(p) : [relative(outDir, p).split(sep).join('/')];
+});
+const manifestFile = join(toolsDir, 'app', 'manifest.json');
+const manifest = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : null;
+const copyText = (name) => readFileSync(join('src', 'app', 'copy', `${name}.ts`), 'utf8');
+for (const r of checkToolPages({
+  mode,
+  pages: built,
+  html: (p) => text(p),
+  headers,
+  site,
+  copy: { common: copyText('common'), converter: copyText('converter'), viewer: copyText('viewer'), static: copyText('static') },
+  appFiles: existsSync(appDir) ? listApp(appDir) : null,
+  manifestOutputs: manifest ? manifest.outputs.map((o) => o.path) : null,
+  privacy: text('privacy/index.html'),
+})) check(r.ok, r.label);
 
 console.log(`verify-dist: ${ran} assertions, ${failed} failed, ${expected} expected`);
 if (failed || ran < expected) {

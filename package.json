@@ -3,18 +3,24 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "bun scripts/fetch-versions.mjs",
+    "predev": "bun scripts/fetch-converters.mjs --allow-unmerged-pins && bun scripts/build-app.mjs && bun scripts/fetch-versions.mjs",
     "dev": "astro dev",
     "check": "bun scripts/check.mjs",
     "fetch-versions": "bun scripts/fetch-versions.mjs",
     "versions:record": "bun scripts/versions-record.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "fetch-converters": "bun scripts/fetch-converters.mjs",
+    "converters:record": "bun scripts/converters-record.mjs",
+    "build-app": "bun scripts/build-app.mjs",
+    "e2e": "bun scripts/e2e.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "astro": "^5.18.2",
     "hast-util-to-string": "^3.0.1",
     "rehype-slug": "^6.0.0",
@@ -27,6 +33,8 @@
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2",
     "wrangler": "^4.173.1"
   }
 }
