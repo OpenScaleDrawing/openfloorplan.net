@@ -29,7 +29,9 @@ beforeAll(() => {
   const fetched = run(['scripts/fetch-versions.mjs'], env);
   if (fetched.status !== 0) console.error(fetched.out);
   expect(fetched.status).toBe(0);
-});
+  // Bun's default 5 s is too short for several git and bun subprocesses on a
+  // busy machine; the hook then fails as "timed out" with status null.
+}, 120_000);
 
 /** Build into its own output dir with the case's environment; returns verify-dist's output. */
 function build(name, extra) {

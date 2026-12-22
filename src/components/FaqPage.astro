@@ -1,0 +1,349 @@
+---
+// The FAQ page's body. Words: TASK-010 FAQ copy brief
+// (ofp-workspace claude/drafts/TASK-010/copy-brief-faq.md). US spelling.
+import FaqItem from './FaqItem.astro';
+import { faqSections } from '../data/faq.mjs';
+import { builtPages } from '../data/pages.mjs';
+import { latest } from '../data/published.mjs';
+import { site } from '../site.mjs';
+
+const v = latest();
+const spec = `/spec/${v}/`;
+const hasConverters = builtPages().some((p) => p.slug === 'converters');
+const [why, about] = faqSections;
+---
+
+<div class="faq">
+  <h1>Questions about Open Floor Plan</h1>
+  <nav aria-label="Questions" class="faq-list">
+    {faqSections.map((s) => (
+      <div>
+        <h2>{s.title}</h2>
+        <ul>
+          {s.questions.map((x) => <li><a href={`#${x.id}`}>{x.q}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </nav>
+
+  <section>
+    <h2>{why.title}</h2>
+    <p>
+      A floor plan is more than a picture. You may want to change it, furnish
+      it, or view it in 3D. For this, your floor plan software needs an
+      internal model of what the lines on a floor plan represent: this line is
+      a wall, 2.4 m high; this gap is a door; this rectangle is a table, and
+      so on.
+    </p>
+    <p>
+      Most floor plan tools can output your floor plan in two different ways:
+      as image files that you can share wherever you like, but which don’t
+      contain any of this embedded information about what the lines mean; or
+      as a save file which records all the information, but in that
+      software’s own format, which other editors can’t open.
+    </p>
+    <p>
+      Open Floor Plan (OFP) offers the best of both worlds: a data format that
+      stores full information about what the drawing represents, but is also
+      an open standard that means you aren’t locked into any one particular
+      tool.
+    </p>
+    <p>Most existing formats only cover parts of this. Here is how they compare:</p>
+    <div class="faq-table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Format</th>
+            <th scope="col">Made for</th>
+            <th scope="col">Says what is a wall, door or room</th>
+            <th scope="col">Heights and materials for 3D</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">PDF, PNG, JPG</th><td>Pictures and print</td><td>No</td><td>No</td></tr>
+          <tr><th scope="row">SVG</th><td>2D vector drawings</td><td>No standard way</td><td>No</td></tr>
+          <tr><th scope="row">DXF, DWG</th><td>CAD drawings</td><td>No standard way</td><td>Possible, but plans are usually drawn flat</td></tr>
+          <tr><th scope="row">glTF, OBJ</th><td>3D models</td><td>No standard way</td><td>Yes, as finished 3D shapes</td></tr>
+          <tr><th scope="row">IFC</th><td>Major construction projects</td><td>Yes</td><td>Yes</td></tr>
+          <tr class="ofp"><th scope="row">OFP</th><td>Floor plans</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <FaqItem id="pdf">
+      <p>
+        A PDF or an image is a picture of a plan. A person can see the walls
+        and doors, but to software they are just lines, text or pixels. Another editor
+        can’t open it as a plan and move a wall. It also leaves out most of
+        what a 3D view needs, such as how high the window sills are.
+      </p>
+      <p>You can still make a PDF or an image from an OFP file, to print or share.</p>
+    </FaqItem>
+
+    <FaqItem id="svg">
+      <p>
+        SVG is an open standard for 2D drawings: shapes, lines and text. It
+        has no standard way to say “this is a wall” or “this is the kitchen”,
+        or how tall anything is. Software can add its own labels, but other
+        software won’t know what they mean.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="dxf">
+      <p>
+        DWG is AutoCAD’s own file format, and DXF is the version Autodesk
+        documents so that other software can read the drawing. Both are made
+        for technical drawings of any kind. As they are typically used for floor plans,
+        two things are missing:
+      </p>
+      <ul>
+        <li>
+          <strong>What things are.</strong> The file holds lines, arcs and
+          blocks. The format itself has no walls, doors or
+          rooms. A layer called <code>A-WALL</code> helps, but it’s a naming
+          convention that a drawing may or may not follow.
+        </li>
+        <li>
+          <strong>What a 3D view needs.</strong> Plans are usually drawn flat.
+          The height of a window sill, or whether a floor is carpet or wood,
+          is usually just a note for a person to read, if it’s there at
+          all.
+        </li>
+      </ul>
+      <p>
+        OFP has a place for both. It also contains all the information you
+        would need to construct a DXF drawing.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="gltf">
+      <p>
+        Formats made for displaying 3D models, such as glTF and OBJ, describe
+        finished shapes, not what the shapes are. To the
+        software, a wall, a door and a sofa are all just surfaces. Parts can
+        have names, but nothing in the format says which one is a wall, how thick it is,
+        or which wall a door belongs to.
+      </p>
+      <p>
+        That makes a 3D file good for looking at a room and poor for editing a
+        plan. OFP works the other way round: it says what each thing is and
+        how tall it is, and software builds the 3D view from that.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="ifc">
+      <p>
+        Think of OFP as BIM-lite. Like BIM (Building Information Modeling), it
+        knows what a wall, a door and a room are, and how tall the walls and
+        doors are. The difference is the point of view.
+      </p>
+      <p>
+        OFP describes a building as the people who live in it or use it
+        experience it: its rooms, doors, windows and stairs, what the floors
+        and walls look like, and where the furniture goes. IFC, the open
+        standard for BIM, also covers how the building is constructed, such as
+        its structure, the layers inside its walls, and its pipes and ducts.
+      </p>
+      <p>
+        We want OFP to be simple enough for anyone to draw and share a plan,
+        and for a small team to support in their software. The two can still
+        fit together: a plan could start in OFP and move to IFC as a project
+        grows, though there is no converter between them yet.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="ifc-subset">
+      <p>
+        IFC can be cut down to a subset for a particular job, so we considered
+        building OFP that way. We decided against it, for three reasons.
+      </p>
+      <ul>
+        <li>
+          <strong>A subset is smaller, but not simpler.</strong> It leaves out
+          parts of IFC, but keeps the way IFC is built. Even a simple IFC file places each object relative to
+          its container (storey, building, site), reaches its shape through
+          several layers of references, and records each relationship (this
+          opening cuts a hole in this wall, this window fills the opening) as
+          an object of its own. That takes far more work to read and write than a floor plan
+          needs.
+        </li>
+        <li>
+          <strong>It would only help one way.</strong> Files written to the
+          subset would open in BIM software. But IFC from professional design tools often uses far more of the standard than the subset would,
+          so a floor plan app that understood only the subset still couldn’t
+          open those files.
+        </li>
+        <li>
+          <strong>It describes walls differently.</strong> IFC’s main description of a wall is its 3D
+          body, usually an outline extruded upward, with a reference line and
+          layer thicknesses alongside. In OFP, a line from here to there with a
+          thickness is the whole definition. That is how floor plan editors
+          typically think of a wall, so they can read and write OFP the way they
+          already work.
+        </li>
+      </ul>
+      <p>
+        The route from OFP to BIM is a converter instead: it would turn an OFP
+        plan into IFC, so it opens in BIM software.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="other-formats">
+      <p>
+        There have been similar efforts in this area.
+      </p>
+      <ul>
+        <li>
+          <strong><a href="https://floorplanner.com/fml">FML</a></strong>, from
+          Floorplanner, is publicly documented. Floorplanner can import it, and
+          export it from paid projects. Furniture, stairs and finishes, and the kind of
+          each door and window, are identified by a reference to Floorplanner’s
+          own catalog. Without the catalog, other software can’t tell a sofa
+          from a staircase.
+        </li>
+        <li>
+          <strong><a href="https://github.com/autodesk-platform-services/open-architecture-standards-2d-floor-plans">Open Architecture Standards</a></strong>,
+          published by Autodesk Platform Services (Autodesk’s developer
+          platform), includes an open format for 2D floor plans, aimed at
+          plans generated by AI. Its authors say it is not an industry
+          standard. It covers walls, rooms, doors and windows, floors and
+          roofs; furniture is a box with an optional free-text name.
+        </li>
+      </ul>
+      <p>
+        OFP goes further in the parts of a home people live in: a fixed list
+        of item types that every reader understands, named materials, stairs
+        and more. And it is published to be adopted: with a schema,
+        conformance tests, and converters for several editors.
+      </p>
+    </FaqItem>
+  </section>
+
+  <section>
+    <h2>{about.title}</h2>
+
+    <FaqItem id="who">
+      <p>
+        OFP is published by Lexi Creative Ltd, and developed in the open
+        on <a href={site.specRepoUrl}>GitHub</a>. Lexi Creative also makes
+        SimpleDraw, a scale drawing tool and floor plan editor. OFP is designed for any editor, and
+        SimpleDraw is one of several it converts to and from.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="free">
+      <p>
+        Yes. Any software, free or paid, can read and write OFP at no cost. The specification, schema and examples are
+        published under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+        and the code under the MIT license.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="stable">
+      <p>
+        You can try it now, but expect change. Version {v} is an early draft.
+        We are gathering input from software creators to shape what comes
+        next. Here is what each version promises:
+      </p>
+      <ul>
+        <li><strong>0.0.x, draft.</strong> Anything can change at any time. This is where we are now.</li>
+        <li>
+          <strong>0.1, ready to build on.</strong> Changes that break existing
+          files come only in a new numbered version, such as 0.2. Each one
+          comes with a list of what changed, and a tool that upgrades older
+          files.
+        </li>
+        <li>
+          <strong>1.0, stable.</strong> A 1.0 file stays valid in every later
+          1.x version. We’ll get there once several independent editors read
+          and write OFP, and we are confident that we have found the right
+          shape for the format.
+        </li>
+      </ul>
+    </FaqItem>
+
+    <FaqItem id="3d">
+      <p>
+        OFP is a 2D plan that also records height information about its
+        elements. Walls, window sills, floor levels and stairs all have
+        heights, and surfaces have materials. That is
+        enough for software to build a 3D view.
+      </p>
+      <p>
+        Some things aren’t covered yet, including sloping ceilings, curved
+        walls and custom textures. They are on the list for later versions.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="extensions">
+      <p>
+        Features not covered by OFP can be kept in an extension. An editor can store its own data in an OFP
+        file, under its own name, next to the standard parts. Software that
+        follows the specification skips what it doesn’t recognize, and still
+        shows a correct, if plainer, plan.
+        See <a href={`${spec}#12-extensions`}>Extensions</a> in the
+        specification.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="ai">
+      <p>
+        Yes. AI models, such as Claude Opus and OpenAI’s Sol and Astra, can
+        turn an image of a floor plan into an OFP file with good accuracy and
+        precision. You can then open the plan in a floor plan editor to correct
+        anything the AI got wrong. We are working on prompting guidelines and
+        examples.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="convert">
+      <p>
+        So far there are converters to and from OpenCalque, SimpleDraw and
+        Sweet Home 3D. They are previews: they work, but they’re rough, and
+        they’ll change as the format does.
+        {hasConverters
+          ? <Fragment> Try them on the <a href="/converters/">Converters</a> page.</Fragment>
+          : <Fragment> The code is on <a href="https://github.com/OpenScaleDrawing">GitHub</a>.</Fragment>}
+      </p>
+    </FaqItem>
+
+    <FaqItem id="editors">
+      <p>
+        Not yet. We are working on adoption, and on libraries that make it easy
+        for software creators to add OFP to their editors. For now, use our
+        {hasConverters
+          ? <a href="/converters/">converters</a>
+          : <a href="#convert">converters</a>} to convert an OFP file to or from
+        your editor’s native file format.
+      </p>
+    </FaqItem>
+
+    <FaqItem id="feedback">
+      <p>
+        Open <a href={`${site.specRepoUrl}/issues`}>an issue on GitHub</a>, or
+        email <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+        If you make floor plan software, we’d especially like to hear what
+        your editor needs that OFP doesn’t have. The same goes for any
+        question this page doesn’t answer.
+      </p>
+    </FaqItem>
+  </section>
+</div>
+
+<style>
+  .faq { padding: 64px 0 0; max-width: 760px; }
+  .faq h1 { font-size: clamp(34px, 5vw, 52px); }
+  .faq h2 { margin: 0 0 12px; }
+  .faq > section { margin-top: 64px; padding-top: 32px; border-top: 2px solid var(--ink); }
+  .faq li + li { margin-top: 8px; }
+  .faq code { font-family: var(--mono); font-size: 0.9em; }
+  .faq-list { display: grid; gap: 24px 40px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 32px; }
+  .faq-list h2 { font-size: 18px; }
+  .faq-list ul { list-style: none; margin: 0; padding: 0; }
+  .faq-table { overflow-x: auto; margin: 24px 0; }
+  .faq-table table { border-collapse: collapse; font-size: 15px; background: var(--paper); min-width: 560px; }
+  .faq-table th, .faq-table td { border: 1px solid var(--rule); padding: 8px 12px; text-align: left; vertical-align: top; }
+  .faq-table thead th { background: #f3f1ea; }
+  .faq-table .ofp { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .faq-table .ofp td { font-weight: 700; }
+</style>

@@ -17,7 +17,7 @@ export const pages = [
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
   { slug: 'docs', nav: 'Docs', title: 'For implementers', description: 'Placeholder.', published: false },
   { slug: 'partners', nav: 'Partners', title: 'Partners', description: 'Placeholder.', published: false },
-  { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Placeholder.', published: false },
+  { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Why Open Floor Plan, when PDF, SVG, DXF, glTF and IFC exist? Plus who is behind it, what it costs, and how stable it is.', published: true },
 ];
 
 /** Routes that already exist as folders or files; a page slug must not take one. */
