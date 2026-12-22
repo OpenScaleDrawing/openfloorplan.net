@@ -43,15 +43,11 @@ describe('converter reducer', () => {
     }
   });
 
-  test('drawing problems never undo done', () => {
+  test('done has nothing left to run: Cancel there changes nothing and sends nothing', () => {
     const done = run(converterStep, [...read, { type: 'pick', to: 'ofp' }, { type: 'convert', steps: 1 }, { type: 'converted', output: 'k.ofp.json' }]);
-    expect(done.drawing).toEqual({ state: 'drawing' });
-    expect(run(converterStep, [{ type: 'render-bug', link }], done)).toMatchObject({ name: 'done', drawing: { state: 'bug', link } });
-    expect(run(converterStep, [{ type: 'render', result: 'too-large' }], done)).toMatchObject({ name: 'done', drawing: { state: 'too-large' } });
-    expect(run(converterStep, [{ type: 'render', result: 'faults' }], done)).toMatchObject({ name: 'done', drawing: { state: 'shown', faults: true } });
-    // Cancel of the render keeps done, with the too-complex substitute, and sends nothing.
+    expect(done).toEqual({ name: 'done', file: done.file, from: done.from, to: 'ofp', output: 'k.ofp.json' });
     const t = converterStep(done, { type: 'cancel' });
-    expect(t.state).toMatchObject({ name: 'done', drawing: { state: 'too-complex' } });
+    expect(t.state).toBe(done);
     expect(t.event).toBeUndefined();
     expect(converterLive(done, name)).toBe('Done. k.ofp.json is ready to download.');
   });
@@ -133,4 +129,11 @@ describe('zoom', () => {
 test('a failure before any verdict is announced as the check failing, after one as the drawing failing', () => {
   expect(viewerLive({ name: 'render-failed', file: 'f', link: null }, '0.0.1')).toBe(common.viewerBug);
   expect(viewerLive({ name: 'render-failed', file: 'f', verdict: { valid: true, problems: 0 }, link: null }, '0.0.1')).toBe(common.rendererBug);
+});
+
+test('a format name takes "a" or "an" by its first letter', () => {
+  expect(common.readAs('OpenCalque')).toBe('Read as an OpenCalque file.');
+  expect(common.readAs('Open Floor Plan')).toBe('Read as an Open Floor Plan file.');
+  expect(common.readAs('SimpleDraw')).toBe('Read as a SimpleDraw file.');
+  expect(common.chosenFile('h.opencalque', 'OpenCalque')).toBe('h.opencalque: an OpenCalque file');
 });

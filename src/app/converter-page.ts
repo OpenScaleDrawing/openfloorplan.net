@@ -5,7 +5,7 @@ import { fileFormat } from '../data/file-formats.mjs'
 import { common } from './copy/common.ts'
 import { converter as copy } from './copy/converter.ts'
 import type { Detection } from './detect.ts'
-import type { CappedStep, ConvertResult, RenderPosted } from './engine/pipeline.ts'
+import type { CappedStep, ConvertResult } from './engine/pipeline.ts'
 import { readRefusal } from './refusals.ts'
 import { EventGate, converterEvent } from './events.ts'
 import type { FileWorker, JobOutcome } from './job.ts'
@@ -14,9 +14,8 @@ import { outcomeOf } from './outcomes.ts'
 import type { FormatKey } from './report/shape.ts'
 import { browserLimit, probeSupport } from './support.ts'
 import { canConvert, canPick, converterLive, converterStep, runningConverter, type ConverterAction, type ConverterState, type Link } from './ui/converter.ts'
-import { $, clear, clearDrawing, fileWorker, fillList, insertSvg, make, readPins, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
+import { $, clear, fileWorker, fillList, make, readPins, setLink, setLive, setText, shortPins, show, wireFileInput } from './ui/dom.ts'
 import { groupedLine, stepOutline, stepSummary } from './ui/steps.ts'
-import { fillRendererList, type PostedList } from './ui/renderer-list.ts'
 
 const root = document.querySelector<HTMLElement>('[data-tool="converter"]')
 if (root) start(root)
@@ -34,6 +33,10 @@ function start (root: HTMLElement): void {
     drop: $(root, 'drop'),
     dropFile: $(root, 'drop-file'),
     dropPrompt: $(root, 'drop-prompt'),
+    preview: $(root, 'preview'),
+    previewImage: $<HTMLImageElement>(root, 'preview-image'),
+    previewOpen: $<HTMLAnchorElement>(root, 'preview-open'),
+    previewNote: $(root, 'preview-note'),
     to: $<HTMLSelectElement>(root, 'to'),
     convert: $<HTMLButtonElement>(root, 'convert'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
@@ -47,12 +50,40 @@ function start (root: HTMLElement): void {
     download: $<HTMLAnchorElement>(root, 'download'),
     total: $(root, 'total'),
     steps: $(root, 'steps'),
-    drawing: $(root, 'drawing'),
-    drawingNote: $(root, 'drawing-note'),
-    drawingLink: $<HTMLAnchorElement>(root, 'drawing-link'),
-    rendererList: $(root, 'renderer-list'),
   }  // The drop box's own prompt, as built; it changes once a file is chosen.
   const staticDrop = el.dropPrompt.textContent ?? ''
+  const staticPreviewNote = el.previewNote.textContent ?? ''
+
+  // The chosen file, drawn small before converting. Its own job: it sends no
+  // event, and Convert, which cancels it, takes the file over.
+  // It is an image, so nothing in it can run, and the link opens it full size.
+  let previewUrl: string | undefined
+  const unsetPreview = (): void => {
+    el.previewImage.removeAttribute('src')
+    show(el.previewImage, false)
+    show(el.previewOpen, false)
+    el.previewOpen.removeAttribute('href')
+    if (previewUrl) URL.revokeObjectURL(previewUrl)
+    previewUrl = undefined
+  }
+  const clearPreview = (): void => { unsetPreview(); show(el.preview, false) }
+  function startPreview (w: FileWorker, f: File): void {
+    unsetPreview()
+    setText(el.previewNote, copy.previewDrawing)
+    show(el.preview, true)
+    void w.run('preview', { name: f.name, pins }).then((o) => {
+      if (worker !== w) return
+      if (o.status === 'cancelled') { if (!el.previewImage.getAttribute('src')) clearPreview(); return }
+      const svg = o.status === 'done' ? o.reply.svg : undefined
+      if (typeof svg !== 'string') { setText(el.previewNote, copy.noPreview); return }
+      el.previewImage.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)
+      previewUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+      el.previewOpen.href = previewUrl
+      show(el.previewImage, true)
+      show(el.previewOpen, true)
+      setText(el.previewNote, staticPreviewNote)
+    })
+  }
 
 
   let state: ConverterState = { name: 'empty' }
@@ -80,8 +111,6 @@ function start (root: HTMLElement): void {
     if (blobUrl) URL.revokeObjectURL(blobUrl)
     blobUrl = undefined
     clear(el.steps)
-    clearDrawing(el.drawing)
-    clear(el.rendererList)
     clear(el.problems)
     setText(el.converterReport, '')
   }
@@ -90,7 +119,6 @@ function start (root: HTMLElement): void {
     const s = state
     // The state, for the page's own styles and for its browser tests.
     root.dataset.state = s.name
-    root.dataset.drawing = s.name === 'done' ? s.drawing.state : ''
     setLive(el.live, converterLive(s, formatName))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
@@ -106,7 +134,7 @@ function start (root: HTMLElement): void {
     // leaves an old target showing (re-choosing it would fire no change).
     el.to.value = 'to' in s && s.to !== undefined ? s.to : ''
     el.convert.disabled = !canConvert(s)
-    show(el.cancel, s.name === 'converting' || (s.name === 'done' && s.drawing.state === 'drawing'))
+    show(el.cancel, s.name === 'converting')
     const err = s.name === 'refused-read' || s.name === 'refused' || s.name === 'failed' || s.name === 'too-slow'
     show(el.error, err)
     if (s.name === 'refused-read') { setText(el.reason, s.reason); setLink(el.link, s.link, 'converter', short) }
@@ -122,18 +150,12 @@ function start (root: HTMLElement): void {
     }
     if (s.name === 'too-slow') { setText(el.reason, copy.tooSlow); setLink(el.link, s.link, 'converter', short, { from: s.from, to: s.to }) }
     show(el.result, s.name === 'done')
-    if (s.name === 'done') {
-      const d = s.drawing
-      setText(el.drawingNote, d.state === 'drawing' ? common.drawing : d.state === 'too-large' ? common.tooLargeToShow : d.state === 'too-complex' ? common.tooComplexToDraw : d.state === 'bug' ? common.rendererBug : '')
-      if (d.state === 'bug') setLink(el.drawingLink, d.link, 'converter', short, { from: s.from, to: s.to })
-      else setLink(el.drawingLink, null, 'converter', short)
-      if (d.state === 'too-complex' || d.state === 'too-large' || d.state === 'bug') clearDrawing(el.drawing)
-    }
   }
 
   wireFileInput(root, (f) => {
     worker?.dispose()
     clearResult()
+    clearPreview()
     run = {}
     file = f
     dispatch({ type: 'file', name: f.name })
@@ -155,6 +177,7 @@ function start (root: HTMLElement): void {
       if (refusal) { dispatch({ type: 'refuse-read', reason: refusal.reason, link: outcomeOf(refusal.failure).link }); return }
       if (browserLimit('converter', d, support)) { dispatch({ type: 'refuse-read', reason: common.noDeflateRaw, link: null }); return }
       dispatch({ type: 'detected', from: d.format as FormatKey })
+      startPreview(w, f)
     })
   })
 
@@ -207,19 +230,6 @@ function start (root: HTMLElement): void {
     setText(el.total, copy.total(r.total, r.atLeast))
     fillSteps(r.steps)
     dispatch({ type: 'converted', output: r.name })
-    void w.run('render', { source: 'converted' }).then((ro) => onRendered(w, ro))
-  }
-
-  function onRendered (w: FileWorker, o: JobOutcome): void {
-    if (worker !== w || state.name !== 'done' || state.drawing.state !== 'drawing') return
-    const bug: Link = { repo: 'ofp-converters', errorKind: 'renderer-fault' }
-    if (o.status === 'timeout' || o.status === 'cancelled') { dispatch({ type: 'render', result: 'too-complex' }); return }
-    if (o.status !== 'done') { dispatch({ type: 'render-bug', link: bug }); return }
-    const r = o.reply.render as RenderPosted
-    if (r.list) fillRendererList(el.rendererList, r.list as PostedList, 'converter', short)
-    if (r.kind === 'too-large') { dispatch({ type: 'render', result: 'too-large' }); return }
-    if (r.kind !== 'drawn' || !r.svg || !insertSvg(el.drawing, r.svg, common.drawingLabel)) { dispatch({ type: 'render-bug', link: bug }); return }
-    dispatch({ type: 'render', result: r.list && r.list.faults.count > 0 ? 'faults' : 'shown' })
   }
 
   function fillSteps (steps: CappedStep[]): void {

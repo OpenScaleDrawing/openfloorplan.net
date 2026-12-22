@@ -4,6 +4,8 @@
 
 const num = (n: number): string => n.toLocaleString('en-US')
 const mb = (bytes: number): string => (bytes / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })
+/** "a" or "an" before a format's name, by its first letter. */
+export const aFormat = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`
 const plural = (n: number, one: string, many: string): string => `${num(n)} ${n === 1 ? one : many}`
 
 /** The JSON Schema type names, as a reader says them. */
@@ -26,9 +28,9 @@ const CHECKS: Record<'schema' | 'reference' | 'ring' | 'warnings', string> = {
 
 export const common = {
   reading: (name: string) => `Reading ${name}…`,
-  readAs: (format: string) => `Read as a ${format} file.`,
+  readAs: (format: string) => `Read as ${aFormat(format)} file.`,
   // The chosen file, in the drop box: its name, then its format once read.
-  chosenFile: (name: string, format?: string) => (format ? `${name}: a ${format} file` : name),
+  chosenFile: (name: string, format?: string) => (format ? `${name}: ${aFormat(format)} file` : name),
   browserTooOld: 'This browser can\'t run the converter. Try an up-to-date browser.',
   noDeflateRaw: 'This browser can\'t open zipped Sweet Home 3D files. Try an up-to-date browser.',
   notOfp: 'This is not an Open Floor Plan file.',

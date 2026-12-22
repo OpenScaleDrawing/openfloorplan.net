@@ -25,5 +25,7 @@ export const converter = {
   notComplete: 'This converter can\'t yet list everything it leaves out, so there may be more.',
   failedAt: (step: number, of: number, from: string, to: string) => (of === 1 ? `Converting ${from} to ${to} failed.` : `Step ${step} of ${of} failed: ${from} to ${to}.`),
   wholeFile: 'The file as a whole',
+  previewDrawing: 'Drawing your file…',
+  noPreview: 'No preview drawing for this file.',
   reread: 'The file could not be read again. Choose it again and retry.',
 } as const

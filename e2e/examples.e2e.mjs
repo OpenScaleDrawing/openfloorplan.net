@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { chooseFile, convert, drawingSettled, open, testInput, toolsDir, viewSettled } from './lib.mjs';
+import { chooseFile, convert, open, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
 const C = P.converterCopy;
@@ -15,8 +15,7 @@ test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both s
   await open(page, '/converters/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await convert(page, 'sweethome3d');
-  await drawingSettled(page);
-  const order = ['[data-ref="download"]', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]', '[data-ref="drawing"] svg'];
+  const order = ['[data-ref="download"]', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]'];
   for (const s of order) await expect(page.locator(s)).toBeVisible();
   const ys = [];
   for (const s of order) ys.push(await page.locator(s).evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
@@ -37,6 +36,21 @@ test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both s
     expect(order[0]).toBe('H4');
     expect(order.filter((t) => t === 'H4').length).toBeGreaterThan(0);
   }
+});
+
+test('a chosen file is drawn small before converting, as an image, with a link to open it full size', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
+  await expect(page.locator('[data-ref="drop-file"]')).toHaveText('kitchen.json: a SimpleDraw file');
+  const img = page.locator('[data-ref="preview-image"]');
+  await expect(img).toBeVisible({ timeout: 30_000 });
+  await expect(img).toHaveAttribute('src', /^data:image\/svg\+xml/);
+  expect(await img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('[data-ref="preview-open"]')).toHaveAttribute('href', /^blob:/);
+  // Converting keeps the preview and adds no drawing of its own.
+  await convert(page, 'sweethome3d');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('[data-tool="converter"] svg')).toHaveCount(0);
 });
 
 test('a new file never leaves an old target chosen: the picker follows the state', async ({ page }) => {
@@ -80,7 +94,6 @@ test('after a result, Convert waits for a new target; converting again gives a w
   await open(page, '/converters/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await convert(page, 'sweethome3d');
-  await drawingSettled(page);
   await expect(page.locator('[data-ref="convert"]')).toBeDisabled();
   await page.selectOption('[data-ref="to"]', 'opencalque');
   await expect(page.locator('[data-ref="convert"]')).toBeEnabled();
@@ -161,7 +174,6 @@ test('E-10: a SimpleDraw file on the viewer names its format and links the conve
   await open(page, '/viewer/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await expect(page.locator('[data-ref="converter-link"] a')).toBeVisible();
-  await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(0);
   await expect(page.locator('[data-ref="report-link"]')).toBeHidden();
   expect(await page.evaluate(() => window.__events)).toEqual([{ path: 'view-rejected', title: 'view-rejected', event: true }]);
 });
