@@ -90,8 +90,8 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
     <ul class="example-views" tabindex="0" aria-label={`Views of ${p.title}`}>
       <li>
         <figure>
-          <div class="example-drawing" role="img" aria-label={`${p.title}, drawn from its Open Floor Plan file`} set:html={p.svg} />
-          <figcaption>Open Floor Plan, drawn by this site</figcaption>
+          <a class="example-drawing" href={`/examples/drawings/${p.id}.svg`} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" set:html={p.svg} />
+          <figcaption>Open Floor Plan, drawn by this site. <a href={`/examples/drawings/${p.id}.svg`} target="_blank" rel="noopener">Open the drawing of {p.title} full size</a></figcaption>
         </figure>
       </li>
       {shots(p.id).map((s) => (
@@ -158,6 +158,7 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
   .example-views > li { flex: 0 0 min(100%, 720px); scroll-snap-align: start; }
   .example-views figure { margin: 0; }
   .example-views img, .example-drawing { display: block; width: 100%; height: 480px; object-fit: contain; background: #fff; border: 1px solid var(--rule); }
+  .example-drawing { cursor: zoom-in; }
   .example-drawing :global(svg) { width: 100%; height: 100%; }
   .example-views figcaption { font-size: 14px; color: var(--ink-3); margin-top: 6px; }
   .example-downloads { list-style: none; padding: 0; }

@@ -151,7 +151,13 @@ runs no script and needs no CSP.
   makes from that file. Any failure, refusal or capped report fails the build.
 - **Downloads are static files** at `/examples/downloads/<name>`, written by
   an Astro endpoint only when the page is built. `verify-dist` checks each link
-  has its file.
+  has its file. Each drawing is also its own file, `/examples/drawings/<plan>.svg`,
+  so it opens full size in a tab.
+- **Dev serves these with a rewrite.** The site's `trailingSlash: 'always'`
+  makes the dev server 404 a dynamic route's address without a slash (a static
+  one like `llms.txt.ts` is exempt), though a build writes the files as named.
+  `src/integrations/ofp.mjs` adds the slash in dev for `/examples/downloads/`
+  and `/examples/drawings/` only.
 - **The report reuses the Converters page's words** (`src/app/copy/`) and its
   outline (`stepOutline`), at group level: a group's heading, or its entries
   where it has none, with identical lines counted once. In production the page

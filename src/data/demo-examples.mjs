@@ -91,3 +91,16 @@ async function makeZip() {
   for (const p of plans) for (const d of p.downloads) entries[`open-floor-plan-examples/${p.id}/${d.fileName}`] = [d.bytes, { mtime: ZIP_DATE }];
   return zipSync(entries, { level: 9 });
 }
+
+/**
+ * The download route's static paths: every plan's files and the zip. Empty
+ * unless the Examples page is built.
+ * @param {boolean} built whether the Examples page is built
+ */
+export async function downloadPaths(built) {
+  if (!built) return [];
+  return [
+    ...(await demoPlans()).flatMap((p) => p.downloads.map((d) => ({ params: { file: d.fileName }, props: { bytes: d.bytes, mime: d.mime } }))),
+    { params: { file: DEMO_ZIP }, props: { bytes: await demoZip(), mime: 'application/zip' } },
+  ];
+}

@@ -8,6 +8,8 @@
 //    at their published addresses, and the built app at /app/. In builds they
 //    are copied into the output after Astro runs (scripts/write-edge-files.mjs).
 //    The app is built by predev; an edit to src/app/ needs a dev restart.
+//    It also passes the Examples page's file routes on with the trailing slash
+//    the dev server wants.
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { rawDir, toolsDir } from '../data/paths.mjs';
@@ -39,6 +41,12 @@ function serveRaw() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+        // The Examples page's files are built routes; the site's trailing-slash
+        // rule would 404 them in dev, though a build writes them as named.
+        if (/^\/examples\/(downloads|drawings)\/[^/]+\.[\w]+$/.test(path)) {
+          req.url = `${path}/`;
+          return next();
+        }
         const app = path.startsWith('/app/');
         if (!app && !/^\/(schema|examples|conformance)\//.test(path)) return next();
         const root = app ? join(toolsDir, 'app') : rawDir;
