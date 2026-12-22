@@ -87,7 +87,7 @@ function start (root: HTMLElement): void {
     setText(el.drawingNote, s.name === 'checking' && verdict ? common.drawing
       : s.name === 'verdict-only' ? common.tooComplexToDraw
         : s.name === 'too-large-to-show' ? common.tooLargeToShow
-          : s.name === 'render-failed' ? common.rendererBug : '')
+          : s.name === 'render-failed' ? (s.verdict ? common.rendererBug : common.viewerBug) : '')
     if (!drawn) clearDrawing(el.drawing)
     setLink(el.link, s.name === 'render-failed' ? viewerLink(s) : null, 'viewer', short)
     const dl = 'download' in s ? s.download : undefined

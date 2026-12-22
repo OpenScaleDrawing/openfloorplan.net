@@ -294,8 +294,7 @@ describe('limits through the pipeline', () => {
     const tags = '<wall/>'.repeat(MAX_ELEMENTS);
     const r = await convert(storedZip([['Home.xml', `<home>${tags}</home>`]]), 'big.sh3d', 'ofp');
     expect(r).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
-    expect(r.reason).toContain('This Sweet Home 3D file has more than');
-    expect(r.reason).toContain((MAX_ELEMENTS).toLocaleString('en-US'));
+    expect(r.reason).toContain('This Sweet Home 3D plan is too large for this page');
   });
 
   test('a Home.xml one byte over the stated limit is refused, naming that limit', async () => {

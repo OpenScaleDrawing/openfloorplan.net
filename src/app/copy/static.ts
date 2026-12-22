@@ -33,7 +33,7 @@ export const staticCopy = {
   reportThis: 'Report this',
   converter: {
     banner: 'These converters are previews. They are early, they will change as Open Floor Plan develops, and a conversion may have bugs. Check what each conversion left out, and report anything that goes wrong.',
-    intro: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in any direction. Choose your file, then the format you want.',
+    intro: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in any direction. Choose your file, then the format you want. After converting, the page lists what the conversion left out or changed. Between two editors, the plan goes through Open Floor Plan, so the list has two steps.',
     privacy: 'Your file stays in your browser. We do not receive it.',
     convertTo: 'Convert to',
     chooseFormat: 'Choose a format',
@@ -42,15 +42,15 @@ export const staticCopy = {
     download: 'Download the converted file',
     drawingLabel: 'Drawing of the converted plan',
     convertersTitle: 'The converters',
-    lossesLink: 'Everything this converter leaves out',
+    lossesLink: 'What this converter leaves out',
     viewerLink: 'Check or view an Open Floor Plan file on the Viewer page',
   },
   viewer: {
-    intro: 'Choose an Open Floor Plan file to check that it is valid and see it drawn.',
+    intro: 'Choose an Open Floor Plan file to check it with OFP 0.0.1\'s published checks and see it drawn. The drawing is a preview: it lists anything it leaves out. For a file from a floor plan editor, convert it first on the Converters page.',
     privacy: 'Your file stays in your browser. We do not receive it.',
     cancel: 'Cancel',
     converterLink: 'Convert it to Open Floor Plan on the Converters page',
-    checksLine: 'Checks',
+    checksLine: 'Checked with OFP 0.0.1\'s published checks,',
     fit: 'Fit',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
@@ -59,8 +59,8 @@ export const staticCopy = {
   },
   /** The privacy page's paragraph about the tool pages, in its parts; each part is a whole sentence. */
   privacyPage: {
-    converters: 'Files you convert on the Converters page stay in your browser, and we do not receive them. We count each conversion, recording only the formats and whether it worked.',
-    viewer: 'Files you view on the Viewer page stay in your browser, and we do not receive them. We count each file viewed, recording only whether it was valid and drawn.',
-    common: 'Nothing from your file is sent with a count.',
+    converters: 'Files you convert on the Converters page stay in your browser, and we do not receive them. Each conversion is counted as a visit, named by its two formats and whether it succeeded, was refused or failed.',
+    viewer: 'Files you view on the Viewer page stay in your browser, and we do not receive them. Each file viewed is counted as a visit, named by whether it was valid and whether it reached a drawing.',
+    common: 'Nothing from your file is part of the count.',
   },
 } as const

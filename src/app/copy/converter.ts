@@ -14,7 +14,7 @@ export const converter = {
   migration: (reason: string) => `This file needs updating by its editor (${reason}). It was read as well as possible, so check the result.`,
   stepTitle: (n: number, of: number, from: string, to: string) => (of === 1 ? `${from} to ${to}` : `Step ${n} of ${of}: ${from} to ${to}`),
   total: (n: number, atLeast: boolean) =>
-    n === 0 && !atLeast ? 'Nothing was left out or changed.' : `${atLeast ? 'At least ' : ''}${num(n)} ${n === 1 ? 'thing' : 'things'} left out or changed.`,
+    n === 0 && !atLeast ? 'The converter listed nothing left out or changed.' : `${atLeast ? 'At least ' : ''}${num(n)} ${n === 1 ? 'thing' : 'things'} left out or changed.`,
   stepCount: (n: number, atLeast: boolean) => `${atLeast ? 'at least ' : ''}${num(n)} left out or changed`,
   kind: { lost: 'Left out', changed: 'Changed', appOnly: 'Kept in the file, for one editor only', info: 'Notes' },
   /** The summary line's parts after the count, for the kinds that are shown but not counted. */

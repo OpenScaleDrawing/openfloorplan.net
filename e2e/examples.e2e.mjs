@@ -121,7 +121,7 @@ test('a conversion that fails at step 2 says so, naming that step', async ({ pag
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {
   await open(page, '/converters/');
   await chooseFile(page, 'big.json', Buffer.alloc(40_000_000, 32));
-  await expect(page.locator('[data-ref="reason"]')).toContainText('20000000');
+  await expect(page.locator('[data-ref="reason"]')).toContainText('20 MB');
   await expect(page.locator('[data-ref="error"]')).toBeVisible();
   expect(await page.evaluate(() => window.__workers)).toBe(0);
 });
@@ -185,5 +185,5 @@ test('a Sweet Home 3D zip that unpacks past the limit stops quickly, with the si
   const started = Date.now();
   await convert(page, 'ofp');
   expect(Date.now() - started).toBeLessThan(10_000);
-  await expect(page.locator('[data-ref="reason"]')).toContainText('20000000');
+  await expect(page.locator('[data-ref="reason"]')).toContainText('20 MB');
 });

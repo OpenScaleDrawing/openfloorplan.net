@@ -241,8 +241,8 @@ test('SimpleDraw one element over its limit is refused before conversion, with t
   await chooseFile(page, 'over.json', JSON.stringify(doc));
   await convert(page, 'ofp');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'refused');
-  await expect(page.locator('[data-ref="reason"]')).toContainText(`${MAX_SD + 1}`);
-  await expect(page.locator('[data-ref="reason"]')).toContainText(`${MAX_SD}`);
+  await expect(page.locator('[data-ref="reason"]')).toContainText((MAX_SD + 1).toLocaleString("en-US"));
+  await expect(page.locator('[data-ref="reason"]')).toContainText(MAX_SD.toLocaleString("en-US"));
 });
 
 test('OFP padded to 19.9 MB: shown on the viewer', async ({ page, browser }) => {

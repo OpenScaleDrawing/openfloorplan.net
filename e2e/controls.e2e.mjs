@@ -162,10 +162,16 @@ test('E-16: the pinned versions are visible and equal pins.json', async ({ page 
     await expect(li.locator('[data-tool-part="preview-mark"]')).toBeVisible();
   }
   await expect(page.locator('[data-tool-part="renderer-version"] code')).toHaveText(p.renderer.short);
-  for (const part of ['limits', 'privacy-commitment']) await expect(page.locator(`[data-tool-part="${part}"]`)).toBeVisible();
+  await expect(page.locator('[data-tool-part="privacy-commitment"]')).toBeVisible();
+  // The limits are folded under one line, which opens to them.
+  await expect(page.locator('.tool-limits-box > summary')).toBeVisible();
+  await expect(page.locator('[data-tool-part="limits"]')).toBeAttached();
   await open(page, '/viewer/');
   await expect(page.locator('[data-tool-part="renderer-version"] code')).toHaveText(p.renderer.short);
-  for (const part of ['limits', 'privacy-commitment']) await expect(page.locator(`[data-tool-part="${part}"]`)).toBeVisible();
+  await expect(page.locator('[data-tool-part="privacy-commitment"]')).toBeVisible();
+  // The limits are folded under one line, which opens to them.
+  await expect(page.locator('.tool-limits-box > summary')).toBeVisible();
+  await expect(page.locator('[data-tool-part="limits"]')).toBeAttached();
   await chooseFile(page, '01.ofp.json', ofp01());
   await viewSettled(page);
   await expect(page.locator('[data-tool-part="checks-version"] code')).toHaveText(p.spec.short);
