@@ -27,6 +27,7 @@ export const faqSections = [
       { id: 'extensions', q: 'What if my editor has features OFP doesn’t cover?' },
       { id: 'ai', q: 'Can AI create OFP files?' },
       { id: 'convert', q: 'How do I convert a plan to or from OFP?' },
+      { id: 'editors', q: 'Can I load and save OFP files directly in my floor plan editor?' },
       { id: 'feedback', q: 'How can I give feedback or get involved?' },
     ],
   },
