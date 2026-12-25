@@ -10,9 +10,9 @@ import { isProduction } from './mode.mjs';
  */
 export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
-  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in your browser.', published: false,
+  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in your browser.', published: true,
     tool: 'converter' },
-  { slug: 'viewer', title: 'Viewer and validator', description: 'Check that an Open Floor Plan file is valid, and see it drawn, in your browser.', published: false,
+  { slug: 'viewer', title: 'Viewer and validator', description: 'Check that an Open Floor Plan file is valid, and see it drawn, in your browser.', published: true,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
   { slug: 'docs', nav: 'Docs', title: 'For implementers', description: 'Placeholder.', published: false },
