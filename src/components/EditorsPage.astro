@@ -1,13 +1,15 @@
 ---
 // The Editors page's body: each floor plan editor OFP converts to and from,
 // what converts well, what is lost each way, and notes. Entries in
-// src/data/editors.mjs.
+// src/data/editors.mjs, shown in a new random order on each view so none is
+// favoured by its place on the page.
 import { editors } from '../data/editors.mjs';
 import { fileFormat } from '../data/file-formats.mjs';
 import { builtPages } from '../data/pages.mjs';
 import { toolPins } from '../data/tools.mjs';
 import { lossesUrl } from '../app/report/losses.ts';
 import { site } from '../site.mjs';
+import Shuffle from './Shuffle.astro';
 
 const pins = toolPins();
 const hasConverters = builtPages().some((p) => p.slug === 'converters');
@@ -40,6 +42,7 @@ const entries = editors.map((e) => {
     {hasConverters && <> <a href="/converters/">Convert a plan</a>.</>}
   </p>
 
+  <Shuffle>
   {entries.map((e) => (
     <section class="editor" id={e.format}>
       <h2><a href={e.url}>{e.name}</a> <span class="preview">Preview</span></h2>
@@ -64,6 +67,8 @@ const entries = editors.map((e) => {
       </p>
     </section>
   ))}
+
+  </Shuffle>
 
   <section class="editor">
     <h2>Make floor plan software?</h2>

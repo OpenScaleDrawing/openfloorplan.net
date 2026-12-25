@@ -1,0 +1,31 @@
+---
+// Shows its child elements in a new random order on every page view, so no
+// item is favoured by its position. The order is drawn in the browser
+// (src/lib/shuffle.mjs), not at build time, which would fix one order per
+// deploy. Without JavaScript the children show in source order.
+//
+// The children stay hidden until they are shuffled, so the first order is
+// never seen to jump. The script is a bundled file, not inline, so pages with
+// a strict Content-Security-Policy can use it too.
+//
+// Use: <Shuffle class="..."> one element per item </Shuffle>. Only direct
+// child elements move; give each a stable id if anything links to it.
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+
+<div data-shuffle class={className}><slot /></div>
+<noscript><style>[data-shuffle] { visibility: visible !important; }</style></noscript>
+
+<script>
+  import { shuffle } from '../lib/shuffle.mjs';
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-shuffle]:not([data-shuffled])')) {
+    box.append(...shuffle([...box.children]));
+    box.dataset.shuffled = '';
+  }
+</script>
+
+<style is:global>
+  [data-shuffle]:not([data-shuffled]) { visibility: hidden; }
+</style>

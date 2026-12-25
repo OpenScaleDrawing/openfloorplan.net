@@ -1,5 +1,6 @@
 // The Editors page's entries: one per floor plan editor that OFP converts to
-// and from, in alphabetical order (as the home page's list). Each entry's
+// and from. The page shows them in a random order on each view (Shuffle.astro);
+// this file keeps them alphabetical, which is also the order without JavaScript. Each entry's
 // words come from the editor's own site and from its converter's notes at the
 // pinned commit. `format` is the editor's key in file-formats.mjs.
 //
