@@ -237,7 +237,7 @@ function start (root: HTMLElement): void {
     el.download.download = r.name
     setText(el.doneName, copy.readyName(r.name))
     setText(el.total, copy.total(r.total, r.atLeast))
-    show(el.previewErrors, r.total > 0 || r.atLeast)
+    show(el.previewErrors, r.total > 0)
     fillSteps(r.steps)
     dispatch({ type: 'converted', output: r.name })
   }

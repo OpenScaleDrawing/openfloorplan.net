@@ -29,7 +29,7 @@ const CHECKS: Record<'schema' | 'reference' | 'ring' | 'warnings', string> = {
 }
 
 const names = fileFormats.map((f) => f.name)
-const NONE_OF_THE_FORMATS = `This page reads ${names.slice(0, -1).join(', ')} and ${names.at(-1)} files, and this file is none of them.`
+const NONE_OF_THE_FORMATS = `This page reads ${names.slice(0, -1).join(', ')} and ${names.at(-1)} files, and doesn't recognize this one as any of them.`
 
 export const common = {
   reading: (name: string) => `Reading ${name}…`,

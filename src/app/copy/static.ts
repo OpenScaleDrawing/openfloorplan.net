@@ -52,7 +52,7 @@ export const staticCopy = {
       items: [
         ['lost', 'Left out', 'Not in the converted file.'],
         ['changed', 'Changed', 'In the converted file, but not exactly as it was.'],
-        ['appOnly', 'Kept for one editor', 'Carried in the Open Floor Plan file, in a part only the editor it came from reads. Other editors ignore it. Not counted.'],
+        ['appOnly', 'Kept for one editor', 'Carried in the Open Floor Plan file, in a part set aside for the editor it came from. Other editors ignore it. Not counted.'],
         ['info', 'Notes', 'Information about the conversion. Not counted.'],
       ] as [string, string, string][],
     },
