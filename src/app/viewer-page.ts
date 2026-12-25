@@ -30,14 +30,19 @@ function start (root: HTMLElement): void {
     live: $(root, 'live'),
     unsupported: $(root, 'unsupported'),
     drop: $(root, 'drop'),
+    dropFile: $(root, 'drop-file'),
+    dropPrompt: $(root, 'drop-prompt'),
     cancel: $<HTMLButtonElement>(root, 'cancel'),
-    reason: $(root, 'reason'),
+    reason: $(root, 'drop-error'),
+    rendererLine: $(root, 'renderer-line'),
     converterLink: $(root, 'converter-link'),
     shown: $(root, 'shown'),
     verdict: $(root, 'verdict'),
     problems: $(root, 'problems'),
     info: $(root, 'info'),
     warnings: $(root, 'warnings'),
+    warningsBox: $(root, 'warnings-box'),
+    warningsSummary: $(root, 'warnings-summary'),
     drawing: $(root, 'drawing'),
     drawingNote: $(root, 'drawing-note'),
     link: $<HTMLAnchorElement>(root, 'report-link'),
@@ -46,7 +51,9 @@ function start (root: HTMLElement): void {
     downloadStatus: $(root, 'download-status'),
     downloadCancel: $<HTMLButtonElement>(root, 'download-cancel'),
     zoom: $(root, 'zoom'),
-  }
+  }  // The drop box's own prompt, as built; it changes once a file is chosen.
+  const staticDrop = el.dropPrompt.textContent ?? ''
+
 
   let state: ViewerState = { name: 'empty' }
   let worker: FileWorker | undefined
@@ -69,11 +76,17 @@ function start (root: HTMLElement): void {
     setLive(el.live, viewerLive(s, VERSION))
     show(el.unsupported, s.name === 'unsupported')
     show(el.drop, s.name !== 'unsupported')
+    const chosen = 'file' in s ? common.chosenFile(s.file, s.name === 'other-format' ? s.format : undefined) : ''
+    setText(el.dropFile, chosen)
+    show(el.dropFile, chosen !== '')
+    setText(el.dropPrompt, chosen ? el.dropPrompt.dataset.another ?? '' : staticDrop)
     const preparing = 'download' in s && s.download === 'preparing'
     show(el.cancel, s.name === 'checking')
     show(el.downloadCancel, preparing)
     show(el.zoom, s.name === 'shown-valid' || s.name === 'shown-invalid')
     show(el.reason, s.name === 'refused' || s.name === 'too-slow' || s.name === 'other-format')
+    // Said only beside a drawing the renderer made.
+    show(el.rendererLine, s.name === 'shown-valid' || s.name === 'shown-invalid')
     if (s.name === 'refused') setText(el.reason, s.reason)
     if (s.name === 'too-slow') setText(el.reason, copy.tooSlow)
     if (s.name === 'other-format') setText(el.reason, copy.otherFormat(s.format))
@@ -85,7 +98,7 @@ function start (root: HTMLElement): void {
     setText(el.drawingNote, s.name === 'checking' && verdict ? common.drawing
       : s.name === 'verdict-only' ? common.tooComplexToDraw
         : s.name === 'too-large-to-show' ? common.tooLargeToShow
-          : s.name === 'render-failed' ? common.rendererBug : '')
+          : s.name === 'render-failed' ? (s.verdict ? common.rendererBug : common.viewerBug) : '')
     if (!drawn) clearDrawing(el.drawing)
     setLink(el.link, s.name === 'render-failed' ? viewerLink(s) : null, 'viewer', short)
     const dl = 'download' in s ? s.download : undefined
@@ -97,6 +110,7 @@ function start (root: HTMLElement): void {
 
   const clearAll = (): void => {
     for (const e of [el.problems, el.info, el.warnings, el.rendererList]) clear(e)
+    show(el.warningsBox, false)
     clearDrawing(el.drawing)
     scale = 1
   }
@@ -135,6 +149,9 @@ function start (root: HTMLElement): void {
     fillList(el.problems, c.problems, (p) => p)
     fillList(el.info, { count: c.info.length, first: c.info }, (p) => p)
     fillList(el.warnings, c.warnings, (p) => p)
+    // Warnings never change the verdict: one line, which opens to the list.
+    setText(el.warningsSummary, copy.warnings(c.warnings.count))
+    show(el.warningsBox, c.warnings.count > 0)
     dispatch({ type: 'verdict', verdict: { valid: c.valid, problems: c.problemCount } })
     return true
   }

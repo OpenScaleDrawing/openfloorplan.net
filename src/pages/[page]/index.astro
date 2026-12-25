@@ -28,10 +28,10 @@ const { page } = Astro.props;
   {page.tool === 'viewer' && <ViewerTool />}
   {!page.tool && <StarDiagram />}
   {!page.tool && <ComingSoon name="Placeholder tool" does="Placeholder: what the tool will do." />}
-  <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 32px;">
+  {!page.tool && <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 32px;">
     {builtPages().filter((p) => p.slug !== page.slug && p.nav).map((p) => (
       <AudienceCard href={`/${p.slug}/`} title={p.title} blurb="Placeholder." />
     ))}
-  </div>
+  </div>}
   </>)}
 </Base>

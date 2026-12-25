@@ -14,3 +14,5 @@ export * as checksCore from 'ofp:checks'
 export { default as schema } from 'ofp:schema' with { type: 'json' }
 export { MAX_ELEMENTS, MAX_SIMPLEDRAW_ELEMENTS, MAX_SVG_CHARS, TIME_LIMIT_MS } from '../limits.ts'
 export { common } from '../copy/common.ts'
+export { converter as converterCopy } from '../copy/converter.ts'
+export { viewer as viewerCopy } from '../copy/viewer.ts'

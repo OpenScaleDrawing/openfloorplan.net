@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanEnv, git, makeSyntheticRepo, repoRoot, run, tmpRoot } from './helpers.mjs';
 import { pages } from '../src/data/pages.mjs';
+import { staticCopy } from '../src/app/copy/static.ts';
 
 const base = join(tmpRoot, 'fixture');
 const dataDir = join(base, 'data');
@@ -94,12 +95,12 @@ function toolPageParts (outDir) {
   const list = parts(conv, 'converter-list')[0];
   for (const [name, c] of [['SimpleDraw', 'simpledraw'], ['OpenCalque', 'labs'], ['Sweet Home 3D', 'labs']]) {
     const li = list.match(new RegExp(`<li[^>]*>[^<]*${name}[\\s\\S]*?</li>`))[0];
-    expect(li).toContain('[[preview]]');
+    expect(li).toContain(staticCopy.preview);
     expect(li).toContain(pins[c].short);
   }
   const options = [...conv.match(/<select[^>]*data-ref="to"[\s\S]*?<\/select>/)[0].matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].filter((m) => m[1]);
   expect(options).toHaveLength(4);
-  for (const o of options) expect(o[2]).toContain('[[preview]]');
+  for (const o of options) expect(o[2].toLowerCase()).toContain(staticCopy.preview.toLowerCase());
   for (const page of [conv, view]) {
     expect(parts(page, 'renderer-version').join('')).toContain(pins.renderer.short);
     for (const name of ['limits', 'privacy-commitment']) expect(parts(page, name).length).toBe(1);

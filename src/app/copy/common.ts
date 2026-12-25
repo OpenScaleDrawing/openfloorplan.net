@@ -1,62 +1,94 @@
 // Words the two tool pages share and set at run time. Every visitor-facing
-// string the app writes comes from copy/; the placeholders in [[…]] are
-// replaced with approved words before a tool page is published, and a
-// production build fails on any left in a published page's copy.
+// string the app writes comes from copy/; a production build fails on any
+// placeholder in [[…]] left in a published page's copy.
+
+import { fileFormats } from '../../data/file-formats.mjs'
+
+const num = (n: number): string => n.toLocaleString('en-US')
+const mb = (bytes: number): string => (bytes / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })
+/** "a" or "an" before a format's name, by its first letter. */
+export const aFormat = (name: string): string => `${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name}`
+const plural = (n: number, one: string, many: string): string => `${num(n)} ${n === 1 ? one : many}`
+
+/** The JSON Schema type names, as a reader says them. */
+const TYPES: Record<string, string> = {
+  number: 'a number',
+  integer: 'a whole number',
+  string: 'text',
+  boolean: 'true or false',
+  object: 'an object',
+  array: 'a list',
+  null: 'empty (null)',
+}
+
+const CHECKS: Record<'schema' | 'reference' | 'ring' | 'warnings', string> = {
+  schema: 'The check of the file\'s structure could not run, so the file is not counted as valid.',
+  reference: 'The check that every reference points to an element could not run, so the file is not counted as valid.',
+  ring: 'The check of the file\'s outlines could not run, so the file is not counted as valid.',
+  warnings: 'The check for warnings could not run.',
+}
+
+const names = fileFormats.map((f) => f.name)
+const NONE_OF_THE_FORMATS = `This page reads ${names.slice(0, -1).join(', ')} and ${names.at(-1)} files, and doesn't recognize this one as any of them.`
 
 export const common = {
-  reading: (name: string) => `[[reading ${name}]]`,
-  readAs: (format: string) => `[[read as ${format}]]`,
-  browserTooOld: '[[this browser cannot run the converter: it needs module workers]]',
-  noDeflateRaw: '[[this browser cannot read zipped .sh3d files]]',
-  notOfp: '[[this is not an OFP file]]',
-  noneOfTheFormats: '[[this file is none of the formats this page reads]]',
-  notJson: '[[this file is not JSON, and not Sweet Home 3D XML]]',
-  unreadableZip: '[[could not be read]]',
-  oldSweetHome3d: '[[this is a Sweet Home 3D file from a version older than 1.3; open and save it in a newer Sweet Home 3D first]]',
-  ofpPackage: '[[this is an OFP package; this page reads a single .ofp.json file]]',
-  unreadable: '[[the file could not be read]]',
-  hintVersionNotText: '[[looks like OFP, but its version is not text]]',
-  hintNoVersion: '[[looks like OFP, but has no version]]',
-  tooLargeBytes: (bytes: number, max: number) => `[[the file is ${bytes} bytes; this page reads up to ${max}]]`,
-  homeXmlTooLarge: (max: number) => `[[the plan inside this Sweet Home 3D file unpacks to more than ${max} bytes; this page reads up to ${max}]]`,
-  tooManyElements: (n: number, max: number) => `[[the file holds ${n} elements; this page reads up to ${max}]]`,
-  ringTooLong: (n: number, max: number) => `[[the file has a ring of ${n} points; this page reads up to ${max} in one ring]]`,
-  polygonTooLarge: (n: number, max: number) => `[[the file has a polygon of ${n} points, holes included; SimpleDraw reads up to ${max} in one polygon]]`,
-  sh3dTooLarge: (max: number) => `[[this Sweet Home 3D file is too large for this page, which reads up to ${max} elements]]`,
-  tooManyRingPoints: (n: number, max: number) => `[[the file has ${n} ring points; this page reads up to ${max}]]`,
-  andMore: (n: number) => `[[and ${n} more]]`,
-  atLeast: (n: number) => `[[at least ${n}]]`,
-  cancel: '[[Cancel]]',
-  drawing: '[[drawing…]]',
-  drawingLabel: '[[drawing of the plan]]',
-  tooComplexToDraw: '[[too large or complex to draw here]]',
-  tooLargeToShow: '[[the drawing is too large to show here]]',
-  rendererBug: '[[this is a bug in the renderer; please report it]]',
-  checkCouldNotRun: (check: 'schema' | 'reference' | 'ring' | 'warnings') => `[[the ${check} check could not run on this file]]`,
+  reading: (name: string) => `Reading ${name}…`,
+  readAs: (format: string) => `Read as ${aFormat(format)} file.`,
+  // The chosen file, in the drop box: its name, then its format once read.
+  chosenFile: (name: string, format?: string) => (format ? `${name}: ${aFormat(format)} file` : name),
+  browserTooOld: 'This browser can\'t run the converter. Try an up-to-date browser.',
+  noDeflateRaw: 'This browser can\'t open zipped Sweet Home 3D files. Try an up-to-date browser.',
+  notOfp: 'This is not an Open Floor Plan file.',
+  noneOfTheFormats: NONE_OF_THE_FORMATS,
+  notJson: NONE_OF_THE_FORMATS,
+  unreadableZip: 'This zipped file could not be opened. It may be damaged.',
+  oldSweetHome3d: 'This Sweet Home 3D file was saved by an older Sweet Home 3D, which this page can\'t read. Open it in an up-to-date Sweet Home 3D, save it, and try again.',
+  ofpPackage: 'This is an Open Floor Plan package. This page reads single .ofp.json files.',
+  unreadable: 'The file could not be read. Try choosing it again.',
+  hintVersionNotText: 'This looks like an Open Floor Plan file, but its format version is not written as text (for example "0.0.1"), so it can\'t be read.',
+  hintNoVersion: 'This looks like an Open Floor Plan file, but it does not say which version of the format it uses, so it can\'t be read.',
+  tooLargeBytes: (bytes: number, max: number) => `This file is ${mb(bytes)} MB. This page reads files up to ${mb(max)} MB.`,
+  homeXmlTooLarge: (max: number) => `The plan inside this Sweet Home 3D file is more than ${mb(max)} MB unpacked. This page reads up to ${mb(max)} MB.`,
+  tooManyElements: (n: number, max: number) => `This plan has ${num(n)} elements. This page reads up to ${num(max)}.`,
+  editorTooManyElements: (editor: string, n: number, max: number) => `This plan has ${num(n)} elements. ${editor} files on this page hold up to ${num(max)}.`,
+  ringTooLong: (n: number, max: number) => `One outline in this plan has ${num(n)} points. This page reads up to ${num(max)} in one outline.`,
+  polygonTooLarge: (editor: string, n: number, max: number) => `One shape in this plan has ${num(n)} points, holes included. ${editor} files on this page hold up to ${num(max)} in one shape.`,
+  sh3dTooLarge: (_max: number) => 'This Sweet Home 3D plan is too large for this page to read.',
+  tooManyRingPoints: (n: number, max: number) => `The outlines in this plan have ${num(n)} points in all. This page reads up to ${num(max)}.`,
+  andMore: (n: number) => `and ${num(n)} more`,
+  atLeast: (n: number) => `at least ${num(n)}`,
+  cancel: 'Cancel',
+  drawing: 'Drawing…',
+  drawingLabel: 'Drawing of the plan',
+  tooComplexToDraw: 'This plan is too large or complex to draw here.',
+  tooLargeToShow: 'The drawing is too large to show here.',
+  rendererBug: 'The drawing failed. This is a bug; please report it.',
+  viewerBug: 'The check failed. This is a bug; please report it.',
+  checkCouldNotRun: (check: 'schema' | 'reference' | 'ring' | 'warnings') => CHECKS[check],
   // Report-link issue text. The body is built only from fixed values and
   // pinned commits; nothing from the visitor's file goes in it.
-  issueTitle: (page: string, errorKind: string) => `[[${page}: ${errorKind}]]`,
-  issueClosing: '[[paste the message here; attach the file if you choose]]',
+  issueTitle: (page: string, errorKind: string) => `${page === 'viewer' ? 'Viewer' : 'Converter'} page: ${errorKind}`,
+  issueClosing: 'Paste the message from the page here. Attach your file only if you are happy for it to be public.',
   // The renderer's list.
-  rendererLeftOut: '[[left out]]',
-  rendererLimits: '[[left out or cut short by the renderer\'s limits]]',
-  rendererDrawnSimply: '[[drawn simply]]',
-  rendererLayout: '[[layout notes]]',
-  rendererFault: '[[the renderer got this wrong; please report it]]',
-  rendererCount: (n: number, atLeast: boolean) => (atLeast ? `[[at least ${n} left out]]` : `[[${n} left out]]`),
-  reportIt: '[[report it]]',
-  // Data another app keeps in the file, which the target cannot use.
-  dataOnly: (app: string) => `[[data only ${app} can use]]`,
+  rendererLeftOut: 'Not drawn',
+  rendererLimits: 'Not drawn, or cut short, because of the renderer\'s limits',
+  rendererDrawnSimply: 'Drawn simply',
+  rendererLayout: 'Layout notes',
+  rendererFault: 'Drawn wrongly: a bug in the renderer',
+  rendererCount: (n: number, atLeast: boolean) => `${atLeast ? 'At least ' : ''}${plural(n, 'drawing note', 'drawing notes')}`,
+  reportIt: 'Report it',
+  // Data another editor keeps in the file, which the target cannot use.
+  dataOnly: (editor: string) => `Data only ${editor} uses`,
   // Problems found by OFP's checks, in plain terms.
   checks: {
-    fileSaysVersion: (found: string, known: string) => `[[the file says OFP ${found}; this page checks ${known}]]`,
-    missing: (where: string, prop: string) => `[[${where}: ${prop} is missing]]`,
-    notAllowed: (where: string, prop: string) => `[[${where}: ${prop} is not part of OFP]]`,
-    wrongValue: (where: string, found: string, allowed: string) => `[[${where} is ${found}; it must be ${allowed}]]`,
-    oneOf: (where: string, found: string, allowed: string[]) => `[[${where} is ${found}; it must be one of ${allowed.join(', ')}]]`,
-    wrongType: (where: string, type: string) => `[[${where} must be ${type}]]`,
-    other: (where: string, message: string) => `[[${where}: ${message}]]`,
-    // Used inside the other placeholders, so not one of its own.
-    theFile: 'the file',
+    fileSaysVersion: (found: string, known: string) => `The file says it is OFP ${found}. This page checks OFP ${known}.`,
+    missing: (where: string, prop: string) => `${where}: ${prop} is missing.`,
+    notAllowed: (where: string, prop: string) => `${where}: ${prop} is not part of OFP.`,
+    wrongValue: (where: string, found: string, allowed: string) => `${where} is ${found}; it must be ${allowed}.`,
+    oneOf: (where: string, found: string, allowed: string[]) => `${where} is ${found}; it must be one of ${allowed.join(', ')}.`,
+    wrongType: (where: string, type: string) => `${where} must be ${TYPES[type] ?? type}.`,
+    other: (where: string, message: string) => `${where}: ${message}`,
+    // Used inside the other messages, as their first word.
+    theFile: 'The file',
   },
 } as const

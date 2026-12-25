@@ -1,7 +1,9 @@
 // Why a file is refused before any converter runs, in the page's words. Shared
 // by the page and the worker, so it stays free of converter code.
 
+import { fileFormat } from '../data/file-formats.mjs'
 import { common } from './copy/common.ts'
+import { MAX_SIMPLEDRAW_ELEMENTS } from './limits.ts'
 import type { Detection } from './detect.ts'
 import type { LimitBreach } from './limits.ts'
 import type { Failure } from './outcomes.ts'
@@ -10,10 +12,14 @@ import type { Failure } from './outcomes.ts'
 export function limitText (b: LimitBreach): string {
   switch (b.limit) {
     case 'file-bytes': return common.tooLargeBytes(b.value, b.max)
-    case 'elements': return common.tooManyElements(b.value, b.max)
+    // SimpleDraw's own element limit is the only one below the page's.
+    case 'elements': return b.max === MAX_SIMPLEDRAW_ELEMENTS
+      ? common.editorTooManyElements(fileFormat('simpledraw').name, b.value, b.max)
+      : common.tooManyElements(b.value, b.max)
     case 'ring-points': return common.ringTooLong(b.value, b.max)
     case 'total-ring-points': return common.tooManyRingPoints(b.value, b.max)
-    case 'polygon-points': return common.polygonTooLarge(b.value, b.max)
+    // Only SimpleDraw declares a limit on one polygon's points today.
+    case 'polygon-points': return common.polygonTooLarge(fileFormat('simpledraw').name, b.value, b.max)
     case 'sh3d-size': return common.sh3dTooLarge(b.max)
   }
 }

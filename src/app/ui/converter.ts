@@ -10,14 +10,6 @@ import type { FormatKey } from '../report/shape.ts'
 
 export type Link = Outcome['link']
 
-/** What the drawing box holds once a conversion is done. */
-export type Drawing =
-  | { state: 'drawing' }
-  | { state: 'shown', faults: boolean }
-  | { state: 'bug', link: Link }
-  | { state: 'too-large' }
-  | { state: 'too-complex' }
-
 interface Picked { file: string, from: FormatKey, to: FormatKey }
 
 export type ConverterState =
@@ -27,7 +19,7 @@ export type ConverterState =
   | { name: 'read', file: string, from: FormatKey, to?: FormatKey }
   | { name: 'refused-read', file?: string, reason: string, link: Link }
   | (Picked & { name: 'converting', step: number, steps: number })
-  | (Picked & { name: 'done', output: string, drawing: Drawing })
+  | (Picked & { name: 'done', output: string })
   | (Picked & { name: 'refused' | 'failed', step?: number, reason: string, link: Link })
   | (Picked & { name: 'too-slow', link: Link })
 
@@ -43,8 +35,6 @@ export type ConverterAction =
   | { type: 'convert-failed', outcome: 'refused' | 'failed', step?: number, reason: string, link: Link }
   | { type: 'timeout', link: Link }
   | { type: 'cancel' }
-  | { type: 'render', result: 'shown' | 'faults' | 'too-large' | 'too-complex' }
-  | { type: 'render-bug', link: Link }
 
 export interface Transition {
   state: ConverterState
@@ -85,7 +75,7 @@ export function converterStep (s: ConverterState, a: ConverterAction): Transitio
       return { state: { ...s, step: a.n } }
     case 'converted':
       if (s.name !== 'converting') return same(s)
-      return { state: { name: 'done', file: s.file, from: s.from, to: s.to, output: a.output, drawing: { state: 'drawing' } }, event: 'converted' }
+      return { state: { name: 'done', file: s.file, from: s.from, to: s.to, output: a.output }, event: 'converted' }
     case 'convert-failed': {
       if (s.name !== 'converting') return same(s)
       const state: ConverterState = {
@@ -99,19 +89,7 @@ export function converterStep (s: ConverterState, a: ConverterAction): Transitio
       return { state: { name: 'too-slow', file: s.file, from: s.from, to: s.to, link: a.link }, event: 'failed' }
     case 'cancel':
       if (s.name === 'converting') return { state: { name: 'read', file: s.file, from: s.from, to: s.to } }
-      if (s.name === 'done' && s.drawing.state === 'drawing') return { state: { ...s, drawing: { state: 'too-complex' } } }
       return same(s)
-    case 'render':
-      if (s.name !== 'done' || s.drawing.state !== 'drawing') return same(s)
-      return {
-        state: {
-          ...s,
-          drawing: a.result === 'shown' || a.result === 'faults' ? { state: 'shown', faults: a.result === 'faults' } : { state: a.result },
-        },
-      }
-    case 'render-bug':
-      if (s.name !== 'done' || s.drawing.state !== 'drawing') return same(s)
-      return { state: { ...s, drawing: { state: 'bug', link: a.link } } }
   }
 }
 

@@ -2,6 +2,7 @@
 // changed, kept for one app, notes), each kind under its own heading, and
 // within a kind by the converter's own headings.
 
+import { converter as copy } from '../copy/converter.ts'
 import type { EntryGroup } from '../report/count.ts'
 import type { Kind } from '../report/shape.ts'
 
@@ -27,3 +28,27 @@ export function stepOutline (groups: readonly EntryGroup[]): KindSection[] {
 /** An entry's line: its element, unless the converter's text already names it, then the text. */
 export const entryLine = (e: { elementId?: string, text: string }): string =>
   e.elementId && !e.text.includes(e.elementId) ? `${e.elementId}: ${e.text}` : e.text
+
+/**
+ * A step's summary line: the count of what it left out or changed (the
+ * step's own count, so foreign data is counted once per element), then the
+ * entries kept for one editor and the notes, which are shown but not counted.
+ */
+export function stepSummary (s: { count: number, incomplete: boolean, groups: readonly EntryGroup[] }): string {
+  const shown = (kind: 'appOnly' | 'info'): number =>
+    s.groups.filter(g => g.kind === kind).reduce((n, g) => n + g.entries.count, 0)
+  const parts = [copy.stepCount(s.count, s.incomplete)]
+  const appOnly = shown('appOnly')
+  if (appOnly > 0) parts.push(copy.kindCount.appOnly(appOnly))
+  const info = shown('info')
+  if (info > 0) parts.push(copy.kindCount.info(info))
+  return parts.join(', ')
+}
+
+/**
+ * An entry's line under its group's heading: where the entry's text only
+ * repeats the heading, the element alone (or the whole file), so the heading
+ * is not repeated on every line.
+ */
+export const groupedLine = (e: { elementId?: string, fileLevel?: true, text: string }, group: string | undefined): string =>
+  group !== undefined && e.text === group ? (e.elementId ?? copy.wholeFile) : entryLine(e)

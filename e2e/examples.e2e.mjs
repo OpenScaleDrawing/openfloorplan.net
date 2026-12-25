@@ -3,32 +3,61 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { chooseFile, convert, drawingSettled, open, testInput, toolsDir, viewSettled } from './lib.mjs';
+import { chooseFile, convert, open, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
+const C = P.converterCopy;
+const V = P.viewerCopy;
 
 const sample = (n) => testInput('simpledraw', 'test', 'fixtures', 'simpledraw', 'samples', n);
 
-test('E-1: SimpleDraw kitchen to Sweet Home 3D shows Download, the total, both steps and the drawing, in that order', async ({ page }) => {
+test('E-1: SimpleDraw kitchen to Sweet Home 3D shows success with Download, the total, and both steps, in that order', async ({ page }) => {
   await open(page, '/converters/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await convert(page, 'sweethome3d');
-  await drawingSettled(page);
-  const order = ['[data-ref="download"]', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]', '[data-ref="drawing"] svg'];
+  const order = ['.tool-success', '[data-ref="total"]', '[data-step="1"]', '[data-step="2"]'];
+  await expect(page.locator('.tool-success [data-ref="download"]')).toBeVisible();
+  await expect(page.locator('[data-ref="done-name"]')).toHaveText(C.readyName('kitchen.sh3d'));
+  // Something was left out, so the preview's note on errors shows.
+  await expect(page.locator('[data-ref="preview-errors"]')).toBeVisible();
   for (const s of order) await expect(page.locator(s)).toBeVisible();
   const ys = [];
   for (const s of order) ys.push(await page.locator(s).evaluate((el) => el.getBoundingClientRect().top + window.scrollY));
   expect([...ys].sort((a, b) => a - b)).toEqual(ys);
   await expect(page.locator('[data-ref="download"]')).toHaveAttribute('download', 'kitchen.sh3d');
-  // Step 2 says why it may be incomplete, and links what the converter loses.
-  await expect(page.locator('[data-step="2"] [data-ref="step-incomplete"]')).toBeVisible();
-  await expect(page.locator('[data-step="2"] a[data-losses]')).toBeVisible();
-  // Every converter heading sits under a kind heading.
+  // Each step is one closed line; opened, step 2 links what the converter loses.
   for (const step of ['1', '2']) {
-    const order = await page.locator(`[data-step="${step}"] h4, [data-step="${step}"] h5`).evaluateAll((els) => els.map((e) => e.tagName));
-    expect(order[0]).toBe('H4');
-    expect(order.filter((t) => t === 'H4').length).toBeGreaterThan(0);
+    await expect(page.locator(`[data-step="${step}"]`)).not.toHaveAttribute('open', '');
+    await expect(page.locator(`[data-step="${step}"] [data-ref="step-count"]`)).toBeVisible();
+    await page.locator(`[data-step="${step}"] > summary`).click();
   }
+  await expect(page.locator('[data-step="2"] a[data-losses]')).toBeVisible();
+  // Each kind is its own closed line, with its count, under which the converter's headings sit.
+  for (const step of ['1', '2']) {
+    const kinds = page.locator(`[data-step="${step}"] details[data-kind]`);
+    expect(await kinds.count()).toBeGreaterThan(0);
+    await expect(kinds.first()).not.toHaveAttribute('open', '');
+    await expect(kinds.first().locator('> summary h4')).toHaveText(/\(\d[\d,]* items?\)$/);
+    expect(await page.locator(`[data-step="${step}"] > section > h5`).count()).toBe(0);
+  }
+  // "What's this?" opens the key at its term.
+  await page.locator('[data-step="1"] details[data-kind] > summary a[data-key]').first().click();
+  await expect(page.locator('.tool-key')).toHaveAttribute('open', '');
+});
+
+test('a chosen file is drawn small before converting, as an image, with a link to open it full size', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
+  await expect(page.locator('[data-ref="drop-file"]')).toHaveText('kitchen.json: a SimpleDraw file');
+  const img = page.locator('[data-ref="preview-image"]');
+  await expect(img).toBeVisible({ timeout: 30_000 });
+  await expect(img).toHaveAttribute('src', /^data:image\/svg\+xml/);
+  expect(await img.evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('[data-ref="preview-open"]')).toHaveAttribute('href', /^blob:/);
+  // Converting keeps the preview and adds no drawing of its own.
+  await convert(page, 'sweethome3d');
+  await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
+  await expect(page.locator('[data-tool="converter"] svg')).toHaveCount(0);
 });
 
 test('a new file never leaves an old target chosen: the picker follows the state', async ({ page }) => {
@@ -64,7 +93,7 @@ test('Download SVG has its own Cancel beside it; focus stays with the download',
   await page.click('[data-ref="download-cancel"]');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', /^shown-/);
   await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(1);
-  await expect(page.locator('[data-ref="live"]')).toHaveText('[[could not prepare the SVG; try again]]');
+  await expect(page.locator('[data-ref="live"]')).toHaveText(V.couldNotPrepare);
   await expect(page.locator('[data-ref="download-svg"]')).toBeFocused();
 });
 
@@ -72,7 +101,6 @@ test('after a result, Convert waits for a new target; converting again gives a w
   await open(page, '/converters/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await convert(page, 'sweethome3d');
-  await drawingSettled(page);
   await expect(page.locator('[data-ref="convert"]')).toBeDisabled();
   await page.selectOption('[data-ref="to"]', 'opencalque');
   await expect(page.locator('[data-ref="convert"]')).toBeEnabled();
@@ -107,14 +135,25 @@ test('a conversion that fails at step 2 says so, naming that step', async ({ pag
   await chooseFile(page, 'walls.sh3d', Buffer.from(sh.bytes));
   await convert(page, 'simpledraw');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'refused');
-  await expect(page.locator('[data-ref="failed-step"]')).toHaveText('[[step 2 of 2 failed: Open Floor Plan to SimpleDraw]]');
+  await expect(page.locator('[data-ref="failed-step"]')).toHaveText(C.failedAt(2, 2, 'Open Floor Plan', 'SimpleDraw'));
+});
+
+test('a file in no format the page reads says so under the drop box, naming the formats it reads', async ({ page }) => {
+  await open(page, '/converters/');
+  await chooseFile(page, 'plan.pdf', Buffer.from('%PDF-1.7\n%âãÏÓ\n1 0 obj << >> endobj\n'));
+  const msg = page.locator('[data-ref="drop-error"]');
+  await expect(msg).toBeVisible();
+  await expect(msg).toHaveText(P.common.noneOfTheFormats);
+  for (const name of ['Open Floor Plan', 'SimpleDraw', 'OpenCalque', 'Sweet Home 3D']) await expect(msg).toContainText(name);
+  await expect(page.locator('[data-ref="drop-file"]')).toHaveText('plan.pdf');
+  await expect(page.locator('[data-ref="to"]')).toBeDisabled();
 });
 
 test('E-7: a 40 MB file is refused on its size, before any worker starts', async ({ page }) => {
   await open(page, '/converters/');
   await chooseFile(page, 'big.json', Buffer.alloc(40_000_000, 32));
-  await expect(page.locator('[data-ref="reason"]')).toContainText('20000000');
-  await expect(page.locator('[data-ref="error"]')).toBeVisible();
+  // A file the page can't read is said right under the drop box.
+  await expect(page.locator('[data-ref="drop-error"]')).toContainText('20 MB');
   expect(await page.evaluate(() => window.__workers)).toBe(0);
 });
 
@@ -153,7 +192,6 @@ test('E-10: a SimpleDraw file on the viewer names its format and links the conve
   await open(page, '/viewer/');
   await chooseFile(page, 'kitchen.json', sample('15-kitchen.json'));
   await expect(page.locator('[data-ref="converter-link"] a')).toBeVisible();
-  await expect(page.locator('[data-ref="drawing"] svg')).toHaveCount(0);
   await expect(page.locator('[data-ref="report-link"]')).toBeHidden();
   expect(await page.evaluate(() => window.__events)).toEqual([{ path: 'view-rejected', title: 'view-rejected', event: true }]);
 });
@@ -177,5 +215,5 @@ test('a Sweet Home 3D zip that unpacks past the limit stops quickly, with the si
   const started = Date.now();
   await convert(page, 'ofp');
   expect(Date.now() - started).toBeLessThan(10_000);
-  await expect(page.locator('[data-ref="reason"]')).toContainText('20000000');
+  await expect(page.locator('[data-ref="reason"]')).toContainText('20 MB');
 });

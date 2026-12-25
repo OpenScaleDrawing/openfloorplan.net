@@ -23,19 +23,25 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
 ---
 
 <section class="tool" data-tool="converter" data-pins={JSON.stringify(pagePins)} data-worker={manifest.entries.worker}>
+  <p class="tool-banner tool-preview-banner" data-tool-part="preview-banner">{c.converter.banner}</p>
   <slot name="intro"><p>{c.converter.intro}</p></slot>
-  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment></ToolParts>
-
-  <div class="tool-controls">
+  <ToolParts page="converter"><Fragment slot="privacy"><slot name="privacy">{c.converter.privacy}</slot></Fragment><div class="tool-side" slot="beside">
+   <div class="tool-controls">
     <label>{c.converter.convertTo}
       <select data-ref="to" disabled>
         <option value="">{c.converter.chooseFormat}</option>
-        {fileFormats.map((f) => <option value={f.key}>{f.name} {c.preview}</option>)}
+        {fileFormats.map((f) => <option value={f.key}>{c.previewOption(f.name)}</option>)}
       </select>
     </label>
     <button type="button" data-ref="convert" disabled>{c.converter.convert}</button>
     <button type="button" data-ref="cancel" hidden>{c.converter.cancel}</button>
-  </div>
+   </div>
+    <figure class="tool-preview" data-ref="preview">
+      <div class="drawing-box tool-preview-box"><img data-ref="preview-image" alt={c.converter.previewLabel} hidden /><span class="tool-preview-note" data-ref="preview-note"></span></div>
+      <figcaption><a data-ref="preview-open" target="_blank" rel="noopener" hidden>{c.converter.previewOpen}</a></figcaption>
+      <p data-tool-part="renderer-version" data-ref="renderer-line" class="tool-version" hidden>{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> {c.version} <code>{short('renderer')}</code></p>
+    </figure>
+  </div></ToolParts>
 
   <div class="tool-error" data-ref="error" hidden>
     <p data-ref="failed-step"></p>
@@ -46,24 +52,28 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
   </div>
 
   <div class="tool-result" data-ref="result" hidden>
-    <a data-ref="download" download>{c.converter.download}</a>
+    <div class="tool-success">
+      <span class="tool-tick" aria-hidden="true">✓</span>
+      <p><strong>{c.converter.doneTitle}</strong> <span data-ref="done-name"></span></p>
+      <a class="tool-button" data-ref="download" download>{c.converter.download}</a>
+    </div>
     <p data-ref="total"></p>
+    <p data-ref="preview-errors" hidden>{c.converter.previewErrors}</p>
+    <details class="tool-key">
+      <summary>{c.converter.key.title}</summary>
+      <dl>
+        {c.converter.key.items.map(([kind, term, meaning]) => <><dt id={`key-${kind}`}>{term}</dt><dd>{meaning}</dd></>)}
+      </dl>
+    </details>
     <div data-ref="steps"></div>
   </div>
 
-  <div class="tool-drawing-area">
-    <div class="drawing-box" data-ref="drawing" role="region" aria-label={c.converter.drawingLabel}></div>
-    <p data-ref="drawing-note"></p>
-    <a data-ref="drawing-link" hidden rel="noopener" target="_blank">{c.reportThis}</a>
-    <p data-tool-part="renderer-version">{c.rendererLine} <span data-tool-part="preview-mark">{c.preview}</span> <code>{short('renderer')}</code></p>
-    <div data-ref="renderer-list"></div>
-  </div>
-
+  <h2 class="tool-small-heading">{c.converter.convertersTitle}</h2>
   <ul class="tool-converters" data-tool-part="converter-list">
     {converters.map((f) => (
       <li data-converter={f.key}>
         {f.name} <span data-tool-part="preview-mark">{c.preview}</span>
-        <code data-tool-part="converter-version">{short(f.component)}</code>
+        <span class="tool-version">{c.version} <code data-tool-part="converter-version">{short(f.component)}</code></span>
       </li>
     ))}
   </ul>
@@ -78,4 +88,24 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
   .tool .drawing-box { background: #ffffff; max-height: 70vh; overflow: auto; border: 1px solid #d8d4cc; }
   .tool .drawing-box svg { display: block; width: 100%; height: auto; margin-inline: auto; }
   .tool-controls, .tool-zoom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+  /* The right-hand column: its size is fixed from the start, so nothing moves as the preview arrives. */
+  .tool .tool-side { flex: 1 1 280px; display: flex; flex-direction: column; min-width: 0; }
+  .tool .tool-side .tool-controls { margin: 0 0 8px; }
+  .tool .tool-preview { margin: 0; }
+  .tool .tool-preview-box { height: 180px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .tool .tool-preview-box img { max-width: 100%; max-height: 176px; }
+  .tool .tool-preview-note { font-size: 0.9em; opacity: 0.75; padding: 0 12px; text-align: center; }
+  .tool .tool-preview figcaption { font-size: 0.9em; margin-top: 4px; min-height: 1.5em; }
+  .tool .tool-preview figcaption a[hidden] { display: inline !important; visibility: hidden; }
+  .tool .tool-success { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; background: #e6f4ea; border: 1px solid #2e7d32; padding: 12px 16px; margin: 16px 0; }
+  .tool .tool-success p { margin: 0; flex: 1 1 200px; }
+  .tool .tool-tick { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #2e7d32; color: #fff; font-weight: 700; font-size: 20px; }
+  .tool .tool-button { display: inline-block; background: #2e7d32; color: #fff; padding: 8px 16px; text-decoration: none; font-weight: 600; }
+  .tool .tool-key dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0; }
+  .tool .tool-key dt { font-weight: 600; }
+  .tool [data-kind] > summary h4 { display: inline; font-size: 1em; margin: 0; }
+  .tool [data-kind] > summary a { font-size: 0.85em; }
+  .tool [data-kind] { margin: 6px 0 6px 12px; }
+  .tool .tool-key dd { margin: 0; }
+  .tool .tool-small-heading { font-size: 1rem; margin: 24px 0 8px; }
 </style>

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { reportLink, viewerOffersLink } from '../../src/app/report-link.ts';
+import { common } from '../../src/app/copy/common.ts';
 import { viewerStep, viewerLink } from '../../src/app/ui/viewer.ts';
 
 const SENTINEL = 'ZZSENTINELZZ';
@@ -18,7 +19,7 @@ describe('report link', () => {
     expect(body).toContain('step: 1 of 2');
     expect(body).toContain('error: converter-bug');
     expect(body).toContain('simpledraw: abc1234');
-    expect(body.endsWith('[[paste the message here; attach the file if you choose]]')).toBe(true);
+    expect(body.endsWith(common.issueClosing)).toBe(true);
   });
 
   test('carries no sentinel: anything that is not an enum or a pin is refused', () => {

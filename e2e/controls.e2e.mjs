@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SENTINEL, chooseFile, convert, drawingSettled, open, pins, repoRoot, requestLog, testInput, toolsDir, viewSettled } from './lib.mjs';
+import { SENTINEL, chooseFile, convert, open, pins, repoRoot, requestLog, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -83,7 +83,6 @@ test('E-12: every request is on the allowlist; the sentinel, in file names and c
   const title = await page.title();
   await chooseFile(page, `${SENTINEL}.json`, sdWithSentinel());
   await convert(page, 'opencalque');
-  await drawingSettled(page);
   expect(page.url()).toBe('http://127.0.0.1:8788/converters/');
   expect(await page.title()).toBe(title);
   // The stubbed counter saw one whole event, from the fixed list.
@@ -116,7 +115,6 @@ test('E-0d and E-5: the storage probe finds a planted sentinel, and a conversion
   expect(await probe()).toEqual({ local: 0, session: 0, idb: [] });
   await chooseFile(page, 'kitchen.json', sdKitchen());
   await convert(page, 'sweethome3d');
-  await drawingSettled(page);
   expect(await probe()).toEqual({ local: 0, session: 0, idb: [] });
 });
 
@@ -162,10 +160,16 @@ test('E-16: the pinned versions are visible and equal pins.json', async ({ page 
     await expect(li.locator('[data-tool-part="preview-mark"]')).toBeVisible();
   }
   await expect(page.locator('[data-tool-part="renderer-version"] code')).toHaveText(p.renderer.short);
-  for (const part of ['limits', 'privacy-commitment']) await expect(page.locator(`[data-tool-part="${part}"]`)).toBeVisible();
+  await expect(page.locator('[data-tool-part="privacy-commitment"]')).toBeVisible();
+  // The limits are folded under one line, which opens to them.
+  await expect(page.locator('.tool-limits-box > summary')).toBeVisible();
+  await expect(page.locator('[data-tool-part="limits"]')).toBeAttached();
   await open(page, '/viewer/');
   await expect(page.locator('[data-tool-part="renderer-version"] code')).toHaveText(p.renderer.short);
-  for (const part of ['limits', 'privacy-commitment']) await expect(page.locator(`[data-tool-part="${part}"]`)).toBeVisible();
+  await expect(page.locator('[data-tool-part="privacy-commitment"]')).toBeVisible();
+  // The limits are folded under one line, which opens to them.
+  await expect(page.locator('.tool-limits-box > summary')).toBeVisible();
+  await expect(page.locator('[data-tool-part="limits"]')).toBeAttached();
   await chooseFile(page, '01.ofp.json', ofp01());
   await viewSettled(page);
   await expect(page.locator('[data-tool-part="checks-version"] code')).toHaveText(p.spec.short);
@@ -178,7 +182,6 @@ test('E-17: a conversion and a view with no counter, as in a Preview, raise no e
   await open(page, '/converters/', { counter: false });
   await chooseFile(page, 'kitchen.json', sdKitchen());
   await convert(page, 'ofp');
-  await drawingSettled(page);
   await expect(page.locator('[data-ref="result"]')).toBeVisible();
   await open(page, '/viewer/', { counter: false });
   await chooseFile(page, '01.ofp.json', ofp01());

@@ -166,7 +166,7 @@ export function viewerLive (s: ViewerState, version: string): string {
     case 'other-format': return copy.otherFormat(s.format)
     case 'refused': return s.reason
     case 'too-slow': return copy.tooSlow
-    case 'render-failed': return common.rendererBug
+    case 'render-failed': return s.verdict ? common.rendererBug : common.viewerBug
   }
 }
 
