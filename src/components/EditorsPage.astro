@@ -29,16 +29,19 @@ const entries = editors.map((e) => {
 <div class="editors">
   <h1>Floor plan editors</h1>
   <p class="lede">
-    You can move a floor plan between any two of these editors, in your
-    browser, on our Converters page. The plan goes through Open Floor Plan on
-    the way. Walls, doors, windows and furniture convert between all of them,
-    but not always exactly: each entry below says what is lost or changed.
+    These are floor plan editors you can use to view and edit Open Floor Plan
+    drawings. None of them opens or saves Open Floor Plan files itself yet,
+    though we hope some will soon. For now, our converters move a plan between
+    Open Floor Plan and each editor’s own format, in your browser, on the
+    Converters page. This page describes each editor, and how well its
+    conversion works today.
   </p>
   <p>
-    Every converter is a preview: an early version, written by the Open Floor
-    Plan project, not by the editor’s maker. It works, but may have bugs and
-    will change. Every conversion comes with a report of what was lost or
-    changed.
+    Walls, doors, windows and furniture convert for all of them, but not
+    always exactly. Every converter is a preview: an early version, written by
+    the Open Floor Plan project, not by the editor’s maker. It works, but may
+    have bugs and will change. Every conversion comes with a report of what was
+    lost or changed.
     {hasConverters && <> <a href="/converters/">Convert a plan</a>.</>}
   </p>
 
@@ -49,14 +52,15 @@ const entries = editors.map((e) => {
       <p>{e.about}</p>
       <h3>What converts</h3>
       <p>{e.carries}</p>
+      <h3>Limitations</h3>
       <div class="ways">
         <div>
-          <h3>{e.name} to Open Floor Plan</h3>
+          <h4>{e.name} to Open Floor Plan</h4>
           <ul>{e.intoOfp.map((x) => <li>{x}</li>)}</ul>
           {(e.intoUrl ?? e.fromUrl) && <p class="more"><a href={e.intoUrl ?? e.fromUrl}>Everything this conversion loses</a></p>}
         </div>
         <div>
-          <h3>Open Floor Plan to {e.name}</h3>
+          <h4>Open Floor Plan to {e.name}</h4>
           <ul>{e.fromOfp.map((x) => <li>{x}</li>)}</ul>
           {(e.fromUrl ?? e.intoUrl) && <p class="more"><a href={e.fromUrl ?? e.intoUrl}>Everything this conversion loses</a></p>}
         </div>
@@ -87,6 +91,7 @@ const entries = editors.map((e) => {
   .editor h2 { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
   .editor h2 a { color: inherit; }
   .editor h3 { font-size: 18px; margin: 20px 0 6px; }
+  .editor h4 { font-size: 16px; margin: 12px 0 6px; }
   .preview { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; border: 2px solid var(--accent); color: var(--accent); padding: 1px 8px; }
   .ways { display: grid; gap: 8px 40px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .ways ul { margin: 0; padding-left: 20px; }
