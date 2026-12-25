@@ -28,12 +28,12 @@ const entries = editors.map((e) => {
 
 <div class="editors">
   <h1>Floor plan editors</h1>
-  <p class="lede">
+  <p>
     These are floor plan editors you can use to view and edit Open Floor Plan
     drawings. None of them opens or saves Open Floor Plan files itself yet,
     though we hope some will soon. For now, our converters move a plan between
     Open Floor Plan and each editor’s own format, in your browser, on the
-    Converters page. This page describes each editor, and how well its
+    {hasConverters ? <a href="/converters/">Converters page</a> : 'Converters page'}. This page describes each editor, and how well its
     conversion works today.
   </p>
   <p>
@@ -42,7 +42,6 @@ const entries = editors.map((e) => {
     the Open Floor Plan project, not by the editor’s maker. It works, but may
     have bugs and will change. Every conversion comes with a report of what was
     lost or changed.
-    {hasConverters && <> <a href="/converters/">Convert a plan</a>.</>}
   </p>
 
   <Shuffle>
@@ -86,7 +85,6 @@ const entries = editors.map((e) => {
 <style>
   .editors { padding: 64px 0 0; max-width: 820px; }
   .editors h1 { font-size: clamp(34px, 5vw, 52px); }
-  .lede { font-size: 1.1em; }
   .editor { margin-top: 56px; padding-top: 28px; border-top: 2px solid var(--ink); scroll-margin-top: 16px; }
   .editor h2 { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
   .editor h2 a { color: inherit; }
