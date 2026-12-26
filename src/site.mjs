@@ -18,7 +18,12 @@ export const site = {
    * Until then production pages load GoatCounter's own tag. A tool page cannot
    * be published without it.
    */
-  goatcounterScript: /** @type {null | { path: string, sha256: string, sourceUrl: string, upstreamSha256?: string }} */ (null),
+  goatcounterScript: /** @type {null | { path: string, sha256: string, sourceUrl: string, upstreamSha256?: string }} */ ({
+    path: '/vendor/goatcounter/count.792b7abd.js',
+    sha256: '792b7abd26c1fb6ae62906833e09a301251e2641816e69e4f95aba518f3fe3f0',
+    // Fetched 2026-12-26; byte-identical to public/count.js on GoatCounter's master.
+    sourceUrl: 'https://gc.zgo.at/count.js',
+  }),
   contactEmail: 'hello@openfloorplan.net',
 };
 

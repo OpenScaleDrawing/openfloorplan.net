@@ -20,8 +20,11 @@ test('every bundled npm package, pinned component and embedded datum has its not
 
 test("the pinned counter's notice is required once the counter copy is set, and not before", () => {
   const inputs = { npm: [], components: [], embedded: embeddedNotices };
-  expect(missingNotices(text, { ...inputs, site: { goatcounterScript: null } })).toEqual([]);
-  expect(missingNotices(text, { ...inputs, site: { goatcounterScript: { path: '/vendor/goatcounter/count.v5.js' } } })).toEqual(["### GoatCounter's count.js"]);
+  const without = text.replace("### GoatCounter's count.js", '');
+  expect(without).not.toBe(text);
+  expect(missingNotices(without, { ...inputs, site: { goatcounterScript: null } })).toEqual([]);
+  expect(missingNotices(without, { ...inputs, site: { goatcounterScript: { path: '/vendor/goatcounter/count.v5.js' } } })).toEqual(["### GoatCounter's count.js"]);
+  expect(missingNotices(text, { ...inputs, site: { goatcounterScript: { path: '/vendor/goatcounter/count.v5.js' } } })).toEqual([]);
   // A package with no notice is found.
   expect(missingNotices(text, { ...inputs, npm: ['left-pad'], site: {} })).toEqual(['### `left-pad`']);
 });
