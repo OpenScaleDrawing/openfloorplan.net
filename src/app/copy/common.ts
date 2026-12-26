@@ -1,6 +1,6 @@
 // Words the two tool pages share and set at run time. Every visitor-facing
 // string the app writes comes from copy/; a production build fails on any
-// placeholder in [[…]] left in a published page's copy.
+// placeholder (a word in double square brackets) left in a published page's copy.
 
 import { fileFormats } from '../../data/file-formats.mjs'
 

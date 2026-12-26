@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanEnv, git, makeSyntheticRepo, repoRoot, run, tmpRoot } from './helpers.mjs';
 import { pages } from '../src/data/pages.mjs';
+import { site } from '../src/site.mjs';
 import { staticCopy } from '../src/app/copy/static.ts';
 
 const base = join(tmpRoot, 'fixture');
@@ -57,15 +58,18 @@ test(
   () => {
     const { outDir, out } = build('production', { WORKERS_CI: '1', WORKERS_CI_BRANCH: 'deploy' });
     expect(out).toContain('verify-dist: production build, latest version 0.0.2');
-    expect(out).toContain('verify-dist: tool pages published: none; counter copy: unset');
-    expect(existsSync(join(outDir, 'app'))).toBe(false);
+    // The tool pages' production shape follows pages.mjs and site.mjs.
+    const tools = pages.filter((p) => p.tool && p.published).map((p) => p.slug);
+    expect(out).toContain(`verify-dist: tool pages published: ${tools.join(', ') || 'none'}; counter copy: ${site.goatcounterScript ? 'set' : 'unset'}`);
+    expect(existsSync(join(outDir, 'app'))).toBe(tools.length > 0);
     // Positive control for the scoped placeholder rule: the spec's code block holds "[[".
     expect(readFileSync(join(outDir, 'spec/0.0.2/index.html'), 'utf8')).toContain('[[0,0]');
     for (const p of unpublished) expect(existsSync(join(outDir, p.slug, 'index.html'))).toBe(false);
     expect(readFileSync(join(outDir, '_redirects'), 'utf8')).toContain('/spec/ /spec/0.0.2/ 302');
     expect(readFileSync(join(outDir, 'spec/0.0.1/index.html'), 'utf8')).toContain('Superseded by');
-    // No tool page and no privacy part while neither tool page is published.
-    expect(readFileSync(join(outDir, 'privacy/index.html'), 'utf8')).not.toContain('data-privacy-part');
+    // A privacy part for each published tool page, and none for the others.
+    const privacy = readFileSync(join(outDir, 'privacy/index.html'), 'utf8');
+    for (const p of pages.filter((q) => q.tool)) expect(privacy.includes(`data-privacy-part="${p.slug}"`)).toBe(p.published);
   },
   300_000,
 );
