@@ -134,10 +134,10 @@ describe('worked examples', () => {
 
   test('6: an OpenCalque drawing of a newer format is read with best effort, and warned of', async () => {
     const doc = JSON.parse(new TextDecoder().decode(read('labs', 'opencalque', 'samples', 'opencalque', 'house.opencalque')));
-    doc.version = 19;
+    doc.version = 20;
     const r = await convert(bytesOf(doc), 'house.opencalque', 'simpledraw');
     expect(r.status).toBe('done');
-    expect(r.steps[0].warnings[0]).toContain('version 19');
+    expect(r.steps[0].warnings[0]).toContain('version 20');
     expect(r.steps[0].complete).toBe(false);
     expect(r.atLeast).toBe(true);
   });
