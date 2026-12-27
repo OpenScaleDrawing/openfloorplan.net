@@ -29,8 +29,8 @@ const viewer = built('viewer');
     {(converters || viewer) && (
       <>
         <p>
-          {converters && <span data-privacy-part="converters">{staticCopy.privacyPage.converters}</span>}
-          {viewer && <span data-privacy-part="viewer">{staticCopy.privacyPage.viewer}</span>}
+          {converters && <span data-privacy-part="converters">{staticCopy.privacyPage.converters}</span>}{converters && ' '}
+          {viewer && <span data-privacy-part="viewer">{staticCopy.privacyPage.viewer}</span>}{viewer && ' '}
           <span data-privacy-part="common">{staticCopy.privacyPage.common}</span>
         </p>
       </>

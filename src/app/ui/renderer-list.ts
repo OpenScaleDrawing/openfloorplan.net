@@ -19,14 +19,18 @@ const line = (i: Item): string => [i.id ?? i.at, i.message].filter(Boolean).join
 
 export function fillRendererList (box: Element, list: PostedList, page: 'converter' | 'viewer', pins: Partial<Record<Component, string>>): void {
   clear(box)
-  box.appendChild(make('p', common.rendererCount(list.count, list.atLeast), { 'data-ref': 'renderer-count' }))
+  if (list.count === 0 && list.faults.count === 0) return
+  // One line, which opens to the detail; faults are a bug, so they stay in view.
+  const details = make('details')
+  details.appendChild(make('summary', common.rendererCount(list.count, list.atLeast), { 'data-ref': 'renderer-count' }))
+  if (list.count > 0) box.appendChild(details)
   for (const [k, title] of Object.entries(TITLES)) {
     const g = list.groups[k]
     if (!g || g.count === 0) continue
-    box.appendChild(make('h4', title))
+    details.appendChild(make('h4', title))
     const ul = make('ul')
     fillList(ul, g, line)
-    box.appendChild(ul)
+    details.appendChild(ul)
   }
   if (list.faults.count > 0) {
     box.appendChild(make('h4', common.rendererFault))

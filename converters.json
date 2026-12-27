@@ -51,7 +51,7 @@
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "723c38992f25ad747c010cfc032eec2b646b8453",
+    "commit": "1d8d339be554a94b1f34e4ffcf4aa09cc5c862d3",
     "paths": [
       "opencalque/src",
       "opencalque/vendor/fractional-indexing",

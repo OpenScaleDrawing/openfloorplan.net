@@ -74,10 +74,6 @@ export async function convert (page, to, { timeout = 60_000 } = {}) {
   await expect(tool(page)).toHaveAttribute('data-state', /^(done|refused|failed|too-slow)$/, { timeout });
 }
 
-/** Waits for the converter's drawing to settle: drawn, or replaced by a note saying why not. */
-export async function drawingSettled (page, timeout = 60_000) {
-  await expect(tool(page)).toHaveAttribute('data-drawing', /^(shown|bug|too-large|too-complex)$/, { timeout });
-}
 
 /** Waits for the viewer to reach an end state. */
 export async function viewSettled (page, timeout = 60_000) {

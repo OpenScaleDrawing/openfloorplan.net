@@ -1,6 +1,6 @@
-// Drawing is a job of its own: a slow render never undoes a conversion or a
-// verdict, a Convert pressed during a slow render cancels it first and is not
-// timed by it, and a viewer render Cancel sends no event.
+// Drawing is a job of its own: a slow preview never changes the converter's
+// state or sends an event, a Convert pressed during a slow preview cancels it
+// first and is not timed by it, and a viewer render Cancel sends no event.
 import { expect, test } from 'bun:test';
 import { FileWorker } from '../../src/app/job.ts';
 import { converterStep } from '../../src/app/ui/converter.ts';
@@ -17,7 +17,7 @@ class FakeWorker {
 function setup () {
   const timers = [];
   const workers = [];
-  const fw = new FileWorker(() => { const w = new FakeWorker((m) => (m.type === 'render' ? null : { ok: m.type })); workers.push(w); return w; }, async () => new ArrayBuffer(1), {
+  const fw = new FileWorker(() => { const w = new FakeWorker((m) => (m.type === 'render' || m.type === 'preview' ? null : { ok: m.type })); workers.push(w); return w; }, async () => new ArrayBuffer(1), {
     setTimeout: (fn, ms) => { const t = { fn, ms, cleared: false }; timers.push(t); return t; },
     clearTimeout: (t) => { t.cleared = true; },
   }, 30_000);
@@ -31,24 +31,25 @@ const run = (step, s, actions) => {
   return { s, events };
 };
 
-test('converter: a render that passes its timer keeps done, the download and the single converted event', async () => {
+test('converter: a preview that passes its timer leaves the file read, and sends nothing', async () => {
   const { fw, timers, fire } = setup();
-  let { s, events } = run(converterStep, { name: 'empty' }, [{ type: 'file', name: 'k.json' }, { type: 'detected', from: 'simpledraw' }, { type: 'pick', to: 'ofp' }, { type: 'convert', steps: 1 }]);
-  expect((await fw.run('convert')).status).toBe('done');
-  ({ s, events } = run(converterStep, s, [{ type: 'converted', output: 'k.ofp.json' }]));
-  const render = fw.run('render');
+  const { s, events } = run(converterStep, { name: 'empty' }, [{ type: 'file', name: 'k.json' }, { type: 'detected', from: 'simpledraw' }]);
+  const preview = fw.run('preview');
   await new Promise((r) => setTimeout(r, 0));
   fire(timers.at(-1));
-  expect((await render).status).toBe('timeout');
-  const after = run(converterStep, s, [{ type: 'render', result: 'too-complex' }]);
-  expect(after.s).toMatchObject({ name: 'done', output: 'k.ofp.json', drawing: { state: 'too-complex' } });
-  expect([...events, ...after.events]).toEqual(['converted']);
+  expect((await preview).status).toBe('timeout');
+  // The preview has no action of its own: the converter is still ready to convert.
+  expect(s).toEqual({ name: 'read', file: 'k.json', from: 'simpledraw' });
+  expect(events).toEqual([]);
+  const next = run(converterStep, s, [{ type: 'pick', to: 'ofp' }, { type: 'convert', steps: 1 }]);
+  expect(next.s.name).toBe('converting');
+  expect((await fw.run('convert')).status).toBe('done');
 });
 
-test('converter: Convert during a slow render cancels the render first, and is timed on its own', async () => {
+test('converter: Convert during a slow preview cancels the preview first, and is timed on its own', async () => {
   const { fw, timers, workers } = setup();
-  await fw.run('convert');
-  const render = fw.run('render');
+  await fw.run('detect');
+  const render = fw.run('preview');
   await new Promise((r) => setTimeout(r, 0));
   const renderTimer = timers.at(-1);
   const again = fw.run('convert');

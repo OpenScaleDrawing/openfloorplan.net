@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { deflateRawSync, crc32 } from 'node:zlib';
-import { chooseFile, convert, drawingSettled, open, pins, repoRoot, testInput, toolsDir, viewSettled } from './lib.mjs';
+import { chooseFile, convert, open, pins, repoRoot, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 // Each row stands alone, with its own timeout: one row's failure or stall
 // never skips another. The throttle control is measured once per test
@@ -170,7 +170,7 @@ for (const [format, [name, load]] of Object.entries(LARGEST)) {
       await open(page, '/converters/');
       await throttle(page);
       await chooseFile(page, name, bytes);
-      const { ms } = await measured(page, async () => { await convert(page, to, { timeout: 120_000 }); await drawingSettled(page, 120_000); });
+      const { ms } = await measured(page, async () => { await convert(page, to, { timeout: 120_000 }); });
       await expect(page.locator('[data-ref="result"]')).toBeVisible();
       withinBound(ms);
       results.push(`largest ${format} -> ${to}: done in ${ms} ms`);
@@ -211,7 +211,7 @@ test('SimpleDraw at the element limit to OFP, best effort: done', async ({ page,
   await open(page, '/converters/');
   await throttle(page);
   await chooseFile(page, 'big.json', JSON.stringify(doc));
-  const { ms } = await measured(page, async () => { await convert(page, 'ofp', { timeout: 120_000 }); await drawingSettled(page, 120_000); });
+  const { ms } = await measured(page, async () => { await convert(page, 'ofp', { timeout: 120_000 }); });
   await expect(page.locator('[data-ref="result"]')).toBeVisible();
   withinBound(ms);
   results.push(`SimpleDraw ${MAX_SD} elements: done in ${ms} ms`);
@@ -228,7 +228,7 @@ test('OFP at SimpleDraw\'s element limit to SimpleDraw: done', async ({ page, br
   await open(page, '/converters/');
   await throttle(page);
   await chooseFile(page, 'walls.ofp.json', bytes);
-  const { ms } = await measured(page, async () => { await convert(page, 'simpledraw', { timeout: 150_000 }); await drawingSettled(page, 150_000); });
+  const { ms } = await measured(page, async () => { await convert(page, 'simpledraw', { timeout: 150_000 }); });
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
   withinBound(ms);
   results.push(`OFP ${MAX_SD} walls to SimpleDraw: done in ${ms} ms`);
@@ -241,8 +241,8 @@ test('SimpleDraw one element over its limit is refused before conversion, with t
   await chooseFile(page, 'over.json', JSON.stringify(doc));
   await convert(page, 'ofp');
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'refused');
-  await expect(page.locator('[data-ref="reason"]')).toContainText(`${MAX_SD + 1}`);
-  await expect(page.locator('[data-ref="reason"]')).toContainText(`${MAX_SD}`);
+  await expect(page.locator('[data-ref="reason"]')).toContainText((MAX_SD + 1).toLocaleString("en-US"));
+  await expect(page.locator('[data-ref="reason"]')).toContainText(MAX_SD.toLocaleString("en-US"));
 });
 
 test('OFP padded to 19.9 MB: shown on the viewer', async ({ page, browser }) => {
@@ -273,7 +273,7 @@ test('a Sweet Home 3D Home.xml of 19.9 MB, zipped: done to OFP', async ({ page, 
   await open(page, '/converters/');
   await throttle(page);
   await chooseFile(page, 'padded.sh3d', zipOf('Home.xml', padded));
-  const { ms } = await measured(page, async () => { await convert(page, 'ofp', { timeout: 120_000 }); await drawingSettled(page, 120_000); });
+  const { ms } = await measured(page, async () => { await convert(page, 'ofp', { timeout: 120_000 }); });
   await expect(page.locator('[data-ref="result"]')).toBeVisible();
   withinBound(ms);
   results.push(`Home.xml of 19.9 MB: done in ${ms} ms`);
@@ -320,14 +320,12 @@ test('exactly the element limit across lists: read, checked and converted; the d
   await open(page, '/converters/');
   await throttle(page);
   await chooseFile(page, 'limit.ofp.json', bytes);
-  const c = await measured(page, async () => { await convert(page, 'opencalque', { timeout: 150_000 }); await drawingSettled(page, 150_000); });
+  const c = await measured(page, async () => { await convert(page, 'opencalque', { timeout: 150_000 }); });
   await expect(page.locator('[data-tool]')).toHaveAttribute('data-state', 'done');
-  await expect(page.locator('[data-tool]')).toHaveAttribute('data-drawing', 'too-large');
   await expect(page.locator('[data-ref="download"]')).toBeVisible();
   await expect(page.locator('[data-ref="download"]')).toHaveAttribute('href', /^blob:/);
-  await expect(page.locator('[data-ref="drawing-note"]')).toHaveText(message);
   withinBound(c.ms);
-  results.push(`${MAX_ELEMENTS} elements: viewer too large to show in ${v.ms} ms, to OpenCalque done (drawing too large) in ${c.ms} ms`);
+  results.push(`${MAX_ELEMENTS} elements: viewer too large to show in ${v.ms} ms, to OpenCalque done in ${c.ms} ms`);
 });
 
 test.afterAll(() => { for (const r of results) console.log(`T-E9: ${r}`); });

@@ -13,26 +13,26 @@ const doc = {
 describe('plain terms', () => {
   test('a version const names the found and the expected version', () => {
     const e = { instancePath: '/openfloorplan', keyword: 'const', params: { allowedValue: '0.0.1' }, message: 'must be equal to constant' };
-    expect(formatSchemaError(doc, e)).toBe('[[the file says OFP 0.0.2; this page checks 0.0.1]]');
+    expect(formatSchemaError(doc, e)).toBe('The file says it is OFP 0.0.2. This page checks OFP 0.0.1.');
   });
 
   test('an enum names the found value and the allowed values', () => {
     const e = { instancePath: '/walls/1/kind', keyword: 'enum', params: { allowedValues: ['interior', 'exterior'] } };
-    expect(formatSchemaError(doc, e)).toBe('[[walls[1].kind is "odd"; it must be one of "interior", "exterior"]]');
+    expect(formatSchemaError(doc, e)).toBe('walls[1].kind is "odd"; it must be one of "interior", "exterior".');
   });
 
   test('a missing property, named by the element id', () => {
     const e = { instancePath: '/walls/0', keyword: 'required', params: { missingProperty: 'end' } };
-    expect(formatSchemaError(doc, e)).toBe('[[walls/g-w1: end is missing]]');
+    expect(formatSchemaError(doc, e)).toBe('walls/g-w1: end is missing.');
   });
 
   test('the whole file, a type error, and anything else', () => {
-    expect(where(doc, '')).toBe('the file');
+    expect(where(doc, '')).toBe('The file');
     // No placeholder inside a placeholder.
-    expect(formatSchemaError(doc, { instancePath: '', keyword: 'required', params: { missingProperty: 'openfloorplan' } })).toBe('[[the file: openfloorplan is missing]]');
-    expect(formatSchemaError(doc, { instancePath: '/metadata/name', keyword: 'type', params: { type: 'number' } })).toBe('[[metadata.name must be number]]');
+    expect(formatSchemaError(doc, { instancePath: '', keyword: 'required', params: { missingProperty: 'openfloorplan' } })).toBe('The file: openfloorplan is missing.');
+    expect(formatSchemaError(doc, { instancePath: '/metadata/name', keyword: 'type', params: { type: 'number' } })).toBe('metadata.name must be a number.');
     expect(formatSchemaError(doc, { instancePath: '/walls/0/start', keyword: 'minItems', params: {}, message: 'must NOT have fewer than 2 items' }))
-      .toBe('[[walls/g-w1.start: must NOT have fewer than 2 items]]');
+      .toBe('walls/g-w1.start: must NOT have fewer than 2 items');
   });
 
   test('value lookup by JSON pointer, with ~0 and ~1', () => {
