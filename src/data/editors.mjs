@@ -34,13 +34,14 @@ export const editors = Object.freeze([
       'Sheet layouts and title blocks, cameras, elevations and schedules are left out.',
       'Layer order and visibility, line styles and patterns are left out. Each element keeps the name of its layer.',
       'A component (a reusable drawing placed in the plan) becomes a plain box of the same size.',
+      'Only one page of a drawing with several pages converts (an Open Floor Plan file holds one plan). The report names the others.',
     ],
     fromOfp: [
       'Dining chairs where an OpenCalque table draws its own are left out (OpenCalque’s tables always draw their chairs). Chairs elsewhere are kept.',
       'Glazed swinging doors become full-height glass windows (OpenCalque glazes only sliding doors). They come back as glazed doors.',
       'Sash and top-hung windows are drawn as fixed windows (OpenCalque has neither).',
       'Railings are glass, or metal posts with upright bars, whatever they are made of in the plan (OpenCalque’s two kinds). A railing with a gate in it stays a solid wall (OpenCalque’s railings take no gates).',
-      'A staircase stays one staircase only if it is a single straight flight, or an even L or U shape. Any other becomes separate straight flights, each at its height, with a slab for each landing. Winders are left out.',
+      'A staircase stays one staircase only if it is a single straight flight, an L with a square landing, or a U with two equal flights, all one width. Any other becomes separate straight flights, each at its height, with a slab for each straight or square landing, except on an upper floor, whose own floor would be cut. Winders and other landings are left out.',
       'Rugs, coffee tables and plants are drawn as labelled rectangles, on the plan only (OpenCalque has no such objects).',
       'Levels are drawn in place, one over another (as OpenCalque shows them).',
     ],
@@ -55,7 +56,7 @@ export const editors = Object.freeze([
     about: 'A free online scale drawing editor for floor plans, elevations and site plans, which runs in a browser. A paid tier adds 3D and VR views. SimpleDraw is made by Lexi Creative, which also holds the Open Floor Plan standard.',
     carries: 'Every kind of element, both ways: walls, doors, windows, furniture and kitchens, stairs, text, lines and shapes, compass roses, scale bars, electrical symbols, images and measurements. Into SimpleDraw, rooms and areas come across too, and levels, laid out side by side.',
     intoOfp: [
-      'What Open Floor Plan has no place for, such as the intervals shown along a wall, is kept in the file for SimpleDraw, so converting back restores it. The report lists it where other editors would show it differently.',
+      'What Open Floor Plan has no place for is kept in the file for SimpleDraw, so converting back restores it. The report lists it where other editors would show it differently.',
     ],
     fromOfp: [
       'Winders become straight steps, turns other than 90° become flat landings, and a flight of one step is left out (SimpleDraw has only straight stairs and flat landings).',
@@ -78,6 +79,7 @@ export const editors = Object.freeze([
       'Each piece’s type comes only from its catalog ID, never its name. A piece whose ID says nothing, such as a newer catalog piece or one from another library, becomes a general item, with its name kept.',
       '3D models, textures, cameras and background images are left out.',
       'Furniture groups are split into their pieces, each tagged with the group’s name.',
+      'A staircase comes across as a general item, with its hole in the floor above where possible (Sweet Home 3D keeps a staircase’s shape only in its 3D model).',
     ],
     fromOfp: [
       'Furniture, doors and windows become the closest pieces from the catalog that comes with Sweet Home 3D, sized to match.',
