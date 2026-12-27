@@ -45,7 +45,7 @@ describe('counting', () => {
     expect(countSteps([step('ofp', 'opencalque', [], { incomplete: 'converter-incomplete' })]).atLeast).toBe(true);
   });
 
-  test('computed foreign entries count once per element; an element already lost gets none', () => {
+  test('computed foreign entries count once per element; an element the step loses still has its data counted', () => {
     const doc = {
       openfloorplan: '0.0.1',
       walls: [
@@ -54,10 +54,11 @@ describe('counting', () => {
       ],
     };
     const own = [lost('w2')];
-    const foreign = foreignEntries(doc, { to: 'sweethome3d', lost: new Set(['w2']) });
-    expect(foreign.map((e) => [e.elementId, e.app])).toEqual([['w1', 'opencalque'], ['w1', 'other']]);
+    const foreign = foreignEntries(doc, { to: 'sweethome3d' });
+    expect(foreign.map((e) => [e.elementId, e.app])).toEqual([['w1', 'opencalque'], ['w1', 'other'], ['w2', 'opencalque']]);
+    // w2 lost, w1's data once, w2's data once.
     const c = countSteps([step('ofp', 'sweethome3d', [...own, ...foreign])]);
-    expect(c.steps[0].count).toBe(2);
+    expect(c.steps[0].count).toBe(3);
   });
 
   test('dropped-plus-foreign: a converter\'s foreign lines are replaced by the computed entries', () => {

@@ -26,31 +26,15 @@ export interface SdReport {
 }
 
 /**
- * The converter's own vocabulary: its section titles, the kept-line keys that
- * describe a change to a converted element rather than data kept for
- * SimpleDraw, and the id it gives the drawing's header. The engine passes the
- * converter's exported constants; nothing here copies them.
+ * The converter's own vocabulary: its section titles and the id it gives the
+ * drawing's header. The engine passes the converter's exported constants;
+ * nothing here copies them.
  */
 export interface SdVocabulary {
   exportSections: readonly [lost: string, kept: string]
-  /** The best-effort export's third section, present only when it lists something. */
-  changedSection: string
   importSections: readonly [repaired: string, lost: string, changed: string]
-  changedKeys: ReadonlySet<string>
   headerId: string
 }
-
-/**
- * Import keys for an element that is not written to SimpleDraw at all: dropped
- * in repair, not placed, not converted. Every other import line is about part
- * of an element that is still written.
- */
-export const SD_WHOLE_ELEMENT_KEYS: ReadonlySet<string> = new Set([
-  'missing-property', 'zero-length', 'stair-no-segments', 'opening-no-wall', 'hosted-item-dropped',
-  'label-target-dropped', 'dimension-target-dropped', 'head-dropped', 'unknown-shape-kind',
-  'label-no-place', 'room-unnamed', 'worktop-unmatched', 'floor-opening-lost', 'views', 'residue-elements-dropped',
-  'residue-elements-unusable', 'still-invalid', 'not-converted',
-])
 
 /** Import lines about other apps' extension data: the page counts that data itself, from the file. */
 export const FOREIGN_EXTENSION_KEYS: ReadonlySet<string> = new Set(['other-extensions', 'file-extensions'])
@@ -103,16 +87,12 @@ const step = (from: FormatKey, to: FormatKey, entries: Entry[], incomplete: bool
   return r
 }
 
-/** SimpleDraw → OFP. Complete, including under best effort: every element is converted, kept whole and listed, or the conversion fails. */
+/** SimpleDraw → OFP. Complete: every element is converted, kept whole and listed, or the conversion fails. */
 export function simpledrawExportStep (report: SdReport, v: SdVocabulary): StepResult {
   const [lost, kept] = v.exportSections
-  // By key first: a change to a converted element is changed in whichever
-  // section the converter lists it.
-  const { entries, incomplete } = mapSections(report, v.headerId, (section, key) => {
-    if (key !== undefined && v.changedKeys.has(key)) return 'changed'
+  const { entries, incomplete } = mapSections(report, v.headerId, (section) => {
     if (section === lost) return 'lost'
     if (section === kept) return 'appOnly'
-    if (section === v.changedSection) return 'changed'
     return undefined
   }, 'simpledraw')
   return step('simpledraw', 'ofp', entries, incomplete)

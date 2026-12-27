@@ -53,15 +53,12 @@ export interface ForeignOptions {
   exclude?: readonly string[]
   /** Count only these namespaces. */
   only?: readonly string[]
-  /** Elements the step already lists as lost. */
-  lost?: ReadonlySet<string>
 }
 
 export function foreignEntries (doc: unknown, opts: ForeignOptions): Entry[] {
   if (!isObject(doc)) return []
   const own = fileFormats.find(f => f.key === opts.to)?.ns
   const skip = new Set([...(own ? [own] : []), ...(opts.exclude ?? [])])
-  const lost = opts.lost ?? new Set<string>()
   const out: Entry[] = []
   const entry = (ns: string, where: { elementId: string } | { fileLevel: true }): void => {
     const text = common.dataOnly(appName(ns))
@@ -72,7 +69,9 @@ export function foreignEntries (doc: unknown, opts: ForeignOptions): Entry[] {
 
   // The file's own extensions. SimpleDraw's elements kept whole are counted one
   // by one, as the export lists them: points and ellipses are not listed there,
-  // so they are not counted here either.
+  // so they are not counted here either. Data on an element the target then
+  // loses is counted too, as a conversion on from SimpleDraw counts it in its
+  // first step.
   if (isObject(doc.extensions)) {
     for (const ns of namespaces(doc.extensions)) {
       const data = doc.extensions[ns]
@@ -80,7 +79,6 @@ export function foreignEntries (doc: unknown, opts: ForeignOptions): Entry[] {
         for (const el of data.elements) {
           if (!isObject(el) || typeof el.id !== 'string') continue
           if (el.type === 'point' || el.type === 'ellipse') continue
-          if (lost.has(el.id)) continue
           entry(ns, { elementId: el.id })
         }
         if (Object.keys(data).some(k => k !== 'elements')) entry(ns, { fileLevel: true })
@@ -98,7 +96,6 @@ export function foreignEntries (doc: unknown, opts: ForeignOptions): Entry[] {
     if (!Array.isArray(els)) continue
     for (const el of els) {
       if (!isObject(el) || typeof el.id !== 'string' || el === canvas) continue
-      if (lost.has(el.id)) continue
       for (const ns of namespaces(el.extensions)) entry(ns, { elementId: el.id })
     }
   }
