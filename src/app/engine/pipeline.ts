@@ -17,12 +17,12 @@ import {
 import { outputName } from '../names.ts'
 import { failureOfThrow, outcomeOf, type Failure, type Outcome } from '../outcomes.ts'
 import { labsStep } from '../report/adapters/labs.ts'
-import { SD_WHOLE_ELEMENT_KEYS, simpledrawExportStep, simpledrawImportStep } from '../report/adapters/simpledraw.ts'
+import { simpledrawExportStep, simpledrawImportStep } from '../report/adapters/simpledraw.ts'
 import { cap, type Capped } from '../report/caps.ts'
 import { countSteps, groupEntries, type EntryGroup } from '../report/count.ts'
-import { ELEMENT_LISTS, foreignEntries } from '../report/foreign.ts'
+import { foreignEntries } from '../report/foreign.ts'
 import { lossesUrl } from '../report/losses.ts'
-import { MalformedResult, type ConverterKey, type Entry, type FormatKey, type StepResult, type Warning } from '../report/shape.ts'
+import { MalformedResult, type ConverterKey, type FormatKey, type StepResult, type Warning } from '../report/shape.ts'
 import { deflateRaw } from '../support.ts'
 import { limitText, readRefusal } from '../refusals.ts'
 import { runChecks, type CheckResult } from './checks.ts'
@@ -108,28 +108,6 @@ const reasonFor = (f: Failure): string => {
 const converterOf = (from: FormatKey, to: FormatKey): ConverterKey =>
   (from === 'ofp' ? to : from) as ConverterKey
 
-/** Element ids of an OFP document: levels, views and every element list. */
-function elementIds (doc: unknown): Set<string> {
-  const ids = new Set<string>()
-  if (!isObject(doc)) return ids
-  for (const list of ['levels', 'views', ...ELEMENT_LISTS]) {
-    const els = doc[list]
-    if (Array.isArray(els)) for (const e of els) if (isObject(e) && typeof e.id === 'string') ids.add(e.id)
-  }
-  return ids
-}
-
-/**
- * The elements a step from OFP lists as lost whole: a lost entry about an
- * element the input OFP holds. A lost entry about part of an element, or
- * about the file, does not count.
- */
-export function wholeElementsLost (entries: readonly Entry[], ofp: unknown, wholeKeys?: ReadonlySet<string>): Set<string> {
-  const ids = elementIds(ofp)
-  const whole = (e: Entry): boolean => (wholeKeys ? e.key !== undefined && wholeKeys.has(e.key) : e.kind === 'lost')
-  return new Set(entries.filter(e => whole(e) && e.fileLevel !== true && e.elementId !== undefined && ids.has(e.elementId)).map(e => e.elementId!))
-}
-
 /** Count and ring limits on an OFP document. */
 const ofpBreach = (doc: unknown): LimitBreach | undefined => elementBreach(ofpElementCount(doc)) ?? ringBreach(doc)
 
@@ -151,7 +129,7 @@ async function toOfpStep (from: FormatKey, bytes: Uint8Array, name: string, text
     if (from === 'simpledraw') {
       const sd = await loadSimpleDraw()
       try {
-        const r = sd.simpledraw.toOfp(text ?? textOf(bytes), { sourceName: name, bestEffort: true })
+        const r = sd.simpledraw.toOfp(text ?? textOf(bytes), { sourceName: name })
         return { step: simpledrawExportStep(r.report, sd.vocabulary), out: r.bytes, ofp: r.ofp }
       } catch (e) {
         throw stepThrow('simpledraw', 'to-ofp', e, { ConversionRefused: sd.ConversionRefused })
@@ -229,11 +207,9 @@ async function fromOfpStep (to: FormatKey, ofpBytes: Uint8Array, ofp: Record<str
     const f: Failure = { source: 'converter-throw', converter: conv }
     throw new StepFailure(f, reasonFor(f))
   }
-  // Other apps' data in the file, counted from the file itself.
-  // SimpleDraw's import lists property losses on written elements as lost
-  // too; only its keys for an element not written mean the element is gone.
-  const wholeKeys = to === 'simpledraw' ? SD_WHOLE_ELEMENT_KEYS : undefined
-  const foreign = foreignEntries(ofp, { to, exclude, lost: wholeElementsLost(step.entries, ofp, wholeKeys) })
+  // Other apps' data in the file, counted from the file itself, on every
+  // element that holds it, whether or not this step keeps the element.
+  const foreign = foreignEntries(ofp, { to, exclude })
   return { step: { ...step, entries: [...step.entries, ...foreign] }, out }
 }
 

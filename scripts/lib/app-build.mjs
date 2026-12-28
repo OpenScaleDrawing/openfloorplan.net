@@ -138,7 +138,9 @@ export function classifyOutputs(metafile, outRoot, appDir) {
 
 // Gzip ceilings: the largest output of each role as first built, plus 25%.
 // A pin move that breaches one is a size change to look at, not to wave through.
-export const BUDGETS = { page: 3_700, worker: 107_000, format: 110_000, shared: 64_000, total: 351_000 };
+// format re-baselined at SimpleDraw converter e79d071 (115,927 bytes + 25%): the
+// converter now converts every element kind.
+export const BUDGETS = { page: 3_700, worker: 107_000, format: 145_000, shared: 64_000, total: 351_000 };
 
 /** The input hash: every input's content, by path, plus the files that decide the build. */
 export function inputHash(siteRoot, inputs, extra) {

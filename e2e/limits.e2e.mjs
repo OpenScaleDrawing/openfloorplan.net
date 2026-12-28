@@ -204,7 +204,7 @@ test('a 5,000-point ring: shown on the viewer', async ({ page, browser }) => {
   results.push(`5,000-point ring: shown in ${ms} ms`);
 });
 
-test('SimpleDraw at the element limit to OFP, best effort: done', async ({ page, browser }) => {
+test('SimpleDraw at the element limit to OFP: done', async ({ page, browser }) => {
   await ensureBound(browser);
   const doc = sdAtElementLimit();
   expect(doc.data.points.length + doc.data.lines.length).toBe(MAX_SD);

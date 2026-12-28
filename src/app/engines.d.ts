@@ -47,7 +47,7 @@ declare module 'ofp:simpledraw' {
     readonly kind: string
     readonly cause?: string
   }
-  export interface ConvertOptions { sourceName?: string, outputName?: string, bestEffort?: boolean }
+  export interface ConvertOptions { sourceName?: string, outputName?: string }
   export const simpledraw: {
     toOfp (input: string | object, options?: ConvertOptions): { ofp: Record<string, unknown>, bytes: Uint8Array, report: Report, reportText: string, checkedSha256: string }
     fromOfp (input: string | Uint8Array, options?: ConvertOptions):
@@ -59,11 +59,6 @@ declare module 'ofp:simpledraw' {
 declare module 'ofp:simpledraw/simpledraw/report/format.ts' {
   export const EXPORT_SECTIONS: readonly [string, string]
   export const IMPORT_SECTIONS: readonly [string, string, string]
-  export const BEST_EFFORT_SECTION: string
-}
-
-declare module 'ofp:simpledraw/simpledraw/report/kinds-best-effort.ts' {
-  export const BEST_EFFORT_CHANGED_KEYS: ReadonlySet<string>
 }
 
 declare module 'ofp:simpledraw/simpledraw/report/kinds-export.ts' {
