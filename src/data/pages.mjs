@@ -12,7 +12,7 @@ export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
   { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in your browser.', published: true,
     tool: 'converter' },
-  { slug: 'editors', nav: 'Editors', title: 'Floor plan editors', description: 'The floor plan editors Open Floor Plan converts to and from: OpenCalque, SimpleDraw and Sweet Home 3D. What converts, and what is lost each way.', published: false },
+  { slug: 'editors', nav: 'Editors', title: 'Floor plan editors', description: 'The floor plan editors Open Floor Plan converts to and from: OpenCalque, SimpleDraw and Sweet Home 3D. What converts, and what is lost each way.', published: true },
   { slug: 'viewer', title: 'Viewer and validator', description: 'Check that an Open Floor Plan file is valid, and see it drawn, in your browser.', published: true,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
