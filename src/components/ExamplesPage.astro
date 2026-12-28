@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import Attribution from './Attribution.astro';
 import { converter as copy } from '../app/copy/converter.ts';
 import { staticCopy } from '../app/copy/static.ts';
-import { entryLine, stepOutline } from '../app/ui/steps.ts';
+import { entryLine, stepOutline, stepSummary } from '../app/ui/steps.ts';
 import { DEMO_ZIP, demoPlans, demoZip } from '../data/demo-examples.mjs';
 import { builtPages } from '../data/pages.mjs';
 import { latest } from '../data/published.mjs';
@@ -48,6 +48,7 @@ const kb = (n: number) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`);
 /** A step's lines: each kind, then its groups' headings, or its entries where a group has none, identical lines counted once. */
 const outline = (step: any) => stepOutline(step.groups).map((k) => ({
   kind: k.kind,
+  count: k.groups.reduce((n: number, g: any) => n + g.entries.count, 0),
   lines: k.groups.flatMap((g: any) => {
     if (g.entries.count > g.entries.first.length) throw new Error(`a report list was capped (${step.from} to ${step.to})`);
     // A heading that does not start with its count gets it, as the Converters page's list would show it.
@@ -117,12 +118,11 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
           {d.key === 'ofp' && <p class="note">The original file.</p>}
           {d.steps.map((s: any) => (
             <details>
-              <summary>{copy.stepCount(s.count, s.incomplete)}</summary>
-              {s.incompleteReason === 'converter-incomplete' && <p>{copy.notComplete}</p>}
+              <summary>{stepSummary(s)}</summary>
               {s.warnings.map((w: string) => <p>{w}</p>)}
               {outline(s).map((k) => (
                 <>
-                  <h4>{copy.kind[k.kind as keyof typeof copy.kind]}</h4>
+                  <h4>{copy.kindHeading(k.kind, k.count)}</h4>
                   <ul>{k.lines.map((l: string) => <li>{l}</li>)}</ul>
                 </>
               ))}

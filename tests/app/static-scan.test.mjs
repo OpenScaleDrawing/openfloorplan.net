@@ -68,8 +68,11 @@ describe('src/app scans', () => {
   test('no string literal holding [[ outside src/app/copy/', () => {
     const bad = files.filter((f) => !rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).map(rel);
     expect(bad).toEqual([]);
-    // Positive control: the copy modules do hold placeholders, and the scan sees them.
-    expect(files.filter((f) => rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).length).toBe(4);
+    // The scan read the copy modules, and every placeholder in them has been
+    // replaced with approved words. (The planted literals below are the scan's
+    // positive control.)
+    expect(files.filter((f) => rel(f).startsWith('copy/')).length).toBe(4);
+    expect(files.filter((f) => rel(f).startsWith('copy/') && placeholderLiteral(readFileSync(f, 'utf8'))).map(rel)).toEqual([]);
   });
 });
 

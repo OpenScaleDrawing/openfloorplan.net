@@ -1,16 +1,21 @@
 // Words only the viewer sets at run time. See copy/common.ts.
 
+import { aFormat } from './common.ts'
+
+const num = (n: number): string => n.toLocaleString('en-US')
+const problems = (n: number): string => `${num(n)} ${n === 1 ? 'problem' : 'problems'}`
+
 export const viewer = {
-  browserTooOld: '[[this browser cannot run the viewer: it needs module workers]]',
-  checking: '[[checking and drawing]]',
-  valid: (version: string) => `[[Valid OFP ${version}]]`,
-  invalid: (version: string, n: number) =>
-    n === 1 ? `[[Not valid OFP ${version}: 1 problem]]` : `[[Not valid OFP ${version}: ${n} problems]]`,
-  liveValid: '[[valid; drawn]]',
-  liveInvalid: (n: number) => (n === 1 ? '[[not valid: 1 problem; drawn]]' : `[[not valid: ${n} problems; drawn]]`),
-  otherFormat: (format: string) => `[[this is a ${format} file; the converter page reads it]]`,
-  tooSlow: '[[checking took longer than 30 seconds and was stopped]]',
-  preparing: '[[preparing…]]',
-  couldNotPrepare: '[[could not prepare the SVG; try again]]',
-  couldNotReread: '[[could not read the file again]]',
+  browserTooOld: 'This browser can\'t run the viewer. Try an up-to-date browser.',
+  checking: 'Checking and drawing…',
+  valid: (version: string) => `Valid OFP ${version}`,
+  invalid: (version: string, n: number) => `Not valid OFP ${version}: ${problems(n)}`,
+  liveValid: 'Valid. Drawn below.',
+  liveInvalid: (n: number) => `Not valid: ${problems(n)}. Drawn below.`,
+  otherFormat: (format: string) => `This is ${aFormat(format)} file, not an Open Floor Plan file.`,
+  tooSlow: 'Checking took longer than 30 seconds and was stopped.',
+  preparing: 'Preparing the SVG…',
+  couldNotPrepare: 'The SVG could not be prepared. Try again.',
+  couldNotReread: 'The file could not be read again. Choose it again.',
+  warnings: (n: number) => `${num(n)} ${n === 1 ? 'warning' : 'warnings'}`,
 } as const

@@ -10,15 +10,15 @@ import { isProduction } from './mode.mjs';
  */
 export const pages = [
   { slug: 'software', nav: 'Software', title: 'For software creators', description: 'Placeholder.', published: false },
-  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Placeholder.', published: false,
+  { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in your browser.', published: true,
     tool: 'converter' },
   { slug: 'examples', nav: 'Examples', title: 'Examples', description: 'Four floor plans in Open Floor Plan, already converted to SimpleDraw, OpenCalque and Sweet Home 3D. See each one drawn and download it in any format.', published: false },
-  { slug: 'viewer', title: 'Viewer', description: 'Placeholder.', published: false,
+  { slug: 'viewer', title: 'Viewer and validator', description: 'Check that an Open Floor Plan file is valid, and see it drawn, in your browser.', published: true,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
   { slug: 'docs', nav: 'Docs', title: 'For implementers', description: 'Placeholder.', published: false },
   { slug: 'partners', nav: 'Partners', title: 'Partners', description: 'Placeholder.', published: false },
-  { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Placeholder.', published: false },
+  { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Why Open Floor Plan, when PDF, SVG, DXF, glTF and IFC exist? Plus who is behind it, what it costs, and how stable it is.', published: true },
 ];
 
 /**

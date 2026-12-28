@@ -11,12 +11,9 @@ const SD_LOST = 'Lost';
 const SD_KEPT = 'Kept';
 const SD_REPAIRED = 'Repaired';
 const SD_CHANGED = 'Changed';
-const SD_CHANGED_WHERE = 'Changed where';
 const V = {
   exportSections: [SD_LOST, SD_KEPT],
-  changedSection: SD_CHANGED_WHERE,
   importSections: [SD_REPAIRED, SD_LOST, SD_CHANGED],
-  changedKeys: new Set(['join to a wall kept whole', 'dimension at a join to a wall kept whole']),
   headerId: '(header)',
 };
 const simpledrawExportStep = (r) => exportStep(r, V);
@@ -33,34 +30,33 @@ const exportReport = (lost, kept) => ({
 });
 
 describe('SimpleDraw export', () => {
-  test('Lost is lost; Kept is appOnly(simpledraw), except the best-effort change keys', () => {
+  test('Lost is lost; Kept is appOnly(simpledraw), whatever the key', () => {
     const step = simpledrawExportStep(exportReport(
       { lines: [{ text: '2 curves', ids: ['c1', 'c2'] }], keys: ['curves'] },
       {
         lines: [
           { text: '1 wall with dimension', ids: ['l1'] },
-          { text: '1 wall at a join to a wall kept whole', ids: ['l2'] },
-          { text: '1 dimension at a join', ids: ['l2.secondary'] },
+          { text: '1 curve kept whole', ids: ['l2'] },
         ],
-        keys: ['wall-dimension', 'join to a wall kept whole', 'dimension at a join to a wall kept whole'],
+        keys: ['wall-dimension', 'kept whole: curve'],
       },
     ));
     expect(step).toMatchObject({ from: 'simpledraw', to: 'ofp', converter: 'simpledraw', complete: true });
     expect(step.incomplete).toBeUndefined();
     expect(step.entries.map((e) => [e.kind, e.elementId, e.app])).toEqual([
       ['lost', 'c1', undefined], ['lost', 'c2', undefined],
-      ['appOnly', 'l1', 'simpledraw'], ['changed', 'l2', undefined], ['changed', 'l2.secondary', undefined],
+      ['appOnly', 'l1', 'simpledraw'], ['appOnly', 'l2', 'simpledraw'],
     ]);
     expect(step.entries[0].group).toBe('2 curves');
   });
 
-  test('a best-effort export with all three sections: the third maps by key to changed, never by position', () => {
+  test('a section the page does not know is kept as changed and marks the step incomplete', () => {
     const r = exportReport({ lines: [{ text: 'gone', ids: ['c1'] }], keys: ['curves'] }, { lines: [{ text: 'kept', ids: ['k1'] }], keys: ['kept whole: curve'] });
-    r.sections.push({ title: SD_CHANGED_WHERE, lines: [{ text: 'join', ids: ['w1'] }, { text: 'dim', ids: ['w1.secondary'] }], keys: ['join to a wall kept whole', 'dimension at a join to a wall kept whole'], fileLevel: [false, false] });
+    r.sections.push({ title: 'Something new', lines: [{ text: 'new', ids: ['w1'] }], keys: ['new-kind'], fileLevel: [false] });
     const step = simpledrawExportStep(r);
-    expect(step.entries.map((e) => [e.kind, e.elementId])).toEqual([['lost', 'c1'], ['appOnly', 'k1'], ['changed', 'w1'], ['changed', 'w1.secondary']]);
-    expect(step.complete).toBe(true);
-    // The same report with only two sections is complete too.
+    expect(step.entries.map((e) => [e.kind, e.elementId])).toEqual([['lost', 'c1'], ['appOnly', 'k1'], ['changed', 'w1']]);
+    expect(step).toMatchObject({ complete: false, incomplete: 'converter-incomplete' });
+    // The report with only its two sections is complete.
     expect(simpledrawExportStep(exportReport({ lines: [], keys: [] }, { lines: [{ text: 'kept', ids: ['k1'] }], keys: ['x'] })).complete).toBe(true);
   });
 

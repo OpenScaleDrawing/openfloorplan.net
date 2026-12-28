@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Pinned third-party files are checked by hash: keep their bytes exactly.
+public/vendor/** -text

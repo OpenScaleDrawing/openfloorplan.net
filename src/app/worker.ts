@@ -1,6 +1,6 @@
 // The file's worker. It holds the file's bytes for as long as the page keeps
-// the file, and runs each job the page posts: detect, convert, check, render,
-// and Download SVG. Every reply carries its job's id.
+// the file, and runs each job the page posts: detect, preview, convert, check,
+// render, and Download SVG. Every reply carries its job's id.
 
 import type { Detection } from './detect.ts'
 import { checkFile, convertFile, detectFile, downloadSvg, renderPosted, type Pins } from './engine/pipeline.ts'
@@ -15,8 +15,6 @@ const scope = self as unknown as {
 
 let bytes: Uint8Array | undefined
 let detection: Detection | undefined
-/** The OFP a converted file's drawing is made from. */
-let convertedOfp: string | undefined
 
 const reply = (job: Job, status: 'done' | 'refused' | 'failed', body: Record<string, unknown> = {}, transfer: Transferable[] = []): void =>
   scope.postMessage({ ...body, jobId: job.jobId, status }, transfer)
@@ -43,25 +41,36 @@ async function run (job: Job): Promise<void> {
     case 'detect':
       return reply(job, 'done', { detection: detectionSummary(detected()) })
     case 'convert': {
-      convertedOfp = undefined
       const r = await convertFile({
         bytes: bytes!, name: String(job.name), detection: detected(), to: job.to as FormatKey, pins: job.pins as Pins,
         onStep: (step) => scope.postMessage({ jobId: job.jobId, status: 'progress', step }),
       })
       if (r.status !== 'done') return reply(job, r.status, { result: r })
-      convertedOfp = r.ofpText
       const { ofpText, ...posted } = r
       return reply(job, 'done', { result: posted }, [r.bytes.buffer as ArrayBuffer])
+    }
+    case 'preview': {
+      // The chosen file drawn before converting, so the visitor can see it is
+      // the plan they meant: an OFP file as it is, any other as the OFP made
+      // from it. Nothing is kept, and the drawing has no list.
+      const d = detected()
+      let source: string | object
+      if (d.format === 'ofp') source = ofpSource()
+      else {
+        const r = await convertFile({ bytes: bytes!, name: String(job.name), detection: d, to: 'ofp', pins: job.pins as Pins, onStep: () => {} })
+        if (r.status !== 'done') return reply(job, 'failed', {})
+        source = r.ofpText
+      }
+      const { kind, svg } = renderPosted(source, null)
+      return kind === 'drawn' && svg ? reply(job, 'done', { svg }) : reply(job, 'failed', {})
     }
     case 'check': {
       const r = checkFile(ofpSource())
       return 'refused' in r ? reply(job, 'refused', { reason: r.refused }) : reply(job, 'done', { check: r })
     }
     case 'render': {
-      const source = job.source === 'converted' ? convertedOfp : ofpSource()
-      if (source === undefined) return reply(job, 'failed', { reason: 'nothing to draw' })
-      // The converter draws every element; the viewer, the file's default view.
-      return reply(job, 'done', { render: renderPosted(source, job.source === 'converted' ? null : undefined) })
+      // The viewer's drawing: the file's default view.
+      return reply(job, 'done', { render: renderPosted(ofpSource(), undefined) })
     }
     case 'svg-download': {
       const blob = downloadSvg(ofpSource())
@@ -77,7 +86,6 @@ scope.addEventListener('message', (e: MessageEvent) => {
   if (m.type === 'load') {
     bytes = new Uint8Array(m.bytes!)
     detection = undefined
-    convertedOfp = undefined
     return
   }
   run(m).catch(() => reply(m, 'failed', { crashed: true }))

@@ -1,7 +1,8 @@
 // A step's report on the page: every group under its kind's heading, the
 // converter's own headings within the kind.
 import { expect, test } from 'bun:test';
-import { entryLine, stepOutline } from '../../src/app/ui/steps.ts';
+import { entryLine, groupedLine, stepOutline, stepSummary } from '../../src/app/ui/steps.ts';
+import { converter as convCopy } from '../../src/app/copy/converter.ts';
 import { viewerDetection } from '../../src/app/ui/viewer.ts';
 import { runningConverter } from '../../src/app/ui/converter.ts';
 import { common } from '../../src/app/copy/common.ts';
@@ -34,4 +35,18 @@ test('an entry line names its element once', () => {
 
 test('an old Sweet Home 3D file on the viewer is refused with its own message, not sent to the converter', () => {
   expect(viewerDetection({ format: 'old-sweethome3d' }, {})).toEqual({ type: 'refuse', reason: common.oldSweetHome3d });
+});
+
+test('under a heading its entries repeat, a line names only the element, or the whole file', () => {
+  const h = 'Data only OpenCalque uses';
+  expect(groupedLine({ elementId: 'w1', text: h }, h)).toBe('w1');
+  expect(groupedLine({ fileLevel: true, text: h }, h)).toBe(convCopy.wholeFile);
+  expect(groupedLine({ elementId: 'w1', text: 'left out' }, 'views')).toBe('w1: left out');
+  expect(groupedLine({ elementId: 'w1', text: 'left out' }, undefined)).toBe('w1: left out');
+});
+
+test('a step\'s summary: its own count, then what is kept for one editor and the notes, which are not counted', () => {
+  expect(stepSummary({ count: 3, incomplete: false, groups: [g('lost', undefined, 5)] })).toBe('3 left out or changed');
+  expect(stepSummary({ count: 3, incomplete: true, groups: [g('appOnly', undefined, 2), g('info', 'n', 1), g('info', undefined, 1)] }))
+    .toBe('at least 3 left out or changed, 2 kept for one editor, 2 notes');
 });

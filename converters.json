@@ -35,7 +35,7 @@
   "simpledraw": {
     "repo": "OpenScaleDrawing/ofp-converters",
     "localStore": "OFP_CONVERTERS_REPO_DIR",
-    "commit": "f064a8ee3a1ac425dc554d743e63195a57aef260",
+    "commit": "e79d071851b6c0983a8600bdc0f3159481cc7708",
     "paths": [
       "src",
       "LICENSE",
@@ -51,7 +51,7 @@
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "723c38992f25ad747c010cfc032eec2b646b8453",
+    "commit": "5c19694c80c5d2b9378e4957a152e13d75bac446",
     "paths": [
       "opencalque/src",
       "opencalque/vendor/fractional-indexing",

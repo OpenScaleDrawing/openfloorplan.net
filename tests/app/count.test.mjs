@@ -32,7 +32,7 @@ describe('counting', () => {
       step('ofp', 'sweethome3d', [lost('d')], { complete: false, incomplete: 'converter-incomplete' }),
     ]);
     expect(c.steps[0].count).toBe(3); // c, then a and b once each
-    expect(c.steps[0].entries.filter((e) => e.group === '[[data only SimpleDraw can use]]' && e.counted).map((e) => e.elementId)).toEqual(['a', 'b']);
+    expect(c.steps[0].entries.filter((e) => e.group === 'Data only SimpleDraw uses' && e.counted).map((e) => e.elementId)).toEqual(['a', 'b']);
     expect(c.steps[0].entries.find((e) => e.kind === 'appOnly').counted).toBe(false);
     expect(c.steps[1].count).toBe(1);
     expect(c.total).toBe(4);
@@ -45,7 +45,7 @@ describe('counting', () => {
     expect(countSteps([step('ofp', 'opencalque', [], { incomplete: 'converter-incomplete' })]).atLeast).toBe(true);
   });
 
-  test('computed foreign entries count once per element; an element already lost gets none', () => {
+  test('computed foreign entries count once per element; an element the step loses still has its data counted', () => {
     const doc = {
       openfloorplan: '0.0.1',
       walls: [
@@ -54,16 +54,17 @@ describe('counting', () => {
       ],
     };
     const own = [lost('w2')];
-    const foreign = foreignEntries(doc, { to: 'sweethome3d', lost: new Set(['w2']) });
-    expect(foreign.map((e) => [e.elementId, e.app])).toEqual([['w1', 'opencalque'], ['w1', 'other']]);
+    const foreign = foreignEntries(doc, { to: 'sweethome3d' });
+    expect(foreign.map((e) => [e.elementId, e.app])).toEqual([['w1', 'opencalque'], ['w1', 'other'], ['w2', 'opencalque']]);
+    // w2 lost, w1's data once, w2's data once.
     const c = countSteps([step('ofp', 'sweethome3d', [...own, ...foreign])]);
-    expect(c.steps[0].count).toBe(2);
+    expect(c.steps[0].count).toBe(3);
   });
 
   test('dropped-plus-foreign: a converter\'s foreign lines are replaced by the computed entries', () => {
     const doc = { openfloorplan: '0.0.1', walls: [{ id: 'w1', extensions: { opencalque: { a: 1 } } }] };
     const foreign = foreignEntries(doc, { to: 'simpledraw' });
-    expect(foreign).toEqual([{ kind: 'lost', app: 'opencalque', elementId: 'w1', text: '[[data only OpenCalque can use]]', group: '[[data only OpenCalque can use]]', key: FOREIGN_KEY }]);
+    expect(foreign).toEqual([{ kind: 'lost', app: 'opencalque', elementId: 'w1', text: 'Data only OpenCalque uses', group: 'Data only OpenCalque uses', key: FOREIGN_KEY }]);
   });
 });
 
@@ -90,7 +91,7 @@ describe('caps', () => {
     const c = countSteps([step('opencalque', 'ofp', foreignEntries(doc, { to: 'simpledraw', only: ['opencalque'] })), step('ofp', 'simpledraw', [])]);
     const groups = groupEntries(c.steps[0].entries);
     expect(c.steps[0].count).toBe(250);
-    expect(groups[0]).toMatchObject({ kind: 'lost', group: '[[data only OpenCalque can use]]' });
+    expect(groups[0]).toMatchObject({ kind: 'lost', group: 'Data only OpenCalque uses' });
     expect(groups[0].entries.count).toBe(250);
     expect(groups[0].entries.first).toHaveLength(200);
   });
@@ -130,7 +131,7 @@ describe('foreign data (computed from the file)', () => {
 
   test('a namespace that is none of the three apps is grouped under its own name', () => {
     const f = foreignEntries(doc, { to: 'opencalque' });
-    expect(f.find((e) => e.app === 'acme')).toMatchObject({ fileLevel: true, group: '[[data only acme can use]]' });
+    expect(f.find((e) => e.app === 'acme')).toMatchObject({ fileLevel: true, group: 'Data only acme uses' });
   });
 
   test("the target's own namespace, and namespaces counted in an earlier step, are not foreign", () => {

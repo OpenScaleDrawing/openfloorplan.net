@@ -3,6 +3,7 @@
 // production, only published ones (see src/data/pages.mjs).
 import Base from '../../layouts/Base.astro';
 import AudienceCard from '../../components/AudienceCard.astro';
+import FaqPage from '../../components/FaqPage.astro';
 import ComingSoon from '../../components/ComingSoon.astro';
 import StarDiagram from '../../components/StarDiagram.astro';
 import ConverterTool from '../../components/ConverterTool.astro';
@@ -18,7 +19,7 @@ const { page } = Astro.props;
 ---
 
 <Base title={`${page.title} | Open Floor Plan`} description={page.description} noindex={!page.published}>
-  {page.slug === 'examples' ? <ExamplesPage page={page} /> : (<>
+  {page.slug === 'faq' ? <FaqPage /> : page.slug === 'examples' ? <ExamplesPage page={page} /> : (<>
   <section style="padding: 64px 0 0; max-width: 820px;">
     {!page.published && <p class="eyebrow">Unpublished placeholder: preview builds only</p>}
     <h1>{page.title}</h1>
@@ -28,10 +29,10 @@ const { page } = Astro.props;
   {page.tool === 'viewer' && <ViewerTool />}
   {!page.tool && <StarDiagram />}
   {!page.tool && <ComingSoon name="Placeholder tool" does="Placeholder: what the tool will do." />}
-  <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 32px;">
+  {!page.tool && <div style="display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 32px;">
     {builtPages().filter((p) => p.slug !== page.slug && p.nav).map((p) => (
       <AudienceCard href={`/${p.slug}/`} title={p.title} blurb="Placeholder." />
     ))}
-  </div>
+  </div>}
   </>)}
 </Base>
