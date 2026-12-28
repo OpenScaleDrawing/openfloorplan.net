@@ -37,7 +37,7 @@ export const editors = Object.freeze([
       'Only one page of a drawing with several pages converts (an Open Floor Plan file holds one plan). The report names the others.',
     ],
     fromOfp: [
-      'Dining chairs where an OpenCalque table draws its own are left out (OpenCalque’s tables always draw their chairs). Chairs elsewhere are kept.',
+      'Dining chairs along a table’s long sides are drawn as part of OpenCalque’s table, evenly spaced and with the same number on each side. Chairs at the ends stay separate.',
       'Glazed swinging doors become full-height glass windows (OpenCalque glazes only sliding doors). They come back as glazed doors.',
       'Sash and top-hung windows are drawn as fixed windows (OpenCalque has neither).',
       'Railings are glass, or metal posts with upright bars, whatever they are made of in the plan (OpenCalque’s two kinds). A railing with a gate in it stays a solid wall (OpenCalque’s railings take no gates).',
