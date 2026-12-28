@@ -55,12 +55,12 @@ const entries = editors.map((e) => {
         <div>
           <h4>{e.name} to Open Floor Plan</h4>
           <ul>{e.intoOfp.map((x) => <li>{x}</li>)}</ul>
-          {(e.intoUrl ?? e.fromUrl) && <p class="more"><a href={e.intoUrl ?? e.fromUrl}>Everything this conversion loses</a></p>}
+          {(e.intoUrl ?? e.fromUrl) && <p class="more"><a href={e.intoUrl ?? e.fromUrl}>More about what this conversion loses</a></p>}
         </div>
         <div>
           <h4>Open Floor Plan to {e.name}</h4>
           <ul>{e.fromOfp.map((x) => <li>{x}</li>)}</ul>
-          {(e.fromUrl ?? e.intoUrl) && <p class="more"><a href={e.fromUrl ?? e.intoUrl}>Everything this conversion loses</a></p>}
+          {(e.fromUrl ?? e.intoUrl) && <p class="more"><a href={e.fromUrl ?? e.intoUrl}>More about what this conversion loses</a></p>}
         </div>
       </div>
       {e.notes.map((n) => <p>{n}</p>)}
