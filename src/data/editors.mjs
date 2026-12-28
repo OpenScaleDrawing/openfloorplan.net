@@ -30,10 +30,10 @@ export const editors = Object.freeze([
     carries: 'Walls, doors, windows, rooms, stairs, railings, furniture, kitchens and levels.',
     intoOfp: [
       'Curved walls become chains of short straight walls (Open Floor Plan 0.0.1 has no curved walls).',
-      'A railing made of solid panels becomes a low wall (Open Floor Plan’s railings are the kind you can see through). Glass railings and railings on posts stay railings.',
+      'A railing made of solid panels becomes a low wall (railings in Open Floor Plan 0.0.1 are the kind you can see through). Glass railings and railings on posts stay railings.',
       'Sheet layouts and title blocks, cameras, elevations and schedules are left out (Open Floor Plan 0.0.1 has no place for them).',
       'Each element keeps the name of its layer. A wall keeps the color of its material, but colors set directly on a wall, door, window, staircase or worktop are left out. So are the order of the layers, which ones are hidden, line widths and dashes (our converter doesn’t carry them yet).',
-      'A component (a reusable drawing placed in the plan) becomes a plain block with its name, as big as the shapes, lines and furniture in it (Open Floor Plan has no reusable drawings). One made only of walls or text is left out.',
+      'A component (a reusable drawing placed in the plan) becomes a plain block with its name, as big as the shapes, lines and furniture in it (Open Floor Plan 0.0.1 has no reusable drawings). One made only of walls or text is left out.',
       'All the levels on a page convert. If a drawing has several pages, only the first page with anything on it converts, and the report names the others (an Open Floor Plan file holds one plan).',
       'A kitchen unit with something built in, such as a sink, hob, oven or dishwasher, becomes a plain cabinet (our converter doesn’t carry the built-in part yet).',
       'Doors and windows in a curved wall, or in no wall, are missing from the plan (in Open Floor Plan they have to be in a wall, and our converter can’t place one in a curve yet).',
@@ -82,7 +82,7 @@ export const editors = Object.freeze([
     carries: 'Walls, doors, windows, rooms, furniture, kitchens, stairs, railings, levels, text and measurements.',
     intoOfp: [
       'Round walls become chains of short straight walls (Open Floor Plan 0.0.1 has no curved walls).',
-      'A wall with a sloping top becomes level, at the height of its higher end (an Open Floor Plan wall has one height).',
+      'A wall with a sloping top becomes level, at the height of its higher end (in Open Floor Plan 0.0.1 a wall has one height).',
       'Rooms come across without a room type (Sweet Home 3D has no room types). They keep their names.',
       'We work out what a piece of furniture is from its catalog ID, not from its name, which anyone can change. If the ID doesn’t say, as with newer catalog pieces and ones from other libraries, the piece becomes a plain block of the same size, with its name.',
       '3D models, textures and cameras are left out (Open Floor Plan 0.0.1 has no place for them).',
