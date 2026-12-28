@@ -47,7 +47,8 @@ async function build() {
     if (drawn.kind !== 'drawn' || !drawn.svg) throw new Error(`${file}: the renderer did not draw it (${drawn.kind})`);
     /** @type {Download[]} */
     const downloads = [{ key: 'ofp', name: ofp.name, fileName, mime: ofp.mime, bytes, steps: [], total: 0, atLeast: false }];
-    for (const f of fileFormats.filter((x) => x.key !== 'ofp')) {
+    // The original first, then the editors by name, so one is easy to find.
+    for (const f of fileFormats.filter((x) => x.key !== 'ofp').sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
       const r = await p.convertFile({ bytes, name: fileName, detection, to: f.key, pins });
       if (r.status !== 'done') throw new Error(`${file} to ${f.name}: ${r.status}: ${r.reason}`);
       downloads.push({ key: f.key, name: f.name, fileName: r.name, mime: r.mime, bytes: r.bytes, steps: r.steps, total: r.total, atLeast: r.atLeast });
@@ -79,7 +80,7 @@ async function makeZip() {
     'Open Floor Plan examples',
     '',
     `${NUMBERS[plans.length] ?? plans.length} example floor plans from Open Floor Plan, each as an Open Floor Plan file and converted to`,
-    'SimpleDraw, OpenCalque and Sweet Home 3D. The converters are previews.',
+    'OpenCalque, SimpleDraw and Sweet Home 3D. The converters are previews.',
     'From https://openfloorplan.net/examples/, where each conversion\'s report lists what it leaves out or changes.',
     '',
     '© Lexi Creative Ltd. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/',
