@@ -18,6 +18,7 @@ const bun = process.execPath;
 const steps = [
   ['fetch converters', [bun, 'scripts/fetch-converters.mjs']],
   ['build app', [bun, 'scripts/build-app.mjs']],
+  ['fetch demo examples', [bun, 'scripts/fetch-demo-examples.mjs']],
   ['unit tests and fixture', [bun, 'test', '--timeout', '120000']],
   ['fetch versions', [bun, 'scripts/fetch-versions.mjs']],
   ['type check', [bun, 'x', 'astro', 'check']],

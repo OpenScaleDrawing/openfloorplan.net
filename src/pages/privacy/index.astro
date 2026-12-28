@@ -8,6 +8,7 @@ import { staticCopy } from '../../app/copy/static.ts';
 const built = (slug: string) => builtPages().some((p) => p.slug === slug);
 const converters = built('converters');
 const viewer = built('viewer');
+const examplesPage = built('examples');
 ---
 
 <Base title="Privacy | Open Floor Plan" description="What this site records about visits, and what happens to email sent to it.">
@@ -18,7 +19,7 @@ const viewer = built('viewer');
     <p>
       This site counts visits with <a href="https://www.goatcounter.com/">GoatCounter</a>, so we can see
       which pages are read. For each visit it records the page, the site you came from, your browser and
-      operating system, your language, your screen width and your approximate location.
+      operating system, your language, your screen width and your approximate location.{examplesPage && ' On the Examples page it also counts which files are downloaded.'}
     </p>
     <p>
       It sets no cookies and stores nothing in your browser. It does not store your IP address, and it

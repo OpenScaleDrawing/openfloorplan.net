@@ -13,6 +13,7 @@ export const pages = [
   { slug: 'converters', nav: 'Converters', title: 'Converters', description: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in your browser.', published: true,
     tool: 'converter' },
   { slug: 'editors', nav: 'Editors', title: 'Floor plan editors', description: 'The floor plan editors Open Floor Plan converts to and from: OpenCalque, SimpleDraw and Sweet Home 3D. What converts, and what is lost each way.', published: true },
+  { slug: 'examples', nav: 'Examples', title: 'Examples', description: 'Four floor plans in Open Floor Plan, already converted to OpenCalque, SimpleDraw and Sweet Home 3D. See each one drawn and download it in any format.', published: true },
   { slug: 'viewer', title: 'Viewer and validator', description: 'Check that an Open Floor Plan file is valid, and see it drawn, in your browser.', published: true,
     tool: 'viewer' },
   { slug: 'designers', nav: 'Designers', title: 'For designers', description: 'Placeholder.', published: false },
@@ -21,9 +22,13 @@ export const pages = [
   { slug: 'faq', nav: 'FAQ', title: 'Frequently asked questions', description: 'Why Open Floor Plan, when PDF, SVG, DXF, glTF and IFC exist? Plus who is behind it, what it costs, and how stable it is.', published: true },
 ];
 
-/** Routes that already exist as folders or files; a page slug must not take one. */
+/**
+ * Routes that already exist as folders or files; a page slug must not take one.
+ * `examples` is a page: its folder holds only addresses below it (the version
+ * indexes and the Examples page's downloads), never an index of its own.
+ */
 export const reservedSlugs = [
-  'spec', 'privacy', 'schema', 'examples', 'conformance', '404', 'llms.txt', 'robots.txt',
+  'spec', 'privacy', 'schema', 'conformance', '404', 'llms.txt', 'robots.txt',
   'validator', 'app', 'vendor',
 ];
 

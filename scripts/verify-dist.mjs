@@ -3,6 +3,7 @@
 // expected count is worked out from versions.json, the page list and the
 // build mode, never from what happens to be in the output, so a missing page
 // or version shows up as a shortfall rather than as fewer checks.
+import { unzipSync } from 'fflate';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, posix, relative, sep } from 'node:path';
@@ -232,6 +233,28 @@ const emptyMenuLinks = html.filter((p) => {
   return !menu || [...menu.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].some((m) => !m[1].replace(/<[^>]*>/g, '').trim());
 });
 check(!emptyMenuLinks.length, `every page has a menu whose links all have text${emptyMenuLinks.length ? ` (not: ${emptyMenuLinks.join(', ')})` : ''}`);
+
+// ---- The Examples page: its downloads are built and linked, and, published,
+// it carries no placeholder (its report reuses the Converters page's words).
+if (builtPages().some((p) => p.slug === 'examples')) {
+  expected += 2;
+  const page = text('examples/index.html');
+  const downloads = [...page.matchAll(/href="(\/examples\/downloads\/[^"]+)"/g)].map((m) => m[1]);
+  const files = exists('examples/downloads') ? readdirSync(join(outDir, 'examples', 'downloads')) : [];
+  check(
+    downloads.length > 0 && downloads.length === files.length && downloads.every((d) => files.includes(d.split('/').pop())),
+    `examples: ${files.length} downloads built, ${downloads.length} linked, each to a built file`,
+  );
+  check(!production || !page.includes('[['), 'examples: no placeholder left (production)');
+  expected += 1;
+  const zipName = files.find((f) => f.endsWith('.zip'));
+  const inZip = zipName ? Object.keys(unzipSync(read(join('examples', 'downloads', zipName)))).map((n) => n.split('/').pop()) : [];
+  const others = files.filter((f) => f !== zipName);
+  check(
+    !!zipName && inZip.includes('README.txt') && others.length > 0 && others.every((f) => inZip.includes(f)) && inZip.length === others.length + 1,
+    `examples: the zip holds a README and all ${others.length} other downloads (${inZip.length} entries)`,
+  );
+}
 
 // ---- The tool pages (scripts/lib/verify-tools.mjs).
 const built = builtPages();

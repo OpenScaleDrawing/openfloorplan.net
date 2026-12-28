@@ -230,3 +230,43 @@ export function checkLossHeadings(dir) {
   if (!checked) fail('no loss-description heading was checked');
   return checked;
 }
+
+/**
+ * Stage the plans the Examples page shows, from demo-examples.json: OFP files
+ * pinned to one commit of their repo, each with its SHA-256. They are pinned
+ * apart from the `spec` component because moving that pin means moving the
+ * converters' own pin of the spec; these are inputs, not code. Written to
+ * <toolsDir>/demo-examples/<file name>, emptied first. Fails on a bad config,
+ * no files, a hash that differs, or (when strict) a commit off main.
+ */
+export function fetchDemoExamples({ configFile, toolsDir, env = process.env, strict, allowUnmerged = false, log = console.log, repoUrl = (r) => `https://github.com/${r}.git` }) {
+  let cfg;
+  try {
+    cfg = JSON.parse(readFileSync(configFile, 'utf8'));
+  } catch (e) {
+    fail(`cannot read ${configFile}: ${e.message}`);
+  }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(cfg?.repo ?? '')) fail('demo examples: repo must be owner/name');
+  if (!/^[0-9a-f]{40}$/.test(cfg.commit ?? '')) fail('demo examples: commit must be a full SHA');
+  const files = Object.keys(cfg.files ?? {});
+  if (!files.length) fail('demo examples: no files listed');
+  const opened = openComponent('demo-examples', cfg, { env, cacheRoot: join(toolsDir, '.git-cache'), repoUrl });
+  const { src } = opened;
+  if (!isCommit(src, cfg.commit)) fail(`demo examples: ${cfg.commit} is not a commit in ${cfg.repo}`);
+  if (!onMain(opened.ancestry, cfg.commit, env)) {
+    const msg = `demo examples: ${cfg.commit.slice(0, 7)} is not on ${cfg.repo} main${opened.authoritative ? '' : ' (local store: not authoritative)'}`;
+    if (strict && !allowUnmerged) fail(`${msg}; a production build, or a build of main, needs it on main`);
+    log(`fetch-demo-examples: warning: ${msg}`);
+  }
+  const out = join(toolsDir, 'demo-examples');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const blobs = readBlobs(src, cfg.commit, files);
+  blobs.forEach((buf, i) => {
+    const got = sha256(buf);
+    if (got !== cfg.files[files[i]]) fail(`demo examples: ${files[i]} at ${cfg.commit.slice(0, 7)} hashes to ${got}, not the recorded ${cfg.files[files[i]]}`);
+    writeFileSync(join(out, files[i].split('/').pop()), buf);
+  });
+  log(`fetch-demo-examples: at ${cfg.commit.slice(0, 7)}: ${blobs.length} files hashed and staged`);
+  return blobs.length;
+}
