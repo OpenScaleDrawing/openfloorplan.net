@@ -14,6 +14,7 @@ const manifest = toolManifest();
 const short = (c: string) => pins[c]?.short ?? '';
 const pagePins = Object.fromEntries(Object.entries(pins).map(([k, p]) => [k, { commit: p.commit, short: p.short }]));
 const viewerBuilt = builtPages().some((p) => p.slug === 'viewer');
+const editorsBuilt = builtPages().some((p) => p.slug === 'editors');
 const converters = fileFormats.filter((f) => f.key !== 'ofp');
 const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((dir) => {
   const [from, to] = dir === 'to' ? [f.key, 'ofp' as const] : ['ofp' as const, f.key];
@@ -78,6 +79,7 @@ const lossLinks = converters.flatMap((f) => (['to', 'from'] as const).flatMap((d
     ))}
   </ul>
 
+  {editorsBuilt && <p><a href="/editors/">{c.converter.editorsLink}</a></p>}
   {lossLinks.map((l) => <a data-losses={l.key} href={l.url} hidden rel="noopener" target="_blank">{c.converter.lossesLink}</a>)}
   {viewerBuilt && <p><a href="/viewer/" data-ref="viewer-link">{c.converter.viewerLink}</a></p>}
   <slot name="caveats" />

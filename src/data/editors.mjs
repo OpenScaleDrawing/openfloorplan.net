@@ -96,7 +96,7 @@ export const editors = Object.freeze([
       'Swinging doors open as far as the plan says. Sliding doors and windows come across closed.',
       'Some kinds of window and door opening, such as top-hung, have no match, and come across without their opening.',
       'Railings become Sweet Home 3D’s catalog railing, whatever they are made of.',
-      'Floors, furniture and the two faces of a wall keep their colors. A color given to a wall as a whole is left out, and so are materials, such as wood or tile.',
+      'Floors, walls and furniture keep their colors, but not their materials, such as wood or tile. Railings lose their colors too.',
       'Worktops become plain rectangular blocks, in the worktop’s color. An L-shaped or U-shaped worktop is split into rectangles, so it keeps its shape. One with an angled or cut-off corner becomes a single block that fills the rectangle around it, so it can look bigger than it should (our converter doesn’t make other shapes yet). A hole in a worktop is filled in, unless there is a sink in it.',
       'Images, scale bars and tags are left out, and so is a hole in a floor, unless the plan links it to a staircase.',
     ],

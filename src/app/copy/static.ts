@@ -60,6 +60,7 @@ export const staticCopy = {
     previewOpen: 'Open in a new window',
     convertersTitle: 'The converters',
     lossesLink: 'What this converter leaves out',
+    editorsLink: 'See what converts, and what is lost, for each editor on the Editors page',
     viewerLink: 'Check or view an Open Floor Plan file on the Viewer page',
   },
   viewer: {
