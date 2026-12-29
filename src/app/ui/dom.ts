@@ -88,14 +88,20 @@ export function fileWorker (root: HTMLElement, file: File): FileWorker {
   return new FileWorker(() => new Worker(url, { type: 'module' }) as unknown as WorkerLike, () => file.arrayBuffer())
 }
 
-/** Takes the first file from a picker or a drop, and clears the picker. */
+/**
+ * Takes the first file from a picker or a drop, and clears the picker. The
+ * picker works before this script has loaded, so a file already in it is taken
+ * too, once the page's setup has finished.
+ */
 export function wireFileInput (root: HTMLElement, onFile: (f: File) => void): void {
   const input = $<HTMLInputElement>(root, 'file')
-  input.addEventListener('change', () => {
+  const take = (): void => {
     const f = input.files?.[0]
     input.value = ''
     if (f) onFile(f)
-  })
+  }
+  input.addEventListener('change', take)
+  if (input.files?.length) queueMicrotask(take)
   document.addEventListener('dragover', (e) => e.preventDefault())
   document.addEventListener('drop', (e) => {
     e.preventDefault()

@@ -27,7 +27,7 @@ export const demoPlans = () => (cached ??= build());
 
 async function build() {
   const dir = join(toolsDir, 'demo-examples');
-  if (!existsSync(dir)) throw new Error(`${dir} is missing: run fetch-converters first`);
+  if (!existsSync(dir)) throw new Error(`${dir} is missing: run fetch-demo-examples first`);
   const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
   if (!files.length) throw new Error(`no demo examples staged in ${dir}`);
   checkFresh(process.cwd(), toolsDir);
