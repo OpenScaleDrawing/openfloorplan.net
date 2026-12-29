@@ -13,6 +13,7 @@ const env = { ...process.env, WORKERS_CI: '1', WORKERS_CI_BRANCH: 'e2e-preview' 
 const steps = [
   ['fetch converters', [bun, 'scripts/fetch-converters.mjs']],
   ['build app', [bun, 'scripts/build-app.mjs']],
+  ['fetch demo examples', [bun, 'scripts/fetch-demo-examples.mjs']],
   ['fetch versions', [bun, 'scripts/fetch-versions.mjs']],
   ['build', [bun, 'x', 'astro', 'build']],
   ['edge files', [bun, 'scripts/write-edge-files.mjs']],

@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
-import { chooseFile, convert, open, testInput, toolsDir, viewSettled } from './lib.mjs';
+import { chooseFile, convert, instrument, open, testInput, toolsDir, viewSettled } from './lib.mjs';
 
 const P = await import(join(toolsDir, 'app-test', 'pipeline.mjs'));
 const C = P.converterCopy;
@@ -111,6 +111,23 @@ test('after a result, Convert waits for a new target; converting again gives a w
   const text = (await readFile(await download.path())).toString();
   expect(JSON.parse(text).format).toBe('opencalque');
 });
+
+// On a slow connection the picker shows, and works, before the page's script.
+for (const [path, script, ready] of [['/converters/', 'converter-page.js', 'read'], ['/viewer/', 'viewer-page.js', 'shown-valid']]) {
+  test(`a file chosen before the page's script has loaded is read once it has: ${path}`, async ({ page }) => {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(`**/app/${script}`, async (route) => { await held; await route.continue(); });
+    await instrument(page);
+    await page.goto(path, { waitUntil: 'commit' });
+    await chooseFile(page, 'plan.ofp.json', testInput('spec', 'examples', '01-single-room.json'));
+    const tool = page.locator('[data-tool]');
+    expect(await tool.getAttribute('data-state')).toBeNull(); // the script has not run
+    release();
+    await expect(tool).toHaveAttribute('data-state', ready, { timeout: 15_000 });
+    await expect(page.locator('[data-ref="drop-file"]')).toContainText('plan.ofp.json');
+  });
+}
 
 test('hidden parts stay hidden: the zoom row before a drawing, the drop zone in a browser it cannot run in', async ({ page, browser }) => {
   await open(page, '/viewer/');
