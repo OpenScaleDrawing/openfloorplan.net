@@ -150,6 +150,9 @@ describe('worked examples', () => {
       const on = await convert(there.bytes, there.name, 'opencalque');
       expect(on.steps.map((s) => s.converter)).toEqual(['gridsnap', 'opencalque']);
     }
+    const walls = Array.from({ length: P.MAX_ELEMENTS + 1 }, (_, i) => ({ id: i + 1, type: 'wall', x1: 0, y1: i, x2: 9, y2: i, thickness: 1 }));
+    const big = await convert(bytesOf({ version: 30, floors: [{ walls }] }), 'x.gridsnap.json', 'ofp');
+    expect(big).toMatchObject({ status: 'refused', failure: { source: 'page', reason: 'limit' } });
     const bundle = await convert(storedZip([['document.json', '{}']]), 'x.gridsnap', 'ofp');
     expect(bundle).toMatchObject({ status: 'refused', reason: P.common.gridsnapBundle });
   });

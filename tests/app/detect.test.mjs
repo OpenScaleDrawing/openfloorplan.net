@@ -98,6 +98,7 @@ describe('XML and zips', () => {
     expect(detectZip(['Home.xml', 'Home', 'ContentDigests', '0'])).toEqual({ format: 'sweethome3d', container: 'zip' });
     expect(detectZip(['Home', 'ContentDigests'])).toEqual({ format: 'old-sweethome3d' });
     expect(detectZip(['document.json', 'images/a.png'])).toEqual({ format: 'gridsnap-bundle' });
+    expect(detectZip(['document.json', 'a.ofp.json'])).toEqual({ format: 'ofp-package' });
     expect(detectZip(['plan/', 'plan/a.ofp.json'])).toEqual({ format: 'ofp-package' });
     expect(detectZip(['a.txt'])).toEqual({ format: 'none', reason: 'unrecognised' });
     // A directory named Home.xml is not the entry.

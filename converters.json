@@ -51,7 +51,7 @@
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "174bd0bd07633aa1eb475d1af8325eaf5619c524",
+    "commit": "ea4f6608ea92eb079cf92a85ea00653c03f1b85d",
     "paths": [
       "gridsnap/src",
       "gridsnap/README.md",

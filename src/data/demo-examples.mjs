@@ -81,6 +81,7 @@ async function makeZip() {
     '',
     `${NUMBERS[plans.length] ?? plans.length} example floor plans from Open Floor Plan, each as an Open Floor Plan file and converted to`,
     'Gridsnap, OpenCalque, SimpleDraw and Sweet Home 3D. The converters are previews.',
+    'They are written by the Open Floor Plan project and run outside the editors, not in them.',
     'From https://openfloorplan.net/examples/, where each conversion\'s report lists what it leaves out or changes.',
     '',
     '© Lexi Creative Ltd. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/',

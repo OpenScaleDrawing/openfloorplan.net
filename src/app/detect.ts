@@ -42,8 +42,8 @@ export function detectZip (names: readonly string[]): Detection {
   const files = names.filter(n => !n.endsWith('/'))
   if (files.includes('Home.xml')) return { format: 'sweethome3d', container: 'zip' }
   if (files.includes('Home')) return { format: 'old-sweethome3d' }
-  if (files.includes('document.json')) return { format: 'gridsnap-bundle' }
   if (files.some(n => n.toLowerCase().endsWith('.ofp.json'))) return { format: 'ofp-package' }
+  if (files.includes('document.json')) return { format: 'gridsnap-bundle' }
   return { format: 'none', reason: 'unrecognised' }
 }
 
