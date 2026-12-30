@@ -71,8 +71,8 @@ tag moved on GitHub.
 ## The converter and viewer pages
 
 `converters.json` pins four components (OFP's checks and schema, the SVG
-renderer, the SimpleDraw converter, the OpenCalque and Sweet Home 3D
-converters), each to one commit. `fetch-converters` stages them under
+renderer, the SimpleDraw converter, and the Gridsnap, OpenCalque and Sweet
+Home 3D converters), each to one commit. `fetch-converters` stages them under
 `toolsDir` (`OFP_TOOLS_DIR`, default `.tools/`) and `build-app` builds
 `src/app/` against them. A pin off its repo's `main` fails a production build
 and a build of `main`; elsewhere it is a warning, and `predev` passes

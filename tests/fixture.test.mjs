@@ -97,13 +97,13 @@ function toolPageParts (outDir) {
   const conv = html('converters');
   const view = html('viewer');
   const list = parts(conv, 'converter-list')[0];
-  for (const [name, c] of [['SimpleDraw', 'simpledraw'], ['OpenCalque', 'labs'], ['Sweet Home 3D', 'labs']]) {
+  for (const [name, c] of [['SimpleDraw', 'simpledraw'], ['Gridsnap', 'labs'], ['OpenCalque', 'labs'], ['Sweet Home 3D', 'labs']]) {
     const li = list.match(new RegExp(`<li[^>]*>[^<]*${name}[\\s\\S]*?</li>`))[0];
     expect(li).toContain(staticCopy.preview);
     expect(li).toContain(pins[c].short);
   }
   const options = [...conv.match(/<select[^>]*data-ref="to"[\s\S]*?<\/select>/)[0].matchAll(/<option value="([^"]*)"[^>]*>([^<]*)<\/option>/g)].filter((m) => m[1]);
-  expect(options).toHaveLength(4);
+  expect(options).toHaveLength(5);
   for (const o of options) expect(o[2].toLowerCase()).toContain(staticCopy.preview.toLowerCase());
   for (const page of [conv, view]) {
     expect(parts(page, 'renderer-version').join('')).toContain(pins.renderer.short);

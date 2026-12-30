@@ -9,7 +9,7 @@ checks in the visitor's browser. `converters.json` pins each of four
 components to one commit: `spec` (OpenFloorPlan's checks and schema),
 `renderer` (ofp-converters' SVG renderer, plan-symbols and plan-geometry),
 `simpledraw` (ofp-converters' SimpleDraw converter) and `labs` (ofp-labs'
-OpenCalque and Sweet Home 3D converters). A component is pinned rather than a
+Gridsnap, OpenCalque and Sweet Home 3D converters). A component is pinned rather than a
 repo, because the renderer and the SimpleDraw converter move at different
 times.
 
@@ -164,7 +164,7 @@ runs no script and needs no CSP.
   must carry no `[[` placeholder.
 - **One zip of everything** (`open-floor-plan-examples.zip`, built with `fflate`,
   a dev dependency) holds every download and a README with the licence, which
-  the OpenCalque and Sweet Home 3D files cannot carry. Its entries have a fixed
+  the Gridsnap, OpenCalque and Sweet Home 3D files cannot carry. Its entries have a fixed
   date, so a rebuild writes the same bytes. `verify-dist` checks it holds every
   other download.
 - **Downloads are counted** in production: each link carries

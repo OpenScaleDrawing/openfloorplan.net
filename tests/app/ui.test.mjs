@@ -5,7 +5,7 @@ import { MAX_SCALE, MIN_SCALE, nextScale, scrollFor } from '../../src/app/ui/zoo
 import { common } from '../../src/app/copy/common.ts';
 
 const run = (step, actions, s = { name: 'empty' }) => actions.reduce((st, a) => step(st, a).state, s);
-const name = (k) => ({ ofp: 'Open Floor Plan', simpledraw: 'SimpleDraw', opencalque: 'OpenCalque', sweethome3d: 'Sweet Home 3D' })[k];
+const name = (k) => ({ ofp: 'Open Floor Plan', simpledraw: 'SimpleDraw', gridsnap: 'Gridsnap', opencalque: 'OpenCalque', sweethome3d: 'Sweet Home 3D' })[k];
 const link = { repo: 'openfloorplan.net', errorKind: 'refused' };
 
 describe('converter reducer', () => {

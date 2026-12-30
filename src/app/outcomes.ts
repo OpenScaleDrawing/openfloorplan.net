@@ -16,6 +16,8 @@ export type Failure =
   | { source: 'simpledraw-import', kind: string }
   /** OpenCalque's refusal, by the direction that refused. */
   | { source: 'opencalque-refused', direction: 'to-ofp' | 'from-ofp' }
+  /** Gridsnap's refusal: a file it cannot read. */
+  | { source: 'gridsnap-refused' }
   | { source: 'sweethome3d-read', error: 'not-sh3d' | 'damaged' | 'old-sh3d' | 'too-large' }
   /** Any other throw from a converter, or a malformed result. */
   | { source: 'converter-throw', converter: ConverterKey }
@@ -29,6 +31,7 @@ export interface Outcome {
 
 const REPO_OF: Readonly<Record<ConverterKey, Repo>> = {
   simpledraw: 'ofp-converters',
+  gridsnap: 'ofp-labs',
   opencalque: 'ofp-labs',
   sweethome3d: 'ofp-labs',
 }
@@ -53,6 +56,7 @@ export function outcomeOf (f: Failure): Outcome {
       return failed('ofp-converters', 'converter-bug')
     case 'opencalque-refused':
       return f.direction === 'to-ofp' ? refused('ofp-labs') : failed('ofp-labs', 'converter-bug')
+    case 'gridsnap-refused':
     case 'sweethome3d-read':
       return refused('ofp-labs')
     case 'converter-throw':
@@ -68,6 +72,8 @@ export interface ErrorClasses {
   /** OpenCalque's two refusals: reading a drawing, and writing one. */
   OpenCalqueToOfpRefused: abstract new (...a: never[]) => Error
   OpenCalqueFromOfpRefused: abstract new (...a: never[]) => Error
+  /** Gridsnap's refusal to read a file. */
+  GridsnapRefused: abstract new (...a: never[]) => Error
   NotSh3d: abstract new (...a: never[]) => Error
   OldSh3d: abstract new (...a: never[]) => Error
   Damaged: abstract new (...a: never[]) => Error
@@ -84,6 +90,7 @@ export function failureOfThrow (converter: ConverterKey, direction: 'to-ofp' | '
     if (direction === 'to-ofp' && error instanceof classes.OpenCalqueToOfpRefused) return { source: 'opencalque-refused', direction }
     if (direction === 'from-ofp' && error instanceof classes.OpenCalqueFromOfpRefused) return { source: 'opencalque-refused', direction }
   }
+  if (converter === 'gridsnap' && direction === 'to-ofp' && error instanceof classes.GridsnapRefused) return { source: 'gridsnap-refused' }
   if (converter === 'sweethome3d' && direction === 'to-ofp') {
     if (error instanceof classes.OldSh3d) return { source: 'sweethome3d-read', error: 'old-sh3d' }
     if (error instanceof classes.TooLarge) return { source: 'sweethome3d-read', error: 'too-large' }

@@ -41,7 +41,7 @@ function config (over = {}) {
     spec: { repo: 'OpenScaleDrawing/OpenFloorPlan', localStore: 'OFP_REPO_DIR', commit: spec.main, paths: ['scripts/checks-core.mjs', 'schema/openfloorplan-0.0.1.schema.json', 'package-lock.json', 'LICENSE'], testPaths: ['examples'], testFiles: [] },
     renderer: { repo: 'OpenScaleDrawing/ofp-converters', localStore: 'OFP_CONVERTERS_REPO_DIR', commit: conv.main, paths: ['packages/svg-renderer/src', 'packages/svg-renderer/package.json'], testPaths: [], testFiles: [] },
     simpledraw: { repo: 'OpenScaleDrawing/ofp-converters', localStore: 'OFP_CONVERTERS_REPO_DIR', commit: conv.main, paths: ['src', 'package.json'], testPaths: ['test/samples'], testFiles: [] },
-    labs: { repo: 'OpenScaleDrawing/ofp-labs', localStore: 'OFP_LABS_REPO_DIR', commit: labs.main, paths: ['opencalque/README.md', 'sweethome3d/README.md'], testPaths: [], testFiles: ['sweethome3d/home.sh3d'] },
+    labs: { repo: 'OpenScaleDrawing/ofp-labs', localStore: 'OFP_LABS_REPO_DIR', commit: labs.main, paths: ['gridsnap/README.md', 'opencalque/README.md', 'sweethome3d/README.md'], testPaths: [], testFiles: ['sweethome3d/home.sh3d'] },
     ...over,
   };
 }
@@ -74,6 +74,7 @@ beforeAll(() => {
     'test/samples/1.png': 'x',
   });
   labs = repo('labs', {
+    'gridsnap/README.md': '# GS\n\n### Gridsnap → OFP\n\n### OFP → Gridsnap\n',
     'opencalque/README.md': '# OC\n\n## What is lost each way\n',
     'sweethome3d/README.md': '# SH\n\n## What is lost\n\n### OFP → Sweet Home 3D\n\n### Sweet Home 3D → OFP\n',
     'sweethome3d/home.sh3d': 'PK',
@@ -162,7 +163,7 @@ describe('spec pins agree', () => {
   });
 
   test('a loss heading the README does not have fails', () => {
-    const bad = repo('labs-bad', { 'opencalque/README.md': '# OC\n', 'sweethome3d/README.md': '# SH\n', 'sweethome3d/home.sh3d': 'PK' });
+    const bad = repo('labs-bad', { 'gridsnap/README.md': '# GS\n\n### Gridsnap → OFP\n\n### OFP → Gridsnap\n', 'opencalque/README.md': '# OC\n', 'sweethome3d/README.md': '# SH\n', 'sweethome3d/home.sh3d': 'PK' });
     const r = runFetch(config({ labs: { ...config().labs, commit: bad.main } }), { mode: { ...PREVIEW, OFP_LABS_REPO_DIR: bad.dir } });
     expect(r.status).toBe(1);
     expect(r.out).toContain('no heading "What is lost each way"');
@@ -202,5 +203,5 @@ test('the loss-description links match headings in the staged READMEs', () => {
   const dir = join(repoRoot, '.tools', 'converters');
   // Did-not-run is a failure: the staging must exist (bun run check runs fetch-converters first).
   expect(existsSync(join(dir, 'labs', 'opencalque', 'README.md'))).toBe(true);
-  expect(checkLossHeadings(dir)).toBe(3);
+  expect(checkLossHeadings(dir)).toBe(5);
 });

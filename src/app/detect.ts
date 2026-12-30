@@ -11,6 +11,8 @@ export type Detection =
   | { format: 'ofp', text: string, doc: Record<string, unknown> }
   | { format: 'ofp-like', hint: OfpLikeHint, text: string, doc: Record<string, unknown> }
   | { format: 'simpledraw', text: string, doc: Record<string, unknown> }
+  | { format: 'gridsnap', text: string, doc: Record<string, unknown> }
+  | { format: 'gridsnap-bundle' }
   | { format: 'opencalque', text: string, doc: Record<string, unknown> }
   | { format: 'sweethome3d', container: 'xml', text: string }
   | { format: 'sweethome3d', container: 'zip' }
@@ -41,6 +43,7 @@ export function detectZip (names: readonly string[]): Detection {
   if (files.includes('Home.xml')) return { format: 'sweethome3d', container: 'zip' }
   if (files.includes('Home')) return { format: 'old-sweethome3d' }
   if (files.some(n => n.toLowerCase().endsWith('.ofp.json'))) return { format: 'ofp-package' }
+  if (files.includes('document.json')) return { format: 'gridsnap-bundle' }
   return { format: 'none', reason: 'unrecognised' }
 }
 
@@ -82,6 +85,14 @@ export const isSimpleDraw = (doc: Record<string, unknown>): boolean =>
   !Object.hasOwn(doc, 'openfloorplan')
 
 /**
+ * Gridsnap's mark: a numeric version and a list of floors, one at least, each
+ * with a list of walls. No openfloorplan key.
+ */
+export const isGridsnap = (doc: Record<string, unknown>): boolean =>
+  typeof doc.version === 'number' && Array.isArray(doc.floors) && doc.floors.length > 0 &&
+  doc.floors.every(f => isObject(f) && Array.isArray(f.walls)) && !Object.hasOwn(doc, 'openfloorplan')
+
+/**
  * Whether a JSON object looks like OFP without a usable version, and which
  * hint the page gives. Defined positively, so that other JSON is not taken
  * for a broken OFP file.
@@ -109,6 +120,7 @@ export function detectText (text: string): Detection {
   if (!isObject(doc)) return { format: 'none', reason: 'unrecognised' }
   if (typeof doc.openfloorplan === 'string') return { format: 'ofp', text, doc }
   if (doc.format === 'opencalque') return { format: 'opencalque', text, doc }
+  if (isGridsnap(doc)) return { format: 'gridsnap', text, doc }
   if (isSimpleDraw(doc)) return { format: 'simpledraw', text, doc }
   const hint = ofpLikeHint(doc)
   if (hint) return { format: 'ofp-like', hint, text, doc }

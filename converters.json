@@ -51,8 +51,10 @@
   "labs": {
     "repo": "OpenScaleDrawing/ofp-labs",
     "localStore": "OFP_LABS_REPO_DIR",
-    "commit": "f4fcf046db4b16d10c7e98a590964166467998b9",
+    "commit": "ea4f6608ea92eb079cf92a85ea00653c03f1b85d",
     "paths": [
+      "gridsnap/src",
+      "gridsnap/README.md",
       "opencalque/src",
       "opencalque/vendor/fractional-indexing",
       "opencalque/THIRD-PARTY-NOTICES.md",

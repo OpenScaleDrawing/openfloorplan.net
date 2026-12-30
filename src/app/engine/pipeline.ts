@@ -5,13 +5,14 @@
 // Everything is counted here, on the full lists; lists are capped last,
 // just before they cross to the page.
 
+import { ringIssues } from 'ofp:checks'
 import { fileFormat } from '../../data/file-formats.mjs'
 import { common } from '../copy/common.ts'
 import { converter as copy } from '../copy/converter.ts'
 import { viewer as viewerCopy } from '../copy/viewer.ts'
 import { detect, type Detection } from '../detect.ts'
 import {
-  MAX_ELEMENTS, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, elementBreach, polygonPoints, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach,
+  MAX_ELEMENTS, MAX_HOME_XML_BYTES, MAX_RING_POINTS, MAX_SIMPLEDRAW_ELEMENTS, elementBreach, polygonPoints, fileSizeBreach, gridsnapElementCount, ofpElementCount, opencalqueElementCount, ringBreach,
   simpledrawElementCount, sweethome3dElementCount, type LimitBreach,
 } from '../limits.ts'
 import { outputName } from '../names.ts'
@@ -30,6 +31,7 @@ import { realRender, renderFor, svgBlob, type RenderFn, type Rendered } from './
 import { zipNames } from './formats/zip.ts'
 
 const loadSimpleDraw = () => import('./formats/simpledraw.ts')
+const loadGridsnap = () => import('./formats/gridsnap.ts')
 const loadOpenCalque = () => import('./formats/opencalque.ts')
 const loadSweetHome3d = () => import('./formats/sweethome3d.ts')
 
@@ -135,6 +137,16 @@ async function toOfpStep (from: FormatKey, bytes: Uint8Array, name: string, text
         throw stepThrow('simpledraw', 'to-ofp', e, { ConversionRefused: sd.ConversionRefused })
       }
     }
+    if (from === 'gridsnap') {
+      const gs = await loadGridsnap()
+      try {
+        const r = gs.gridsnapToOfp(doc, { ringIssues })
+        const commit = pinCommit(pins, 'labs')
+        return { step: labsStep('gridsnap', 'ofp', 'gridsnap', r, commit ? lossesUrl('gridsnap', 'ofp', commit) : undefined), out: bytesOf(gs.serialise(r.ofp)), ofp: r.ofp }
+      } catch (e) {
+        throw stepThrow('gridsnap', 'to-ofp', e, { GridsnapRefused: gs.Refused })
+      }
+    }
     if (from === 'opencalque') {
       const oc = await loadOpenCalque()
       try {
@@ -185,6 +197,12 @@ async function fromOfpStep (to: FormatKey, ofpBytes: Uint8Array, ofp: Record<str
       }
       step = simpledrawImportStep(r.report, sd.vocabulary)
       out = bytesOf(r.text)
+    } else if (to === 'gridsnap') {
+      const gs = await loadGridsnap()
+      const r = gs.ofpToGridsnap(ofp)
+      const commit = pinCommit(pins, 'labs')
+      step = labsStep('ofp', 'gridsnap', 'gridsnap', r, commit ? lossesUrl('ofp', 'gridsnap', commit) : undefined)
+      out = bytesOf(gs.serialise(r.gridsnap))
     } else if (to === 'opencalque') {
       const oc = await loadOpenCalque()
       try {
@@ -217,7 +235,7 @@ function stepThrow (converter: ConverterKey, direction: 'to-ofp' | 'from-ofp', e
   if (e instanceof StepFailure) return e
   const never = class extends Error {}
   const f = failureOfThrow(converter, direction, e, {
-    ConversionRefused: never, OpenCalqueToOfpRefused: never, OpenCalqueFromOfpRefused: never,
+    ConversionRefused: never, OpenCalqueToOfpRefused: never, OpenCalqueFromOfpRefused: never, GridsnapRefused: never,
     NotSh3d: never, OldSh3d: never, Damaged: never, TooLarge: never,
     ...classes,
   } as Parameters<typeof failureOfThrow>[3])
@@ -243,7 +261,7 @@ const warningText = (w: Warning): string =>
 /** A conversion, with every step's report counted and capped. */
 export async function convertFile (input: ConvertInput, check: (doc: unknown) => CheckResult = runChecks): Promise<ConvertResult> {
   const d = input.detection
-  const from = (d.format === 'ofp' || d.format === 'simpledraw' || d.format === 'opencalque' || d.format === 'sweethome3d') ? d.format : undefined
+  const from = (d.format === 'ofp' || d.format === 'simpledraw' || d.format === 'gridsnap' || d.format === 'opencalque' || d.format === 'sweethome3d') ? d.format : undefined
   const fail = (failure: Failure, reason: string, extra: { step?: number, steps: number, problems?: string[], report?: string }): ConvertResult => {
     const o = outcomeOf(failure)
     return {
@@ -275,6 +293,7 @@ export async function convertFile (input: ConvertInput, check: (doc: unknown) =>
   const text = 'text' in d ? d.text : undefined
   const pre = from === 'ofp' ? ofpBreach(doc)
     : from === 'simpledraw' ? elementBreach(simpledrawElementCount(doc), MAX_SIMPLEDRAW_ELEMENTS)
+      : from === 'gridsnap' ? elementBreach(gridsnapElementCount(doc))
       : from === 'opencalque' ? elementBreach(opencalqueElementCount(doc))
         : d.format === 'sweethome3d' && d.container === 'xml' && sweethome3dElementCount(text ?? '') > MAX_ELEMENTS
           ? { limit: 'sh3d-size', value: sweethome3dElementCount(text ?? ''), max: MAX_ELEMENTS } as LimitBreach : undefined
@@ -406,6 +425,6 @@ export function renderPosted (input: string | object, view: string | null | unde
 export const downloadSvg = (input: string | object, fn: RenderFn = realRender): Blob | undefined => svgBlob(input, fn)
 
 export const notOfpReason = (d: Detection): string | undefined => {
-  if (d.format === 'simpledraw' || d.format === 'opencalque' || d.format === 'sweethome3d') return viewerCopy.otherFormat(fileFormat(d.format).name)
+  if (d.format === 'simpledraw' || d.format === 'gridsnap' || d.format === 'opencalque' || d.format === 'sweethome3d') return viewerCopy.otherFormat(fileFormat(d.format).name)
   return undefined
 }

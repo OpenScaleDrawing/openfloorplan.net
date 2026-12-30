@@ -48,6 +48,10 @@ export const ofpElementCount = (doc: unknown): number => listEntries(doc)
 /** Elements in a SimpleDraw file. */
 export const simpledrawElementCount = (doc: unknown): number => (isObject(doc) ? listEntries(doc.data) : 0)
 
+/** Elements in a Gridsnap file: the entries of every list on every floor. */
+export const gridsnapElementCount = (doc: unknown): number =>
+  isObject(doc) && Array.isArray(doc.floors) ? doc.floors.reduce((n: number, f: unknown) => n + listEntries(f), 0) : 0
+
 /** Nodes in an OpenCalque document. */
 export const opencalqueElementCount = (doc: unknown): number =>
   isObject(doc) && isObject(doc.nodes) ? Object.keys(doc.nodes).length : 0

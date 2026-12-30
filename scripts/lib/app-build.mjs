@@ -26,6 +26,7 @@ export function stagedTargets(staging) {
     '@open-scale-drawing/plan-symbols': c('renderer', 'packages', 'plan-symbols', 'src', 'index.ts'),
     'ofp:simpledraw': c('simpledraw', 'src', 'index.ts'),
     'ofp:simpledraw/': c('simpledraw', 'src'),
+    'ofp:gridsnap/': c('labs', 'gridsnap', 'src'),
     'ofp:opencalque/': c('labs', 'opencalque', 'src'),
     'ofp:sweethome3d/': c('labs', 'sweethome3d', 'src'),
   };
@@ -129,7 +130,7 @@ export function classifyOutputs(metafile, outRoot, appDir) {
     let role;
     if (entry === 'converter-page.ts' || entry === 'viewer-page.ts') role = 'page';
     else if (entry === 'worker.ts') role = 'worker';
-    else if (entry && /^engine\/formats\/(simpledraw|opencalque|sweethome3d)\.ts$/.test(entry)) role = 'format';
+    else if (entry && /^engine\/formats\/(simpledraw|gridsnap|opencalque|sweethome3d)\.ts$/.test(entry)) role = 'format';
     else if (!entry && name.endsWith('.js')) role = 'shared';
     roles[name] = role ?? 'unclassified';
   }
@@ -140,7 +141,9 @@ export function classifyOutputs(metafile, outRoot, appDir) {
 // A pin move that breaches one is a size change to look at, not to wave through.
 // format re-baselined at SimpleDraw converter e79d071 (115,927 bytes + 25%): the
 // converter now converts every element kind.
-export const BUDGETS = { page: 3_700, worker: 107_000, format: 145_000, shared: 64_000, total: 351_000 };
+// total re-baselined when the Gridsnap converter joined (352,121 bytes + 25%): one
+// more format chunk, loaded only when a conversion needs it.
+export const BUDGETS = { page: 3_700, worker: 107_000, format: 145_000, shared: 64_000, total: 440_000 };
 
 /** The input hash: every input's content, by path, plus the files that decide the build. */
 export function inputHash(siteRoot, inputs, extra) {

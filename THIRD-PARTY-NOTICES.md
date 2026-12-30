@@ -655,7 +655,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### ofp-labs (the OpenCalque and Sweet Home 3D converters, MIT)
+### ofp-labs (the Gridsnap, OpenCalque and Sweet Home 3D converters, MIT)
 
 From github.com/OpenScaleDrawing/ofp-labs, at the commit `converters.json` pins.
 

@@ -10,7 +10,7 @@
 // status shows in its outline and its details open in a pop-up.
 //
 // Statuses: 'built' (works today), 'preview' (built, rough, will change with
-// the format), 'being-built' and 'future' (nothing built yet). Gridsnap,
+// the format), 'being-built' and 'future' (nothing built yet).
 // SpacePlanner and openfloorplan.app stay off until their makers agree.
 // No native renderer is promised for outputs an editor already gives
 // (Diarmid, 2026-12-20).
@@ -20,6 +20,9 @@
 // "Via floor plan editors" means: convert the plan into an editor, then use
 // that editor's own export. Each editor listed was checked on 2026-12-19
 // (ofp-workspace claude/reports/TASK-010/fact-check-home-routes.md):
+// - Gridsnap (all free): PDF, PNG, DXF, DWG and GLB export (GLB with materials
+//   needs Pro), 3D view and first-person walkthrough: gridsnap.app/features/,
+//   /pricing/ and /help/3d-view/, read 2026-12-30.
 // - OpenCalque: SVG, DXF, PDF and PNG export.
 // - SimpleDraw: PNG free; PDF, and 3D view, first-person walkthrough and
 //   VR, with Plus.
@@ -41,7 +44,7 @@
  */
 
 /** The floor plan editors OFP converts to and from today. */
-export const editors = ['OpenCalque', 'SimpleDraw', 'Sweet Home 3D'];
+export const editors = ['Gridsnap', 'OpenCalque', 'SimpleDraw', 'Sweet Home 3D'];
 
 const all = () => editors.map((name) => ({ name }));
 
@@ -90,7 +93,7 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Several of the editors we convert to can save a plan as an image, including:',
-    editors: [{ name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
+    editors: [{ name: 'Gridsnap', note: 'PNG' }, { name: 'OpenCalque', note: 'PNG or SVG' }, { name: 'SimpleDraw', note: 'PNG' }],
     after: 'Our own free renderer also lets you view any OFP file in your browser, or save it as an SVG.',
   },
   {
@@ -98,13 +101,13 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Several of the editors we convert to can save a plan as a PDF, including:',
-    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+    editors: [{ name: 'Gridsnap' }, { name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Open it in CAD (DXF)',
     direction: 'out',
     status: 'preview',
-    text: 'Going via OpenCalque, with our converter, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
+    text: 'Going via Gridsnap or OpenCalque, with our converters, you can save the plan as a DXF drawing to open in a CAD package or share with your architect.',
   },
   {
     label: 'Make edits and corrections in a floor plan editor',
@@ -119,20 +122,20 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Several of the editors we convert to can show a plan in 3D, including:',
-    editors: [{ name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+    editors: [{ name: 'Gridsnap' }, { name: 'OpenCalque' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Walk through it in 3D',
     direction: 'out',
     status: 'preview',
     text: 'Some of the editors we convert to let you walk through a plan in 3D, including:',
-    editors: [{ name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
+    editors: [{ name: 'Gridsnap' }, { name: 'SimpleDraw', paid: true }, { name: 'Sweet Home 3D' }],
   },
   {
     label: 'Create a 3D model',
     direction: 'out',
     status: 'preview',
-    text: 'Going via Sweet Home 3D, with our converter, you can export the plan as a 3D model (OBJ) for other 3D software.',
+    text: 'Going via Gridsnap (GLB) or Sweet Home 3D (OBJ), with our converters, you can export the plan as a 3D model for other 3D software.',
     after: 'Some AI models can also generate a 3D model from an OFP file. We don’t have guidance or examples for this yet.',
   },
   {
@@ -140,7 +143,7 @@ export const items = [
     direction: 'out',
     status: 'preview',
     text: 'Going via Sweet Home 3D, with our converter, you can create photorealistic images of the plan.',
-    after: 'You can also take a screenshot of the 3D view in an editor such as OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
+    after: 'You can also take a screenshot of the 3D view in an editor such as Gridsnap, OpenCalque or SimpleDraw and turn it into a photorealistic image with an AI image tool such as Nano Banana.',
   },
   {
     label: 'Walk through it in VR',

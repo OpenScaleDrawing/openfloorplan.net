@@ -12,7 +12,7 @@ export type Repo = typeof REPOS[number]
 export const ERROR_KINDS = ['refused', 'not-convertible', 'converter-bug', 'renderer-fault', 'timeout'] as const
 export type ErrorKind = typeof ERROR_KINDS[number]
 
-const FORMATS: readonly FormatKey[] = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d']
+const FORMATS: readonly FormatKey[] = ['ofp', 'simpledraw', 'gridsnap', 'opencalque', 'sweethome3d']
 const COMPONENTS = ['spec', 'renderer', 'simpledraw', 'labs'] as const
 export type Component = typeof COMPONENTS[number]
 

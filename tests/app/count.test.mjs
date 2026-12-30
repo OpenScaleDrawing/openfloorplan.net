@@ -129,7 +129,7 @@ describe('foreign data (computed from the file)', () => {
     expect(sd.map((e) => e.elementId ?? 'file')).toEqual(['l1', 'i1', 'file']);
   });
 
-  test('a namespace that is none of the three apps is grouped under its own name', () => {
+  test('a namespace that is none of the four apps is grouped under its own name', () => {
     const f = foreignEntries(doc, { to: 'opencalque' });
     expect(f.find((e) => e.app === 'acme')).toMatchObject({ fileLevel: true, group: 'Data only acme uses' });
   });

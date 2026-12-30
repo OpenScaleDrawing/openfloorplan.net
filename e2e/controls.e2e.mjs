@@ -153,7 +153,7 @@ test('E-14: /validator/ is a 301 to /viewer/', async ({ request }) => {
 test('E-16: the pinned versions are visible and equal pins.json', async ({ page }) => {
   const p = pins();
   await open(page, '/converters/');
-  for (const [key, component] of [['simpledraw', 'simpledraw'], ['opencalque', 'labs'], ['sweethome3d', 'labs']]) {
+  for (const [key, component] of [['simpledraw', 'simpledraw'], ['gridsnap', 'labs'], ['opencalque', 'labs'], ['sweethome3d', 'labs']]) {
     const li = page.locator(`[data-tool-part="converter-list"] [data-converter="${key}"]`);
     await expect(li).toBeVisible();
     await expect(li.locator('[data-tool-part="converter-version"]')).toHaveText(p[component].short);

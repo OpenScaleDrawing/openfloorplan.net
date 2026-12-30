@@ -19,7 +19,7 @@ export const staticCopy = {
     homeXml: (mb: number) => `Sweet Home 3D plans up to ${fmt(mb)} MB unpacked`,
     elements: {
       // Sweet Home 3D's size is measured differently, so its files are not named here.
-      converter: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in an Open Floor Plan or OpenCalque file`,
+      converter: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in an Open Floor Plan, Gridsnap or OpenCalque file`,
       viewer: (n: number) => `Up to ${fmt(n)} elements (walls, doors, rooms and so on) in a file`,
     },
     editorElements: (editor: string, n: number) => `${editor} files: up to ${fmt(n)} elements, read or written`,
@@ -37,8 +37,8 @@ export const staticCopy = {
   rendererLine: 'Drawn by the OFP renderer',
   reportThis: 'Report this',
   converter: {
-    banner: 'These converters are previews. They are early, they will change as Open Floor Plan develops, and a conversion may have bugs. Check what each conversion left out, and report anything that goes wrong.',
-    intro: 'Convert a floor plan between Open Floor Plan, SimpleDraw, OpenCalque and Sweet Home 3D, in any direction. Choose your file, then the format you want. After converting, the page lists what the conversion left out or changed. Between two editors, the plan goes through Open Floor Plan, so the list has two steps.',
+    banner: 'These converters are previews. The Open Floor Plan project writes them, not the editors\' developers, and they run on this page, not in the editors. They are early, they will change as Open Floor Plan develops, and a conversion may have bugs. Check what each conversion left out, and report anything that goes wrong.',
+    intro: 'Convert a floor plan between Open Floor Plan, Gridsnap, OpenCalque, SimpleDraw and Sweet Home 3D, in any direction. Choose your file, then the format you want. After converting, the page lists what the conversion left out or changed. Between two editors, the plan goes through Open Floor Plan, so the list has two steps.',
     privacy: 'Your file stays in your browser. We do not receive it.',
     convertTo: 'Convert to',
     chooseFormat: 'Choose a format',

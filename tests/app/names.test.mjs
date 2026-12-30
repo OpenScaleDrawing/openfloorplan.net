@@ -3,6 +3,8 @@ import { outputName, svgName } from '../../src/app/names.ts';
 
 test('the known ending is replaced by the target\'s', () => {
   expect(outputName('kitchen.json', 'simpledraw', 'sweethome3d')).toBe('kitchen.sh3d');
+  expect(outputName('House.gridsnap.json', 'gridsnap', 'ofp')).toBe('House.ofp.json');
+  expect(outputName('house.ofp.json', 'ofp', 'gridsnap')).toBe('house.gridsnap.json');
   expect(outputName('kitchen.json', 'simpledraw', 'ofp')).toBe('kitchen.ofp.json');
   expect(outputName('02-open-plan-flat.ofp.json', 'ofp', 'opencalque')).toBe('02-open-plan-flat.opencalque');
   expect(outputName('house.opencalque', 'opencalque', 'simpledraw')).toBe('house.json');
