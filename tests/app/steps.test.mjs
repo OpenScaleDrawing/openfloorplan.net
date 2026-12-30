@@ -33,6 +33,11 @@ test('an entry line names its element once', () => {
   expect(entryLine({ text: 'the file name' })).toBe('the file name');
 });
 
+test('a Gridsnap file on the viewer is sent to the converter; a bundle with images is refused with its own message', () => {
+  expect(viewerDetection({ format: 'gridsnap' }, { gridsnap: 'Gridsnap' })).toEqual({ type: 'other-format', format: 'Gridsnap' });
+  expect(viewerDetection({ format: 'gridsnap-bundle' }, {})).toEqual({ type: 'refuse', reason: common.gridsnapBundle });
+});
+
 test('an old Sweet Home 3D file on the viewer is refused with its own message, not sent to the converter', () => {
   expect(viewerDetection({ format: 'old-sweethome3d' }, {})).toEqual({ type: 'refuse', reason: common.oldSweetHome3d });
 });

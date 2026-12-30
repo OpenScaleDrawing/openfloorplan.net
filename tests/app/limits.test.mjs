@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   MAX_ELEMENTS, MAX_FILE_BYTES, MAX_RING_POINTS, MAX_TOTAL_RING_POINTS,
   elementBreach, fileSizeBreach, ofpElementCount, opencalqueElementCount, ringBreach, ringPoints,
-  simpledrawElementCount, sweethome3dElementCount,
+  gridsnapElementCount, simpledrawElementCount, sweethome3dElementCount,
 } from '../../src/app/limits.ts';
 
 const ring = (n) => Array.from({ length: n }, (_, i) => [Math.cos(i), Math.sin(i)]);
@@ -70,6 +70,11 @@ describe('elements', () => {
 
   test('OpenCalque: its nodes', () => {
     expect(opencalqueElementCount({ format: 'opencalque', nodes: { a: {}, b: {} } })).toBe(2);
+  });
+
+  test('Gridsnap: the lists of every floor', () => {
+    expect(gridsnapElementCount({ version: 30, floors: [{ walls: [1, 2], doors: [3], name: 'G' }, { walls: [4], underlay: null }, null] })).toBe(4);
+    for (const v of [null, 3, [], {}, { floors: 'x' }]) expect(gridsnapElementCount(v)).toBe(0);
   });
 
   test('Sweet Home 3D: start tags, a coarse count', () => {

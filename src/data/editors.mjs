@@ -9,7 +9,7 @@
 
 /**
  * @typedef {{
- *   format: 'opencalque' | 'simpledraw' | 'sweethome3d',
+ *   format: 'gridsnap' | 'opencalque' | 'simpledraw' | 'sweethome3d',
  *   name: string,
  *   url: string,
  *   about: string,
@@ -22,6 +22,37 @@
 
 /** @type {readonly Editor[]} */
 export const editors = Object.freeze([
+  {
+    format: 'gridsnap',
+    name: 'Gridsnap',
+    url: 'https://gridsnap.app/',
+    about: 'A free floor plan editor that runs in a browser: draw a plan to exact measurements, furnish it, see it in 3D and walk through it. A paid tier adds AI images and textured 3D models.',
+    carries: 'Walls, doors, windows, rooms, stairs, railings, furniture, kitchens, levels, text and measurements.',
+    intoOfp: [
+      'A curved wall becomes one straight wall between its ends (Open Floor Plan 0.0.1 has no curved walls).',
+      'Roofs, ceilings, terraces and floor slabs you drew yourself are kept in the file as Gridsnap’s own data, which other editors can’t use (Open Floor Plan 0.0.1 has no roofs or ceilings, and our converter doesn’t translate the rest yet).',
+      'Materials and finishes are kept in the same way (our converter doesn’t translate them yet).',
+      'A hob set into a worktop becomes a whole cooker, with a gap in the worktop. Appliances built into an island are left off the plan (our converter doesn’t carry them yet).',
+      'A spiral staircase becomes a square one, made of winders (Open Floor Plan 0.0.1 has no spirals). Mirrored spirals, and ones that stop partway through a quarter turn, are left out.',
+      'A railing that follows the edge of a floor or staircase is left out for other editors (the Gridsnap file doesn’t say where it runs).',
+      'Where the file doesn’t say how a window opens, one that is very wide or starts at the floor becomes a fixed window.',
+      'An image you traced over is left out. A project saved with your own images, as a .gridsnap file, can’t be read yet: only .gridsnap.json files can.',
+    ],
+    fromOfp: [
+      'Colors, materials and finishes are left out (our converter doesn’t carry them yet).',
+      'Sash, top-hung and tilt-and-turn windows become casements (Gridsnap’s windows are casement, sliding or fixed).',
+      'Railings are drawn in Gridsnap’s own pattern (it has no setting for the gap between posts). A railing with a gate in it becomes a solid wall (Gridsnap’s railings take no gates).',
+      'A worktop comes across as part of the units under it. One with nothing under it is left out, and an unusual shape or an overhang at the end of a run is lost (in Gridsnap, a worktop belongs to its unit). An island’s seating overhang is always 350 mm.',
+      'A sink, hob or dishwasher in a run of cabinets becomes a whole unit, as deep as the run. A hob in an island stands on top of it (Gridsnap’s islands hold no hob).',
+      'U-shaped staircases that turn left are left out (our converter doesn’t write them yet), and so are staircases with turns other than 90°.',
+      'Furniture with no match becomes the nearest thing Gridsnap has, so a radiator becomes a towel rail. Where nothing is near, it is left out.',
+      'Lines dividing one room from another are left out, but each room keeps its shape. Drawn lines and shapes, gardens and other outdoor areas, images, compass roses, scale bars and tags are left out too.',
+      'Levels are stacked one above another. If the plan sets them out side by side, that layout is dropped.',
+    ],
+    notes: [
+      'Conversion happens on this site, with our converter, not in Gridsnap. Gridsnap itself doesn’t open or save Open Floor Plan files.',
+    ],
+  },
   {
     format: 'opencalque',
     name: 'OpenCalque',

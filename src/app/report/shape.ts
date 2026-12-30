@@ -4,8 +4,8 @@
 // it is checked here, because a malformed result is a converter bug, not
 // something to show.
 
-export type FormatKey = 'ofp' | 'simpledraw' | 'opencalque' | 'sweethome3d'
-export type ConverterKey = 'simpledraw' | 'opencalque' | 'sweethome3d'
+export type FormatKey = 'ofp' | 'simpledraw' | 'gridsnap' | 'opencalque' | 'sweethome3d'
+export type ConverterKey = 'simpledraw' | 'gridsnap' | 'opencalque' | 'sweethome3d'
 
 export type Kind = 'lost' | 'changed' | 'appOnly' | 'info'
 export const KINDS: readonly Kind[] = ['lost', 'changed', 'appOnly', 'info']

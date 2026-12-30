@@ -65,6 +65,14 @@ declare module 'ofp:simpledraw/simpledraw/report/kinds-export.ts' {
   export const HEADER_ID: string
 }
 
+declare module 'ofp:gridsnap/convert.mjs' {
+  export class Refused extends Error {}
+  export interface ConvertOptions { ringIssues?: (doc: unknown) => { issue: string, detail: string }[] }
+  export function gridsnapToOfp (doc: unknown, options?: ConvertOptions): { ofp: Record<string, unknown>, entries: unknown, complete: boolean, warnings: unknown }
+  export function ofpToGridsnap (ofp: unknown): { gridsnap: Record<string, unknown>, entries: unknown, complete: boolean, warnings: unknown }
+  export function serialise (doc: unknown): string
+}
+
 declare module 'ofp:opencalque/to-ofp.mjs' {
   export class Refused extends Error {}
   export function toOfp (doc: unknown, options?: { bestEffort?: boolean }): { ofp: Record<string, unknown>, losses: string[], entries: unknown, complete: boolean, warnings: unknown }

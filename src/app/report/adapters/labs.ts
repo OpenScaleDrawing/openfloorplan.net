@@ -1,4 +1,4 @@
-// The OpenCalque and Sweet Home 3D converters emit the shared entry shape
+// The Gridsnap, OpenCalque and Sweet Home 3D converters emit the shared entry shape
 // themselves. It is checked here, an entry of a kind the page does not know is
 // kept as changed on an incomplete step, and on a step from OFP their lines
 // about other apps' extension data are dropped by key: the page counts that

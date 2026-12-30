@@ -34,6 +34,7 @@ for (const p of plans) if (!blurbs[p.id]) throw new Error(`no line for the examp
 // public/images/examples/<plan>-<editor>-<view>.webp, shown where present.
 const VIEWS = [
   ['simpledraw', '2d', 'SimpleDraw, 2D view'], ['simpledraw', '3d', 'SimpleDraw, 3D view'],
+  ['gridsnap', '2d', 'Gridsnap, 2D view'], ['gridsnap', '3d', 'Gridsnap, 3D view'],
   ['opencalque', '2d', 'OpenCalque, 2D view'], ['opencalque', '3d', 'OpenCalque, 3D view'],
   ['sweethome3d', '2d', 'Sweet Home 3D, 2D view'], ['sweethome3d', '3d', 'Sweet Home 3D, 3D view'],
 ] as const;
@@ -65,11 +66,11 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
   <h1>{page.title}</h1>
   <p>
     Four floor plans saved in <a href={`/spec/${latest()}/`}>Open Floor Plan</a>, each already
-    converted to OpenCalque, SimpleDraw and Sweet Home 3D. See each plan drawn{anyShots && ' and open in each floor plan editor'},
-    download it in any of the four formats, and see what each conversion leaves out or changes.
+    converted to Gridsnap, OpenCalque, SimpleDraw and Sweet Home 3D. See each plan drawn{anyShots && ' and open in each floor plan editor'},
+    download it in any of the five formats, and see what each conversion leaves out or changes.
   </p>
   <p>
-    Every converter is a preview: built, but rough, and it will change as the format does.
+    We made the files with our own converters, not in the editors. Every converter is a preview: built, but rough, and it will change as the format does.
     {converters && <>They are the ones the <a href="/converters/">Converters page</a> uses, so converting one of these Open Floor Plan files there gives the same files.</>}
   </p>
   <p>
@@ -133,7 +134,7 @@ const outline = (step: any) => stepOutline(step.groups).map((k) => ({
       ))}
     </ul>
     <Attribution />
-    <p class="attribution">The OpenCalque and Sweet Home 3D files do not include this notice.</p>
+    <p class="attribution">The Gridsnap, OpenCalque and Sweet Home 3D files do not include this notice.</p>
   </section>
 ))}
 

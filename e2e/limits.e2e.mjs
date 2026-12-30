@@ -46,6 +46,7 @@ const LARGEST = {
   sweethome3d: ['3-storey-home.sh3d', () => realFile('claude/reference/sweethome3d/saved/3-storey-home.sh3d')],
   simpledraw: ['beverley-hills.json', sdLargest],
   ofp: ['3BedroomHouseWithMezzanine.ofp.json', () => realFile('claude/reports/TASK-016/prototype/out/3BedroomHouseWithMezzanine.json')],
+  gridsnap: ['3-bedroom-house.gridsnap.json', () => realFile('claude/reports/TASK-012/outreach-pack/gridsnap-originals/3-bedroom-house.gridsnap.json')],
   opencalque: ['3-bedroom-house.opencalque', () => realFile('claude/reports/TASK-012/outreach-pack/gridsnap-to-opencalque/3-bedroom-house.opencalque')],
 };
 
@@ -161,7 +162,7 @@ const withinBound = (ms) => {
 };
 
 for (const [format, [name, load]] of Object.entries(LARGEST)) {
-  const targets = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d'].filter((t) => t !== format);
+  const targets = ['ofp', 'simpledraw', 'gridsnap', 'opencalque', 'sweethome3d'].filter((t) => t !== format);
   for (const to of targets) {
     test(`largest real ${format} file to ${to}: done`, async ({ page, browser }) => {
       await ensureBound(browser);

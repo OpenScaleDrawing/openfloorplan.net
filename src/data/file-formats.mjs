@@ -20,7 +20,7 @@
 //   direction, or null where the step is complete.
 
 /**
- * @typedef {'ofp' | 'simpledraw' | 'opencalque' | 'sweethome3d'} FormatKey
+ * @typedef {'ofp' | 'simpledraw' | 'gridsnap' | 'opencalque' | 'sweethome3d'} FormatKey
  * @typedef {{ path: string, toOfp: string | null, fromOfp: string | null }} Losses
  * @typedef {{
  *   key: FormatKey,
@@ -61,6 +61,17 @@ export const fileFormats = Object.freeze([
     losses: null,
   },
   {
+    key: 'gridsnap',
+    name: 'Gridsnap',
+    extensions: ['.gridsnap.json', '.json'],
+    extension: '.gridsnap.json',
+    mime: 'application/json',
+    ns: 'gridsnap',
+    component: 'labs',
+    repo: 'ofp-labs',
+    losses: { path: 'gridsnap/README.md', toOfp: 'Gridsnap → OFP', fromOfp: 'OFP → Gridsnap' },
+  },
+  {
     key: 'opencalque',
     name: 'OpenCalque',
     extensions: ['.opencalque', '.json'],
@@ -91,5 +102,5 @@ export const fileFormat = (key) => {
   return f;
 };
 
-/** The extension namespaces of the three apps. */
+/** The extension namespaces of the four apps. */
 export const appNamespaces = fileFormats.flatMap((f) => (f.ns ? [f.ns] : []));

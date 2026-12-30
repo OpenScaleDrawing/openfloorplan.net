@@ -30,6 +30,7 @@ describe('staging', () => {
   const t = stagedTargets('/s');
   test('specifiers resolve inside their component', () => {
     expect(resolveStaged(t, 'ofp:simpledraw')).toBe(join('/s', 'simpledraw', 'src', 'index.ts'));
+    expect(resolveStaged(t, 'ofp:gridsnap/convert.mjs')).toBe(resolve('/s', 'labs', 'gridsnap', 'src', 'convert.mjs'));
     expect(resolveStaged(t, 'ofp:sweethome3d/read-sh3d.mjs')).toBe(resolve('/s', 'labs', 'sweethome3d', 'src', 'read-sh3d.mjs'));
     expect(resolveStaged(t, 'openfloorplan-spec/schema')).toBe(join('/s', 'spec', 'schema', 'openfloorplan-0.0.1.schema.json'));
     expect(resolveStaged(t, 'ofp:nothing')).toBeUndefined();

@@ -80,11 +80,11 @@ async function makeZip() {
     'Open Floor Plan examples',
     '',
     `${NUMBERS[plans.length] ?? plans.length} example floor plans from Open Floor Plan, each as an Open Floor Plan file and converted to`,
-    'OpenCalque, SimpleDraw and Sweet Home 3D. The converters are previews.',
+    'Gridsnap, OpenCalque, SimpleDraw and Sweet Home 3D. The converters are previews.',
     'From https://openfloorplan.net/examples/, where each conversion\'s report lists what it leaves out or changes.',
     '',
     '© Lexi Creative Ltd. Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/',
-    'The OpenCalque and Sweet Home 3D files do not include this notice, so it is given here.',
+    'The Gridsnap, OpenCalque and Sweet Home 3D files do not include this notice, so it is given here.',
     '',
   ].join('\r\n');
   /** @type {Record<string, [Uint8Array, { mtime: Date }]>} */

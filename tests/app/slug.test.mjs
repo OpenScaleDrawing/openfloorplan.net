@@ -8,6 +8,7 @@ test('lower-case, punctuation other than - and _ dropped, spaces to -', () => {
   expect(githubSlug('What is lost each way')).toBe('what-is-lost-each-way');
   expect(githubSlug('OFP → Sweet Home 3D')).toBe('ofp--sweet-home-3d');
   expect(githubSlug('Sweet Home 3D → OFP')).toBe('sweet-home-3d--ofp');
+  expect(githubSlug('Gridsnap → OFP')).toBe('gridsnap--ofp');
   expect(githubSlug("Kept in the file, but other tools won't show")).toBe('kept-in-the-file-but-other-tools-wont-show');
   expect(githubSlug('snake_case and-dash: (yes)')).toBe('snake_case-and-dash-yes');
   expect(githubSlug('Ünïcode héadings')).toBe('ünïcode-héadings');

@@ -43,6 +43,7 @@ export const common = {
   notJson: NONE_OF_THE_FORMATS,
   unreadableZip: 'This zipped file could not be opened. It may be damaged.',
   oldSweetHome3d: 'This Sweet Home 3D file was saved by an older Sweet Home 3D, which this page can\'t read. Open it in an up-to-date Sweet Home 3D, save it, and try again.',
+  gridsnapBundle: 'This looks like a Gridsnap project saved with its own images, which this page can\'t read yet. It reads Gridsnap projects saved as .gridsnap.json.',
   ofpPackage: 'This is an Open Floor Plan package. This page reads single .ofp.json files.',
   unreadable: 'The file could not be read. Try choosing it again.',
   hintVersionNotText: 'This looks like an Open Floor Plan file, but its format version is not written as text (for example "0.0.1"), so it can\'t be read.',

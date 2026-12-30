@@ -128,7 +128,7 @@ function start (root: HTMLElement): void {
       if (worker !== w) return
       if (o.status !== 'done') { dispatch({ type: 'refuse', reason: common.unreadable }); return }
       const d = o.reply.detection as Detection
-      const action = viewerDetection(d, { simpledraw: fileFormat('simpledraw').name, opencalque: fileFormat('opencalque').name, sweethome3d: fileFormat('sweethome3d').name })
+      const action = viewerDetection(d, { simpledraw: fileFormat('simpledraw').name, gridsnap: fileFormat('gridsnap').name, opencalque: fileFormat('opencalque').name, sweethome3d: fileFormat('sweethome3d').name })
       if (action.type !== 'check') { dispatch(action); return }
       dispatch({ type: 'check' })
       const c = await w.run('check')

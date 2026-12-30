@@ -29,6 +29,7 @@ export function readRefusal (d: Detection): { reason: string, failure: Failure }
   switch (d.format) {
     case 'ofp-like': return { reason: d.hint === 'no-version' ? common.hintNoVersion : common.hintVersionNotText, failure: { source: 'page', reason: 'none' } }
     case 'ofp-package': return { reason: common.ofpPackage, failure: { source: 'page', reason: 'ofp-package' } }
+    case 'gridsnap-bundle': return { reason: common.gridsnapBundle, failure: { source: 'gridsnap-refused' } }
     case 'old-sweethome3d': return { reason: common.oldSweetHome3d, failure: { source: 'sweethome3d-read', error: 'old-sh3d' } }
     case 'none':
       if (d.reason === 'not-json') return { reason: common.notJson, failure: { source: 'page', reason: 'not-json' } }

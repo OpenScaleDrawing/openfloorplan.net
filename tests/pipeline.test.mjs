@@ -21,7 +21,7 @@ beforeAll(async () => {
 
 const convert = async (bytes, name, to) => P.convertFile({ bytes, name, detection: P.detectFile(bytes), to, pins: PINS });
 const entriesOf = (step) => step.groups.flatMap((g) => g.entries.first.map((e) => ({ ...e, groupKind: g.kind, group: g.group })));
-const names = { simpledraw: 'SimpleDraw', opencalque: 'OpenCalque', sweethome3d: 'Sweet Home 3D' };
+const names = { simpledraw: 'SimpleDraw', gridsnap: 'Gridsnap', opencalque: 'OpenCalque', sweethome3d: 'Sweet Home 3D' };
 
 /** The viewer's two jobs on a file, through its reducer, as the page runs them. */
 function view (bytes, renderFn) {
@@ -132,6 +132,26 @@ describe('worked examples', () => {
     expect(s2.filter((e) => e.group === 'Data only OpenCalque uses')).toHaveLength(0);
     expect(s2.filter((e) => e.key && FOREIGN_EXTENSION_KEYS.has(e.key))).toHaveLength(0);
     expect(ocIds.size).toBeGreaterThan(0);
+  });
+
+  test('Gridsnap both ways: every OFP example, checked as OFP when it comes back; a bundle is refused in its own words', async () => {
+    const files = readdirSync(join(toolsDir, 'converters-test', 'spec', 'examples')).filter((f) => f.endsWith('.json'));
+    expect(files.length).toBeGreaterThan(3); // precondition
+    for (const f of files) {
+      const there = await convert(bytesOf(example(f)), f.replace('.json', '.ofp.json'), 'gridsnap');
+      expect(there.status).toBe('done');
+      expect(there.name).toBe(f.replace('.json', '.gridsnap.json'));
+      expect(there.steps[0].lossesUrl).toMatch(/\/gridsnap\/README\.md#ofp--gridsnap$/);
+      expect(P.detectFile(there.bytes).format).toBe('gridsnap');
+      // convertFile runs OFP's checks on what it reads from Gridsnap.
+      const back = await convert(there.bytes, there.name, 'ofp');
+      expect(back.status).toBe('done');
+      expect(JSON.parse(back.ofpText).walls.length).toBeGreaterThanOrEqual((example(f).walls ?? []).filter((w) => w.construction !== 'open').length);
+      const on = await convert(there.bytes, there.name, 'opencalque');
+      expect(on.steps.map((s) => s.converter)).toEqual(['gridsnap', 'opencalque']);
+    }
+    const bundle = await convert(storedZip([['document.json', '{}']]), 'x.gridsnap', 'ofp');
+    expect(bundle).toMatchObject({ status: 'refused', reason: P.common.gridsnapBundle });
   });
 
   test('5: Sweet Home 3D zip: embedded files are one file-level loss naming their count', async () => {
@@ -399,7 +419,7 @@ describe('the adapters against the converters\' real output', () => {
     let compared = 0;
     const counts = {};
     for (const f of samples) {
-      for (const to of ['opencalque', 'sweethome3d']) {
+      for (const to of ['gridsnap', 'opencalque', 'sweethome3d']) {
         const two = await convert(sdSample(f), f, to);
         if (two.status !== 'done') continue;
         const one = await convert(bytesOf(JSON.parse(two.ofpText)), 'x.ofp.json', to);
@@ -409,9 +429,11 @@ describe('the adapters against the converters\' real output', () => {
         compared++;
       }
     }
-    expect(compared).toBeGreaterThan(60);
-    // The other apps as sources: OpenCalque's house to Sweet Home 3D, a Sweet Home 3D save to OpenCalque.
+    expect(compared).toBeGreaterThan(90);
+    // The other apps as sources: a plan written for Gridsnap to OpenCalque, OpenCalque's house to Sweet Home 3D, a Sweet Home 3D save to OpenCalque.
+    const gridsnap = (await convert(bytesOf(example('02-open-plan-flat.json')), 'a.ofp.json', 'gridsnap')).bytes;
     for (const [bytes, name, app, to] of [
+      [gridsnap, 'a.gridsnap.json', 'Gridsnap', 'opencalque'],
       [read('labs', 'opencalque', 'samples', 'opencalque', 'house.opencalque'), 'house.opencalque', 'OpenCalque', 'sweethome3d'],
       [read('labs', 'sweethome3d', 'test', 'fixtures', 'sh3d', 'ofp-test-1.sh3d'), 'ofp-test-1.sh3d', 'Sweet Home 3D', 'opencalque'],
     ]) {
@@ -444,6 +466,9 @@ describe('the adapters against the converters\' real output', () => {
     expect(e1).toMatchObject({ status: 'refused', failure: { source: 'simpledraw-export', kind: 'refused', cause: 'load' }, outcome: { link: { repo: 'ofp-converters', errorKind: 'refused' } } });
     const notOc = await convert(bytesOf({ format: 'opencalque', version: 18 }), 'x.opencalque', 'ofp');
     expect(notOc).toMatchObject({ status: 'refused', failure: { source: 'opencalque-refused', direction: 'to-ofp' } });
+    // A Gridsnap file by its marks, with a list the converter cannot read.
+    const notGs = await convert(bytesOf({ version: 30, floors: [{ walls: [], doors: 'x' }] }), 'x.gridsnap.json', 'ofp');
+    expect(notGs).toMatchObject({ status: 'refused', failure: { source: 'gridsnap-refused' }, outcome: { link: { repo: 'ofp-labs', errorKind: 'refused' } } });
     // The reader's own judgement can differ from the page's detection: it allows one DOCTYPE.
     const notSh = await convert(bytesOf('<!DOCTYPE a><!DOCTYPE b><home/>'), 'x.sh3d', 'ofp');
     expect(notSh).toMatchObject({ status: 'refused', failure: { source: 'sweethome3d-read', error: 'not-sh3d' }, outcome: { link: { repo: 'ofp-labs', errorKind: 'refused' } } });

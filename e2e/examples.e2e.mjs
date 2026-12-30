@@ -161,7 +161,7 @@ test('a file in no format the page reads says so under the drop box, naming the 
   const msg = page.locator('[data-ref="drop-error"]');
   await expect(msg).toBeVisible();
   await expect(msg).toHaveText(P.common.noneOfTheFormats);
-  for (const name of ['Open Floor Plan', 'SimpleDraw', 'OpenCalque', 'Sweet Home 3D']) await expect(msg).toContainText(name);
+  for (const name of ['Open Floor Plan', 'SimpleDraw', 'Gridsnap', 'OpenCalque', 'Sweet Home 3D']) await expect(msg).toContainText(name);
   await expect(page.locator('[data-ref="drop-file"]')).toHaveText('plan.pdf');
   await expect(page.locator('[data-ref="to"]')).toBeDisabled();
 });

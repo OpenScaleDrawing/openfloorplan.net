@@ -30,6 +30,15 @@ describe('JSON detection', () => {
     expect(detectText('{"format":"opencalque","version":18,"nodes":{}}').format).toBe('opencalque');
   });
 
+  test('Gridsnap by its version and its floors, each with walls', () => {
+    const gs = { version: 30, projectName: 'P', floors: [{ name: 'G', walls: [] }] };
+    expect(detectText(JSON.stringify(gs)).format).toBe('gridsnap');
+    for (const v of [{ floors: gs.floors }, { ...gs, version: '30' }, { ...gs, floors: [] }, { ...gs, floors: [{}] }, { ...gs, floors: {} }, { ...gs, floors: [null] }]) {
+      expect(detectText(JSON.stringify(v)).format).toBe('none');
+    }
+    expect(detectText(JSON.stringify({ ...gs, openfloorplan: '0.0.1' })).format).toBe('ofp');
+  });
+
   test('SimpleDraw needs a data object, numeric width and height, and no openfloorplan key', () => {
     expect(detectText('{"data":{},"width":1,"height":2}').format).toBe('simpledraw');
     expect(detectText('{"data":{}}').format).toBe('none');
@@ -88,6 +97,7 @@ describe('XML and zips', () => {
   test("a zip's marks", () => {
     expect(detectZip(['Home.xml', 'Home', 'ContentDigests', '0'])).toEqual({ format: 'sweethome3d', container: 'zip' });
     expect(detectZip(['Home', 'ContentDigests'])).toEqual({ format: 'old-sweethome3d' });
+    expect(detectZip(['document.json', 'images/a.png'])).toEqual({ format: 'gridsnap-bundle' });
     expect(detectZip(['plan/', 'plan/a.ofp.json'])).toEqual({ format: 'ofp-package' });
     expect(detectZip(['a.txt'])).toEqual({ format: 'none', reason: 'unrecognised' });
     // A directory named Home.xml is not the entry.

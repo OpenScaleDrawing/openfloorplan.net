@@ -14,7 +14,7 @@ export interface CounterEvent {
   event: true
 }
 
-const FORMATS: readonly FormatKey[] = ['ofp', 'simpledraw', 'opencalque', 'sweethome3d']
+const FORMATS: readonly FormatKey[] = ['ofp', 'simpledraw', 'gridsnap', 'opencalque', 'sweethome3d']
 const CONVERTER: readonly ConverterOutcome[] = ['converted', 'refused', 'failed']
 const VIEWER: readonly ViewerOutcome[] = ['drawn', 'drawn-with-problems', 'rejected']
 

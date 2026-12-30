@@ -181,12 +181,15 @@ export function viewerDetection (d: { format: string }, names: Record<string, st
     case 'ofp-like':
       return { type: 'check' }
     case 'simpledraw':
+    case 'gridsnap':
     case 'opencalque':
     case 'sweethome3d':
       return { type: 'other-format', format: names[d.format] ?? d.format }
     case 'old-sweethome3d':
       // The converter page refuses it too: say why here, rather than send it there.
       return { type: 'refuse', reason: common.oldSweetHome3d }
+    case 'gridsnap-bundle':
+      return { type: 'refuse', reason: common.gridsnapBundle }
     case 'ofp-package':
       return { type: 'refuse', reason: common.ofpPackage }
     default:
